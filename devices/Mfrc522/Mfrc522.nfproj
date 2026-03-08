@@ -69,9 +69,6 @@
     <None Include="*.md" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="Iot.Device.Card, Version=2.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731">
-      <HintPath>packages\nanoFramework.Iot.Device.Card.2.0.0-preview.152\lib\netnano1.0\Iot.Device.Card.dll</HintPath>
-    </Reference>
     <Reference Include="mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731">
       <HintPath>packages\nanoFramework.CoreLibrary.2.0.0-preview.63\lib\netnano1.0\mscorlib.dll</HintPath>
     </Reference>
@@ -113,7 +110,9 @@
     <Content Include="packages.lock.json" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Card\Card.nfproj" />
     <ProjectReference Include="..\Card\Mifare\Mifare.nfproj" />
+    <ProjectReference Include="..\Card\Ndef\Ndef.nfproj" />
     <ProjectReference Include="..\Card\Ultralight\Ultralight.nfproj" />
   </ItemGroup>
   <Import Project="$(NanoFrameworkProjectSystemPath)NFProjectSystem.CSharp.targets" Condition="Exists('$(NanoFrameworkProjectSystemPath)NFProjectSystem.CSharp.targets')" />

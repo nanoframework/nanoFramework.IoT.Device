@@ -49,6 +49,9 @@
     <Reference Include="System.Diagnostics.Stopwatch, Version=2.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731">
       <HintPath>..\packages\nanoFramework.System.Diagnostics.Stopwatch.2.0.0-preview.147\lib\netnano1.0\System.Diagnostics.Stopwatch.dll</HintPath>
     </Reference>
+    <Reference Include="nanoFramework.Hardware.Esp32, Version=2.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731">
+      <HintPath>..\packages\nanoFramework.Hardware.Esp32.2.0.0-preview.18\lib\netnano1.0\nanoFramework.Hardware.Esp32.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -60,6 +63,7 @@
     <ProjectReference Include="..\..\Card\Card.nfproj" />
     <ProjectReference Include="..\..\Card\Mifare\Mifare.nfproj" />
     <ProjectReference Include="..\..\Card\Ndef\Ndef.nfproj" />
+    <ProjectReference Include="..\..\Card\Icode\Icode.nfproj" />
     <ProjectReference Include="..\..\Card\Ultralight\Ultralight.nfproj" />
     <ProjectReference Include="..\Pn5180.nfproj" />
   </ItemGroup>
