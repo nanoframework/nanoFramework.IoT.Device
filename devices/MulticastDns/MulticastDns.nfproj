@@ -53,6 +53,7 @@
     <Compile Include="Entities\PtrRecord.cs" />
     <Compile Include="Entities\TxtRecord.cs" />
     <Compile Include="Entities\AaaaRecord.cs" />
+    <Compile Include="Entities\AnyRecord.cs" />
     <Compile Include="Entities\TargetResource.cs" />
     <Compile Include="Enum\MulticastDnsStatus.cs" />
     <Compile Include="Enum\DnsHeaderFlags.cs" />
