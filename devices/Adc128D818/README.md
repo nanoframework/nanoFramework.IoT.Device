@@ -2,6 +2,8 @@
 
 ADC128D818 is an Analog-to-Digital converter (ADC) 12-Bit, 8-Channel, ADC system monitor with temperature sensor and internal/external reference.
 
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) and [ADC guide](https://docs.nanoframework.net/content/getting-started-guides/adc-explained.html).
+
 ## Documentation
 
 Product datasheet can be found at the manufacturer website [here](https://www.ti.com/product/ADC128D818).

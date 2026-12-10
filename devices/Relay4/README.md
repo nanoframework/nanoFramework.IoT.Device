@@ -2,6 +2,8 @@
 
 Module and Unit 4 Relay are a realys that can be piloted thru I2C. They are available with M5Stack.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 * The 4 Relay Module documentation can be found [here](https://docs.m5stack.com/en/module/4relay)

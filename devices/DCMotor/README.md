@@ -2,6 +2,8 @@
 
 This is a generic class to control any DC motor.
 
+Learn about this binding's technologies in the .NET nanoFramework [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html) and [PWM guide](https://docs.nanoframework.net/content/getting-started-guides/pwm-explained.html).
+
 DC motors are controlled by simply providing voltage on the inputs (inverted voltage inverts the direction).
 
 DC motors can be controlled with 1, 2 or 3 pins.

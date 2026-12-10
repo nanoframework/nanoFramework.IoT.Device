@@ -2,6 +2,8 @@
 
 The FT6xx6x are touch screens controllers. [M5Core2](https://github.com/nanoframework/nanoFramework.M5Stack) has a FT6336U. This driver supports the variants FT6236G, FT6336G , FT6336U and FT6426. The sample has been built and tested with a [M5Core2](https://github.com/nanoframework/nanoFramework.M5Stack).
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 - You can find [the registers here](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/core/Ft6336GU_Firmware%20%E5%A4%96%E9%83%A8%E5%AF%84%E5%AD%98%E5%99%A8_20151112-%20EN.xlsx).

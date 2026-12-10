@@ -1,6 +1,8 @@
 # MAX1704x/MAX17043/MAX17044/MAX17048/MAX17049 - Battery gauge
 Library designed for controlling MAX1704x IC.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Functions
 
 The binding supports all functionalities for MAX1704x family. Implemented based on [SparkFun implementation](https://github.com/sparkfun/SparkFun_MAX1704x_Fuel_Gauge_Arduino_Library/blob/main/src/SparkFun_MAX1704x_Fuel_Gauge_Arduino_Library.cpp).

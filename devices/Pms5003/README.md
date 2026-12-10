@@ -2,6 +2,8 @@
 
 The PMS5003 measures PM1.0, PM2.5, and PM10 mass concentration and particle counts in six size bins. This binding reads the sensor's 32-byte active-reporting frames over UART and validates the frame header, length, and checksum.
 
+Learn how to configure serial communication with this device in the .NET nanoFramework [UART guide](https://docs.nanoframework.net/content/getting-started-guides/uart-explained.html).
+
 ## Documentation
 
 - [PMS5003 data manual](https://www.digikey.com/htmldatasheets/production/2903006/0/0/1/pms5003-series-manual.html)

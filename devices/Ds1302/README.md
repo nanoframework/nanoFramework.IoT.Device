@@ -1,6 +1,8 @@
 # DS1302 - Realtime Clock
 The DS1302 serial real-time clock (RTC) is a lowpower, full binary-coded decimal (BCD) clock/calendar.
 
+Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 [Documentation](https://www.hobbytronics.co.uk/datasheets/DS1302.pdf)
 
 ## Sensor Image

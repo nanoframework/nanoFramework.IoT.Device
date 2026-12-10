@@ -2,6 +2,8 @@
 
 The [Everest Semiconductor ES7243E](https://www.everest-semi.com/) is a low-power audio ADC used on many ESP32 audio boards (ESP-BOX, ESP32-S3-Korvo, LyraT). It digitizes analog microphone inputs and outputs the captured audio as an I2S PCM stream.
 
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html), [ADC guide](https://docs.nanoframework.net/content/getting-started-guides/adc-explained.html) and [I2S samples](https://docs.nanoframework.net/samplesdetails/I2S/README.html).
+
 This binding covers the **I2C control plane only**. It configures the codec (clocking, serial data format, microphone gain, mute and power state). The captured PCM audio samples are streamed out over **I2S** using `System.Device.I2s` and are not handled by this binding.
 
 > [!IMPORTANT]
