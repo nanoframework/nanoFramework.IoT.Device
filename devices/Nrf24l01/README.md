@@ -2,6 +2,8 @@
 
 The nRF24L01 is a single chip radio transceiver for the world wide 2.4 - 2.5 GHz ISM band.
 
+Learn about this binding's technologies in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html) and [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 ## Documentation
 
 - The bindging datasheet can be found [here](https://cdn.datasheetspdf.com/pdf-down/N/R/F/NRF24L01-Nordic.pdf)

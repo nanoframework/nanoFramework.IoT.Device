@@ -2,6 +2,8 @@
 
 The radio receiver devices supported by the project include TEA5767.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 - TEA5767 radio receiver [datasheet](https://cdn.datasheetspdf.com/pdf-down/T/E/A/TEA5767HN-NXP.pdf)

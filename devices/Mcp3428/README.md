@@ -2,6 +2,8 @@
 
 The library implements the Microchip MCP3428 16 bit A/D converter with I2C interface. It has hardware configurable I2C address and software configurable resolution and gain. Can work in continuous and on-demand conversion modes.
 
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) and [ADC guide](https://docs.nanoframework.net/content/getting-started-guides/adc-explained.html).
+
 ## Documentation
 
 "The   MCP3426,   MCP3427   and   MCP3428   devices (MCP3426/7/8)  are  the  low  noise  and  high  accuracy 16 Bit  Delta-Sigma  Analog-to-Digital  (ΔΣ  A/D)  Converter  family  members  of  the  MCP342X  series  from Microchip Technology Inc. These devices can convert analog inputs to digital codes with up to 16 bits of resolution." - Datasheet

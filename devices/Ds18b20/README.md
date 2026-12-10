@@ -2,6 +2,8 @@
 
 The DS18B20 digital thermometer provides 9-bit to 12-bit Celsius temperature measurements and has an alarm function with nonvolatile user-programmable upper and lower trigger points.
 
+Learn how to connect and read 1-Wire devices in the .NET nanoFramework [1-Wire sample](https://docs.nanoframework.net/samplesdetails/1-Wire/README.html).
+
 ## Documentation
 
 Product datasheet can be found [here](https://datasheets.maximintegrated.com/en/ds/DS18B20.pdf)

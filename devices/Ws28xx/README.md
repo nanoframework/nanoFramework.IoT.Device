@@ -2,6 +2,8 @@
 
 This binding allows you to update the RGB LEDs on Ws28xx and based strips and matrices.
 
+Learn how to connect and exchange data with this device in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html).
+
 To see how to use the binding in code, see the [sample](samples/Program.cs).
 
 ## Documentation

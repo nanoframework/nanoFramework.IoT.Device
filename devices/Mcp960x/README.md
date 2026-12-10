@@ -4,6 +4,8 @@ The MCP960X device family is an I2C interface cold-junction compensated thermoco
 Supported thermocouple types (designated by NIST ITS-90) are: K, J, T, N, S, E, B and R.
 The MCP9600/01 converts the thermocouple EMF to degree Celsius with integrated cold-junction compensation.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 **Note:** _Default thermocouple type is K_
 
 ## Sensor Image

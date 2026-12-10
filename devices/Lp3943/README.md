@@ -2,6 +2,8 @@
 
 The LP3943 is an integrated device capable of independently driving 16 LEDs. It uses I2C.
 
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) and [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 ## Documentation
 
 - Lp3943 [datasheet](https://www.ti.com/lit/ds/symlink/lp3943.pdf)

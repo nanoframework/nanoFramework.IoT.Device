@@ -4,6 +4,8 @@ The Bh1745 is a digital color sensor able to detect 3 distinct channels of light
 suitable to obtain the illuminance and color temperature of ambient light. The device can detect light intensity
 in a range of 0.005 to 40 000 lux.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 [Datasheet of the Bh1745](https://www.mouser.co.uk/datasheet/2/348/bh1745nuc-e-519994.pdf)

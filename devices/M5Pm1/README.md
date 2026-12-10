@@ -2,6 +2,8 @@
 
 The M5PM1 is M5Stack's ESP32-S3-era power-management IC, used on boards such as the **M5StickS3**. It handles the battery and USB power paths, charging control and status, board power gates and external 5V switching.
 
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) and [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 This binding covers the **I2C control plane** and exposes the telemetry and control features that are most commonly used: battery / VBUS / 5V-out voltage, external 5V enable, charge enable, charging status and the active power source. The register behaviour is ported from the M5Stack `M5Unified` power implementation, which is the most authoritative reference for the M5PM1 (M5Stack's public product docs do not expose a full register map).
 
 ## Documentation

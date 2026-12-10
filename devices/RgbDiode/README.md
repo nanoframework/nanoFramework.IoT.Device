@@ -2,6 +2,8 @@
 
 Library designed for controlling RGB diodes using PWM.
 
+Learn how to control pulse frequency and duty cycle in the .NET nanoFramework [PWM guide](https://docs.nanoframework.net/content/getting-started-guides/pwm-explained.html).
+
 ## Functions
 
 The binding supports the following sensor functions:

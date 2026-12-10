@@ -2,6 +2,8 @@
 
 The [Everest Semiconductor ES8156](https://www.everest-semi.com/) is a low-power stereo audio DAC used on many ESP32 audio boards (ESP-BOX, ESP32-S3-Korvo, LyraT). It converts an I2S PCM stream into analog audio for a headphone/line output or a speaker amplifier.
 
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html), [DAC guide](https://docs.nanoframework.net/content/getting-started-guides/dac-explained.html) and [I2S samples](https://docs.nanoframework.net/samplesdetails/I2S/README.html).
+
 This binding covers the **I2C control plane only**. It configures the codec (clocking, serial data format, volume, mute and power state). The actual PCM audio samples are streamed over **I2S** using `System.Device.I2s` and are not handled by this binding.
 
 > [!IMPORTANT]

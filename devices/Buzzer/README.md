@@ -2,6 +2,8 @@
 
 This device binding allows playing certain tones using piezo buzzer. It uses PWM with 50% duty cycle and various frequencies.
 
+Learn how to control pulse frequency and duty cycle in the .NET nanoFramework [PWM guide](https://docs.nanoframework.net/content/getting-started-guides/pwm-explained.html).
+
 Piezo buzzers with three pins supported as well as piezo buzzers with two pins.
 
 ## Device Family

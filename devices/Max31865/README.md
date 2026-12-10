@@ -2,6 +2,8 @@
 
 The MAX31865 device is a SPI interface Resistance Temperature Detector to Digital Converter.
 
+Learn how to connect and exchange data with this device in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html).
+
 ![MAX31865](./sensor.jpg)
 
 ## Documentation

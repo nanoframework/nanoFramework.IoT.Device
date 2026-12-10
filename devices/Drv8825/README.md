@@ -11,6 +11,8 @@ no feedback information about position is needed. This type of control eliminate
 expensive sensing and feedback devices such as optical encoders. Your position is known simply by 
 keeping track of the input step pulses.
 
+Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 ## Documentation
 
 You can find the [DRV8825 chip](https://www.ti.com/lit/ds/symlink/drv8825.pdf) or

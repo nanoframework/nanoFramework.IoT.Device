@@ -2,6 +2,8 @@
 
 This library allows using all the features of the satellite module from [Swarm](https://swarm.space/).
 
+Learn how to configure serial communication with this device in the .NET nanoFramework [UART guide](https://docs.nanoframework.net/content/getting-started-guides/uart-explained.html).
+
 ![Swarm Tile modem](./tile-trans.-600x278.jpg)
 
 ## Documentation

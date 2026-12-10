@@ -1,5 +1,7 @@
 # DHT10/DHT11/DHT12/DHT21/DHT22 for Esp32 using RMT - Digital-Output Relative Humidity & Temperature Sensor Module
 
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html), [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html) and [ESP32 RMT samples](https://docs.nanoframework.net/samplesdetails/Hardware.Esp32.Rmt/README.html).
+
 > **IMPORTANT** This implementation will only work on with ESP32. Don't use this implementation for those MCU.
 > This implementation requires 2 pins. One is used to write to the sensor and the other is used to read the data using RMT.
 

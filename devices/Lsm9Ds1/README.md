@@ -2,6 +2,8 @@
 
 LSM9DS1 internally uses 2 buses:
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 - Accelerometer and gyroscope
 - Magnetometer
 
