@@ -1,5 +1,7 @@
 # Plantower PMSA003I particulate-matter sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Pmsa003i.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Pmsa003i/)
+
 The PMSA003I measures PM1.0, PM2.5, and PM10 mass concentration and particle counts in six size bins. This binding reads the sensor's 32-byte frame over I2C and validates the frame header, length, and checksum.
 
 ## Documentation

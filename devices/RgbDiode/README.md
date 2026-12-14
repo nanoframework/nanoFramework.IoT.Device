@@ -1,5 +1,7 @@
 # RGB diode - PWM
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.RgbDiode.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.RgbDiode/)
+
 Library designed for controlling RGB diodes using PWM.
 
 ## Functions

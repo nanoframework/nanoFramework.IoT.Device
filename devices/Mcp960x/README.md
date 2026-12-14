@@ -1,5 +1,7 @@
 ﻿# MCP960X/MCP9600/MCP9601 - device family of cold-junction compensated thermocouple to digital converter
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Mcp960x.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Mcp960x/)
+
 The MCP960X device family is an I2C interface cold-junction compensated thermocouple to digital converter.
 Supported thermocouple types (designated by NIST ITS-90) are: K, J, T, N, S, E, B and R.
 The MCP9600/01 converts the thermocouple EMF to degree Celsius with integrated cold-junction compensation.

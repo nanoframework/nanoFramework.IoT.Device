@@ -1,5 +1,7 @@
 # ES7210 - 4-channel audio ADC (microphone capture codec)
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Es7210.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Es7210/)
+
 The [Everest Semiconductor ES7210](https://www.everest-semi.com/) is a 4-channel high-performance audio ADC used on many ESP32 audio boards (ESP32-S3-Korvo, ESP-BOX, and the **M5Stack CoreS3**). It digitizes analog microphone inputs and outputs the captured audio as an I2S PCM stream.
 
 This binding covers the **I2C control plane only**. It configures the codec (clocking, microphone selection, gain, mute and power state) for a two-microphone (MIC1 + MIC2) capture setup in slave mode. The captured PCM audio samples are streamed out over **I2S** using `System.Device.I2s` and are not handled by this binding.

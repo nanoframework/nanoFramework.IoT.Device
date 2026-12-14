@@ -1,5 +1,7 @@
 # M5Stack ATOM QR Code reader
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.AtomQrCode.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.AtomQrCode/)
+
 This is a library to interact with the ATOM QR Code reader from M5Stack.
 
 ![atom-qr-reader.png](./atom-qr-reader.png)

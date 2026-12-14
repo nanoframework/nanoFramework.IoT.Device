@@ -1,5 +1,7 @@
 # Character LCD (Liquid Crystal Display)
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.CharacterLcd.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.CharacterLcd/)
+
 This device binding is meant to work with character LCD displays which use a HD44780 compatible controller. Almost all character LCDs fall into this category. Simple wrappers for 16x2 and 20x4 variants are included.
 
 Please make sure you are using the [latest nuget](https://www.nuget.org/packages/nanoFramework.Iot.Device.CharacterLcd).

@@ -1,5 +1,7 @@
 # System.Device.Model - attributes for device bindings
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.System.Device.Model.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.System.Device.Model/)
+
 **This library is experimental, it may change and it may be moved to a different package in the future. Avoid taking direct dependency on it.**
 
 This library provides a set of attributes which allow to annotate devices.

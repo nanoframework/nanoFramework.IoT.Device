@@ -1,5 +1,7 @@
 # AXP192 - Enhanced single Cell Li-Battery and Power System Management IC
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Axp192.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Axp192/)
+
 ## Documentation
 
 -Product documentation can be found [here](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/core/AXP192_datasheet_en.pdf).

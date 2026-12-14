@@ -1,5 +1,7 @@
 ﻿# HTS221 - Capacitive digital sensor for relative humidity and temperature
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Hts221.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Hts221/)
+
 Some of the applications mentioned by the datasheet:
 
 - Air conditioning, heating and ventilation

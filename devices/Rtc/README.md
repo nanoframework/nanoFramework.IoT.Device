@@ -1,4 +1,7 @@
 # Realtime Clock
+
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Rtc.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Rtc/)
+
 The RTC devices supported by the project include DS1307, DS3231, PCF8563 (or compatible BM8563).
 
 ## Documentation

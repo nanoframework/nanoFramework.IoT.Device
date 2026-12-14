@@ -1,5 +1,7 @@
 ﻿# LIS2MDL - Ultra-low-power, high-performance 3-axis digital magnetic sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Lis2Mdl.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Lis2Mdl/)
+
 Some of the applications mentioned by the datasheet:
 
 - Tilt-compensated compasses

@@ -1,5 +1,7 @@
 ﻿# Ws28xx/WS2812B/WS2815B/WS2808/SK6812/Neo pixel for ESP32 using RMT - LED drivers
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Ws28xx.Esp32.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Ws28xx.Esp32/)
+
 This binding allows you to update the RGB LEDs on Ws28xx, SK6812 and based strips and matrices.
 
 To see how to use the binding in code, see the [sample](samples/Program.cs).

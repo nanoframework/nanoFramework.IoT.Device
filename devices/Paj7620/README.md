@@ -1,5 +1,7 @@
 ﻿# PAJ7620U2 gesture sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Paj7620.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Paj7620/)
+
 `Iot.Device.Paj7620` is a .NET nanoFramework binding for the PixArt PAJ7620U2 gesture sensor.
 
 ## Features

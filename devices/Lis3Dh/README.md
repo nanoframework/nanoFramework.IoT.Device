@@ -1,5 +1,7 @@
 # LIS3DH - ultra-low-power high-performance 3-axis accelerometer
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Lis3Dh.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Lis3Dh/)
+
 The LIS3DH is an ultra-low-power, high-performance three-axis linear accelerometer from STMicroelectronics. It supports selectable plus or minus 2 g, 4 g, 8 g, and 16 g full-scale ranges. The sensor supports I2C and SPI; this binding currently supports I2C.
 
 ## Documentation
