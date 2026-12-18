@@ -7,6 +7,7 @@ This is a C# library to bring support for various ePaper displays to nanoFramewo
 There are various EPD Display Controllers out there. The following are the Controllers we support. More Controllers will be supported in future releases.
 
 - SSD1681: 200 Source, 200 Gate Red/Black/White Active Matrix EPD Display Driver with Controller. [Datasheet](https://www.buydisplay.com/download/ic/SSD1681.pdf)
+- LCMEN2R13EFC1: 2.13-inch black-and-white display used on the Heltec Vision Master E213. The visible panel is 122x250 pixels; the driver exposes the byte-aligned 128x250 controller RAM.
 
 ### Upcoming support:
 
@@ -91,6 +92,16 @@ display.PowerDown(Ssd1681.SleepMode.DeepSleepModeTwo);
 Refer to the `SSD1681` sample project for a more comprehensive example of using the driver and the graphics library. The result of that sample is drawing this on the display:
 
 ![SSD1681 sample output](Samples/SSD1681Sample/SSD1681-Sample-Output.jpg)
+
+## Heltec Vision Master E213
+
+The [LcmEn2r13 sample](Samples/LcmEn2r13Sample/Program.cs) configures SPI bus 2 with MOSI on GPIO6, clock on GPIO4, and chip select on GPIO5. Data/command uses GPIO2, reset uses GPIO3, and busy uses GPIO1. GPIO18 must be high to enable VEXT power.
+
+The data/command pin must be non-negative. Pass `-1` for an unused reset or busy pin; without a busy pin the driver uses a fixed wait instead. Draw using `DrawPixel` or `Graphics`, then call `Flush` and a refresh method. Positioned streaming writes (`SetPosition`) are not supported and throw `NotSupportedException`. Paged drawing is not supported.
+
+The sample demonstrates full and partial refreshes, with a full refresh after every 15 partial-update intervals.
+
+For JD79653A displays, `DirectDrawBuffer` uploads the image without refreshing the panel. Call `PerformFullRefresh` after the upload to make it visible.
 
 ## Graphics Library Features
 

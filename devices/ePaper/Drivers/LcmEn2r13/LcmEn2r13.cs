@@ -126,11 +126,17 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
         /// <param name="gpioController">GPIO controller instance, or null to create a new controller.</param>
         /// <param name="shouldDispose">True to dispose the provided GPIO controller when the driver is disposed.</param>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="spiDevice"/> is null.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="dataCommandPin"/> is negative.</exception>
         public LcmEn2r13(SpiDevice spiDevice, int resetPin, int busyPin, int dataCommandPin, GpioController gpioController = null, bool shouldDispose = true)
         {
             if (spiDevice == null)
             {
                 throw new ArgumentNullException(nameof(spiDevice));
+            }
+
+            if (dataCommandPin < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(dataCommandPin));
             }
 
             _spiDevice = spiDevice;
@@ -256,15 +262,17 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
         }
 
         /// <summary>
-        /// Sets the current drawing position.
+        /// Positioned streaming writes are not supported by this driver.
         /// </summary>
         /// <param name="x">The horizontal position.</param>
         /// <param name="y">The vertical position.</param>
         /// <remarks>
         /// Positioned streaming writes are not used by this driver; callers should use <see cref="DrawPixel"/> or <see cref="Graphics"/>.
         /// </remarks>
+        /// <exception cref="NotSupportedException">Positioned streaming writes are not supported.</exception>
         public void SetPosition(int x, int y)
         {
+            throw new NotSupportedException();
         }
 
         /// <summary>
@@ -357,7 +365,7 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
             SendCommand((byte)Command.SetYAddressRange);
             SendData(0xF9, 0x00, 0x00, 0x00);
 
-            SendCommand(0x3C);
+            SendCommand((byte)Command.BorderWaveform);
             SendData(0x01);
 
             SendCommand((byte)Command.TemperatureSensorControl);
