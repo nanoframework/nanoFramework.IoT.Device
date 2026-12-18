@@ -7,6 +7,7 @@ This is a C# library to bring support for various ePaper displays to nanoFramewo
 There are various EPD Display Controllers out there. The following are the Controllers we support. More Controllers will be supported in future releases.
 
 - SSD1681: 200 Source, 200 Gate Red/Black/White Active Matrix EPD Display Driver with Controller. [Datasheet](https://www.buydisplay.com/download/ic/SSD1681.pdf)
+- LCMEN2R13EFC1: 2.13-inch black-and-white display used on the Heltec Vision Master E213. The visible panel is 122x250 pixels; the driver exposes the byte-aligned 128x250 controller RAM.
 
 ### Upcoming support:
 
@@ -91,6 +92,22 @@ display.PowerDown(Ssd1681.SleepMode.DeepSleepModeTwo);
 Refer to the `SSD1681` sample project for a more comprehensive example of using the driver and the graphics library. The result of that sample is drawing this on the display:
 
 ![SSD1681 sample output](Samples/SSD1681Sample/SSD1681-Sample-Output.jpg)
+
+## Heltec Vision Master E213
+
+The [LcmEn2r13 sample](Samples/LcmEn2r13Sample/Program.cs) configures SPI bus 2 with MOSI on GPIO6, clock on GPIO4, and chip select on GPIO5. Data/command uses GPIO2, reset uses GPIO3, and busy uses GPIO1. GPIO18 must be high to enable VEXT power.
+
+The data/command pin must be non-negative. Pass `-1` for an unused reset or busy pin; without a busy pin the driver uses a fixed wait instead. Draw using `DrawPixel` or `Graphics`, then call `Flush` and a refresh method. Positioned streaming writes (`SetPosition`) are not supported and throw `NotSupportedException`. Paged drawing is not supported.
+
+The sample demonstrates full and partial refreshes, with a full refresh after every 15 partial-update intervals.
+
+`Flush` snapshots the uploaded image. Refresh methods return `false` if any BUSY wait exceeds 10 seconds; SPI errors propagate as exceptions. The driver records the uploaded image as displayed only after the refresh is confirmed, even if subsequent power-off fails. `Clear(false)` uploads white without changing the displayed-image history; `Clear(true)` throws `TimeoutException` if the refresh or power-off times out. `WaitReady` honors cancellation even without a busy pin.
+
+`PowerDown` enters deep sleep only when a reset pin is available; otherwise it only powers off the panel so `PowerOn` can be used again. `PowerOn` and `PowerDown` throw `TimeoutException` if a BUSY wait exceeds 10 seconds.
+
+The driver closes only its own GPIO pins by default, including on constructor failure. Controller-wide disposal requires explicitly passing `shouldDispose: true`: in nanoFramework GPIO, this can also close pins opened by other controllers. Keep the default `false` when sharing GPIO resources.
+
+For JD79653A displays, `DirectDrawBuffer` uploads the image without refreshing the panel. Call `PerformFullRefresh` after the upload to make it visible.
 
 ## Graphics Library Features
 
