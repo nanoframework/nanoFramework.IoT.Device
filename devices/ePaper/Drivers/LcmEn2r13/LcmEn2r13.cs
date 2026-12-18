@@ -51,6 +51,7 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
         /// Minimum wait when no busy GPIO is wired; full refresh can exceed 1.5s on this panel.
         /// </summary>
         private const int BusyPinFallbackWaitMs = 3500;
+        private const int ReadyTimeoutMs = 10000;
 
         // FITI/internal tuning commands mirrored from Heltec's HT_lCMEN2R13EFC1 reference driver.
         private const byte VendorCommandFitIInternalCode = 0x4D;
@@ -109,7 +110,7 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
         private readonly bool _shouldDispose;
         private readonly bool _useBusyPin;
         private readonly byte[] _previousFrame;
-        private readonly byte[] _whiteFrame;
+        private readonly byte[] _uploadedFrame;
 
         private GpioPin _resetPin;
         private GpioPin _busyPin;
@@ -124,10 +125,10 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
         /// <param name="busyPin">GPIO pin number for busy, or -1 if busy monitoring is not available.</param>
         /// <param name="dataCommandPin">GPIO pin number for data/command selection.</param>
         /// <param name="gpioController">GPIO controller instance, or null to create a new controller.</param>
-        /// <param name="shouldDispose">True to dispose the provided GPIO controller when the driver is disposed.</param>
+        /// <param name="shouldDispose">True to dispose the GPIO controller when the driver is disposed. Defaults to false because controller disposal also closes pins opened by other controllers.</param>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="spiDevice"/> is null.</exception>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="dataCommandPin"/> is negative.</exception>
-        public LcmEn2r13(SpiDevice spiDevice, int resetPin, int busyPin, int dataCommandPin, GpioController gpioController = null, bool shouldDispose = true)
+        public LcmEn2r13(SpiDevice spiDevice, int resetPin, int busyPin, int dataCommandPin, GpioController gpioController = null, bool shouldDispose = false)
         {
             if (spiDevice == null)
             {
@@ -141,33 +142,47 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
 
             _spiDevice = spiDevice;
             _gpioController = gpioController ?? new GpioController();
-            _shouldDispose = shouldDispose || gpioController is null;
-
-            if (resetPin >= 0)
-            {
-                _resetPin = _gpioController.OpenPin(resetPin, PinMode.Output);
-                _resetPin.Write(PinValue.High);
-            }
-
-            _dataCommandPin = _gpioController.OpenPin(dataCommandPin, PinMode.Output);
-            _dataCommandPin.Write(PinValue.Low);
-
+            _shouldDispose = shouldDispose;
             _useBusyPin = busyPin >= 0;
-            if (_useBusyPin)
+            bool initialized = false;
+            try
             {
-                _busyPin = _gpioController.OpenPin(busyPin, PinMode.Input);
-            }
+                if (resetPin >= 0)
+                {
+                    _resetPin = _gpioController.OpenPin(resetPin);
+                    _resetPin.SetPinMode(PinMode.Output);
+                    _resetPin.Write(PinValue.High);
+                }
 
-            _whiteFrame = new byte[FrameBufferSize];
-            _previousFrame = new byte[FrameBufferSize];
-            for (int i = 0; i < _whiteFrame.Length; i++)
+                _dataCommandPin = _gpioController.OpenPin(dataCommandPin);
+                _dataCommandPin.SetPinMode(PinMode.Output);
+                _dataCommandPin.Write(PinValue.Low);
+
+                if (_useBusyPin)
+                {
+                    _busyPin = _gpioController.OpenPin(busyPin);
+                    _busyPin.SetPinMode(PinMode.Input);
+                }
+
+                _uploadedFrame = new byte[FrameBufferSize];
+                _previousFrame = new byte[FrameBufferSize];
+                for (int i = 0; i < _uploadedFrame.Length; i++)
+                {
+                    _uploadedFrame[i] = 0xFF;
+                    _previousFrame[i] = 0xFF;
+                }
+
+                FrameBuffer1bpp = new FrameBuffer1BitPerPixel(PanelHeight, PanelWidth);
+                FrameBuffer1bpp.Clear(Color.White);
+                initialized = true;
+            }
+            finally
             {
-                _whiteFrame[i] = 0xFF;
-                _previousFrame[i] = 0xFF;
+                if (!initialized)
+                {
+                    ClosePins();
+                }
             }
-
-            FrameBuffer1bpp = new FrameBuffer1BitPerPixel(PanelHeight, PanelWidth);
-            FrameBuffer1bpp.Clear(Color.White);
         }
 
         /// <summary>
@@ -254,8 +269,9 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
             PrepareForWrite();
             SetRamPointerToOrigin();
 
+            Array.Copy(FrameBuffer1bpp.Buffer, 0, _uploadedFrame, 0, FrameBufferSize);
             SendCommand((byte)Command.WriteCurrentImage);
-            SendData(FrameBuffer1bpp.Buffer);
+            SendData(_uploadedFrame);
 
             SendCommand((byte)Command.WritePreviousImage);
             SendData(_previousFrame);
@@ -278,7 +294,7 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
         /// <summary>
         /// Performs a partial refresh of the display.
         /// </summary>
-        /// <returns>True if the refresh command sequence was issued successfully.</returns>
+        /// <returns>True if the refresh and power-off completed; false if a BUSY wait exceeded 10 seconds.</returns>
         public bool PerformPartialRefresh()
         {
             // Heltec's dis_img_Partial_Refresh() sequence switches the controller to register-LUT
@@ -300,21 +316,7 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
             SendCommand((byte)Command.ForceTemperature);
             SendData(0x75);
 
-            SendCommand((byte)Command.PowerOn);
-            WaitReady();
-            WaitMs(100);
-
-            SendCommand((byte)Command.DisplayRefresh);
-            WaitMs(100);
-            WaitReady();
-
-            SendCommand((byte)Command.PowerOff);
-            WaitReady();
-            WaitMs(100);
-
-            UpdatePreviousFrame();
-
-            return true;
+            return Refresh();
         }
 
         /// <summary>
@@ -338,12 +340,16 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
         /// <summary>
         /// Powers on and initializes the display controller.
         /// </summary>
+        /// <exception cref="TimeoutException">The display did not become ready within 10 seconds.</exception>
         public void PowerOn()
         {
             HardwareReset();
 
             SendCommand((byte)Command.DisplayRefresh);
-            WaitReady();
+            if (!WaitReadyWithTimeout())
+            {
+                throw new TimeoutException();
+            }
 
             // Initialization sequence: register values and order match Heltec sendInitCommands() for this panel;
             // cross-check command bytes with the LCMEN2R13EFC1 / UC8151 datasheet register descriptions.
@@ -377,67 +383,53 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
             SendCommand((byte)Command.SetYAddressCounter);
             SendData(0xF9, 0x00);
 
-            WaitReady();
+            if (!WaitReadyWithTimeout())
+            {
+                throw new TimeoutException();
+            }
         }
 
         /// <summary>
         /// Clears the display buffer to white and optionally refreshes the panel.
         /// </summary>
         /// <param name="triggerPageRefresh">True to trigger a full panel refresh after clearing.</param>
+        /// <exception cref="TimeoutException">The requested refresh or power-off did not complete within its BUSY timeout.</exception>
         public void Clear(bool triggerPageRefresh = false)
         {
             FrameBuffer1bpp.Clear(Color.White);
-
-            PrepareForWrite();
-            SetRamPointerToOrigin();
-
-            SendCommand((byte)Command.WriteCurrentImage);
-            SendData(_whiteFrame);
-
-            SendCommand((byte)Command.WritePreviousImage);
-            SendData(_whiteFrame);
-
-            // Keep shadow previous RAM in sync so Flush()/partial refresh see the same old/new pair as the panel.
-            UpdatePreviousFrame();
-
-            if (triggerPageRefresh)
+            Flush();
+            if (triggerPageRefresh && !PerformFullRefresh())
             {
-                PerformFullRefresh();
+                throw new TimeoutException();
             }
         }
 
         /// <summary>
         /// Performs a full display refresh.
         /// </summary>
-        /// <returns>True if the refresh command sequence was issued successfully.</returns>
+        /// <returns>True if the refresh and power-off completed; false if a BUSY wait exceeded 10 seconds.</returns>
         public bool PerformFullRefresh()
         {
-            SendCommand((byte)Command.PowerOn);
-            WaitReady();
-            WaitMs(100);
-
-            SendCommand((byte)Command.DisplayRefresh);
-            WaitMs(100);
-            WaitReady();
-
-            SendCommand((byte)Command.PowerOff);
-            WaitReady();
-            WaitMs(100);
-            UpdatePreviousFrame();
-
-            return true;
+            return Refresh();
         }
 
         /// <summary>
-        /// Powers down the display and enters deep sleep mode.
+        /// Powers down the display, entering deep sleep only when a reset pin is available to wake it.
         /// </summary>
+        /// <exception cref="TimeoutException">The display did not become ready within 10 seconds.</exception>
         public void PowerDown()
         {
             SendCommand((byte)Command.PowerOff);
-            WaitReady();
+            if (!WaitReadyWithTimeout())
+            {
+                throw new TimeoutException();
+            }
 
-            SendCommand((byte)Command.DeepSleep);
-            SendData(0xA5);
+            if (_resetPin != null)
+            {
+                SendCommand((byte)Command.DeepSleep);
+                SendData(0xA5);
+            }
         }
 
         /// <summary>
@@ -476,7 +468,7 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
         /// Waits until the display controller reports ready.
         /// </summary>
         /// <param name="cancellationToken">A cancellation token for the wait operation.</param>
-        /// <returns>True when the display is ready.</returns>
+        /// <returns>True when the display is ready; false if cancellation was requested.</returns>
         /// <remarks>
         /// When a busy GPIO is used, this waits until BUSY is high (idle) for this UC8151-class controller.
         /// If no busy pin is available, <see cref="BusyPinFallbackWaitMs"/> is used instead.
@@ -485,8 +477,7 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
         {
             if (!_useBusyPin)
             {
-                WaitMs(BusyPinFallbackWaitMs);
-                return true;
+                return !cancellationToken.WaitHandle.WaitOne(BusyPinFallbackWaitMs, true);
             }
 
             return _busyPin.WaitUntilPinValueEquals(PinValue.High, cancellationToken);
@@ -504,6 +495,42 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
         private static int GetFrameBufferIndex(int x, int y)
         {
             return (y * (PanelWidth / 8)) + (x / 8);
+        }
+
+        private bool WaitReadyWithTimeout()
+        {
+            using (var cancellation = new CancellationTokenSource(ReadyTimeoutMs))
+            {
+                return WaitReady(cancellation.Token);
+            }
+        }
+
+        private bool Refresh()
+        {
+            SendCommand((byte)Command.PowerOn);
+            if (!WaitReadyWithTimeout())
+            {
+                return false;
+            }
+
+            WaitMs(100);
+            SendCommand((byte)Command.DisplayRefresh);
+            WaitMs(100);
+            if (!WaitReadyWithTimeout())
+            {
+                return false;
+            }
+
+            UpdatePreviousFrame();
+
+            SendCommand((byte)Command.PowerOff);
+            if (!WaitReadyWithTimeout())
+            {
+                return false;
+            }
+
+            WaitMs(100);
+            return true;
         }
 
         private void PrepareForWrite()
@@ -582,10 +609,27 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
 
         private void UpdatePreviousFrame()
         {
-            byte[] currentFrame = FrameBuffer1bpp.Buffer;
-            for (int i = 0; i < currentFrame.Length; i++)
+            Array.Copy(_uploadedFrame, 0, _previousFrame, 0, FrameBufferSize);
+        }
+
+        private void ClosePins()
+        {
+            if (_resetPin != null)
             {
-                _previousFrame[i] = currentFrame[i];
+                _gpioController.ClosePin(_resetPin.PinNumber);
+                _resetPin = null;
+            }
+
+            if (_busyPin != null)
+            {
+                _gpioController.ClosePin(_busyPin.PinNumber);
+                _busyPin = null;
+            }
+
+            if (_dataCommandPin != null)
+            {
+                _gpioController.ClosePin(_dataCommandPin.PinNumber);
+                _dataCommandPin = null;
             }
         }
 
@@ -599,14 +643,7 @@ namespace Iot.Device.EPaper.Drivers.LcmEn2r13
             {
                 if (disposing)
                 {
-                    _resetPin?.Dispose();
-                    _resetPin = null;
-
-                    _busyPin?.Dispose();
-                    _busyPin = null;
-
-                    _dataCommandPin?.Dispose();
-                    _dataCommandPin = null;
+                    ClosePins();
 
                     if (_shouldDispose)
                     {

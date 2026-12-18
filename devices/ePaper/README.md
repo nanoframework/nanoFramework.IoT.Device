@@ -101,6 +101,12 @@ The data/command pin must be non-negative. Pass `-1` for an unused reset or busy
 
 The sample demonstrates full and partial refreshes, with a full refresh after every 15 partial-update intervals.
 
+`Flush` snapshots the uploaded image. Refresh methods return `false` if any BUSY wait exceeds 10 seconds; SPI errors propagate as exceptions. The driver records the uploaded image as displayed only after the refresh is confirmed, even if subsequent power-off fails. `Clear(false)` uploads white without changing the displayed-image history; `Clear(true)` throws `TimeoutException` if the refresh or power-off times out. `WaitReady` honors cancellation even without a busy pin.
+
+`PowerDown` enters deep sleep only when a reset pin is available; otherwise it only powers off the panel so `PowerOn` can be used again. `PowerOn` and `PowerDown` throw `TimeoutException` if a BUSY wait exceeds 10 seconds.
+
+The driver closes only its own GPIO pins by default, including on constructor failure. Controller-wide disposal requires explicitly passing `shouldDispose: true`: in nanoFramework GPIO, this can also close pins opened by other controllers. Keep the default `false` when sharing GPIO resources.
+
 For JD79653A displays, `DirectDrawBuffer` uploads the image without refreshing the panel. Call `PerformFullRefresh` after the upload to make it visible.
 
 ## Graphics Library Features

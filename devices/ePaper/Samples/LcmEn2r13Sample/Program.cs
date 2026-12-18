@@ -6,6 +6,7 @@ using Iot.Device.EPaper.Drivers.LcmEn2r13;
 using Iot.Device.EPaper.Enums;
 using Iot.Device.EPaper.Fonts;
 using nanoFramework.Hardware.Esp32;
+using System;
 using System.Device.Gpio;
 using System.Device.Spi;
 using System.Diagnostics;
@@ -79,7 +80,10 @@ namespace LcmEn2r13Sample
             display.BeginFrameDraw();
             DrawDemoFrame(gfx, font, fillFirstShape);
             display.EndFrameDraw();
-            display.PerformFullRefresh();
+            if (!display.PerformFullRefresh())
+            {
+                throw new TimeoutException("Full refresh timed out.");
+            }
             Debug.WriteLine("Full refresh done");
 
             while (true)
@@ -95,13 +99,19 @@ namespace LcmEn2r13Sample
                 partialSinceFull++;
                 if (partialSinceFull >= PartialUpdatesBeforeFull)
                 {
-                    display.PerformFullRefresh();
+                    if (!display.PerformFullRefresh())
+                    {
+                        throw new TimeoutException("Full refresh timed out.");
+                    }
                     partialSinceFull = 0;
                     Debug.WriteLine("Full refresh done");
                 }
                 else
                 {
-                    display.PerformPartialRefresh();
+                    if (!display.PerformPartialRefresh())
+                    {
+                        throw new TimeoutException("Partial refresh timed out.");
+                    }
                     Debug.WriteLine("Partial refresh done");
                 }
             }
