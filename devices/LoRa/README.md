@@ -9,6 +9,29 @@ This binding provides **Iot.Device.LoRa** for .NET nanoFramework: **`ILoRaDevice
 - SX1261/2 product page and documentation: [Semtech SX1262](https://www.semtech.com/products/wireless-rf/lora-connect/sx1262#documentation)
 - Repository layout: library in **`LoRa/`**, sample in **`samples/Sx1262Sample/`**, hardware-free tests in **`tests/`**
 
+### Default radio configuration
+
+The parameter encodings are documented under the following command headings in chapter 13 of the Semtech **SX1261/2 Data Sheet, revision 2.2**, available from the product documentation link above. These are board-specific defaults, not automatic detection.
+
+| Datasheet command heading | Parameter bytes (hex) | Meaning |
+| --- | --- | --- |
+| `SetDIO3AsTCXOCtrl` | `02 00 01 40` | DIO3 supplies a 1.8 V TCXO; startup timeout is 320 steps of 15.625 us (5 ms). |
+| `Calibrate` | `7F` | Enable all seven calibration blocks. |
+| `SetDIO2AsRfSwitchCtrl` | `01` | Enable DIO2 RF-switch control. |
+| `SetRegulatorMode` | `01` | Enable DC-DC and LDO regulation. |
+| `SetStandby` | `01` | Use the crystal oscillator in standby. |
+| `SetPacketType` | `01` | LoRa packets. |
+| `SetRfFrequency` | Computed | 868 MHz initially; register value is frequency in Hz multiplied by 2^25 / 32000000. |
+| `SetPaConfig` | `04 07 00 01` | `paDutyCycle = 4`, `hpMax = 7`, SX1262 device selection, `paLut = 1`. |
+| `SetTxParams` | `0E 04` | +14 dBm output power; 200 us PA ramp. |
+| `SetModulationParams` (LoRa) | `07 04 01 00` | SF7, 125 kHz bandwidth, coding rate 4/5, low-data-rate optimization off. |
+| `SetPacketParams` (LoRa) | `00 08 00 FF 01 00` | Eight-symbol preamble, explicit header, 255-byte payload limit, CRC on, standard IQ. Before TX, the fourth byte is replaced with the payload length; it is restored to 255 before RX. |
+| `SetBufferBaseAddress` | `00 00` | TX and RX buffer base addresses are zero. |
+| `SetDioIrqParams` | `02 43 02 03 00 00 00 00` | Enable TxDone, RxDone, CrcErr, and Timeout (`0x0243`); route TxDone, RxDone, and Timeout (`0x0203`) to DIO1 only. |
+| `SetRx` | `FF FF FF` | Continuous reception. |
+| `SetTx` | `00 00 00` | No radio TX timeout; the driver enforces the caller's software timeout. |
+| `ClearIrqStatus` | `FF FF` | Clear all IRQ flags. |
+
 ## Board
 
 LoRa modules that expose SPI (NSS, SCK, MOSI, MISO), **RESET**, **BUSY**, and **DIO1** can be used with **`Sx1262`**. Use **3.3 V** logic and wiring per your module’s pinout.
@@ -99,6 +122,8 @@ For **STM32** and other targets, use your platform’s SPI preset pins and chip 
 
 - Call **`Reset()`** then **`Initialize()`** once before TX/RX.
 - **`Send`** must not be called from the **`PacketReceived`** callback (poll thread); send from the main loop or another worker thread.
+- Concurrent **`Send`** calls are serialized, including RX polling restoration. If polling was active, it is restored even when transmission fails; any unfinished transmission is stopped first.
+- **`StartReceiving`** enters standby, restores the maximum RX payload length, and clears pending IRQ flags before starting continuous reception.
 - Full error handling, cleanup, and **`StopPolling`** are in **`samples/Sx1262Sample/Program.cs`**.
 
 ### Result

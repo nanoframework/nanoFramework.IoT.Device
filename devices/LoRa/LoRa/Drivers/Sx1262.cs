@@ -16,7 +16,7 @@ namespace Iot.Device.LoRa.Drivers.Sx1262
     /// <para>Low-level SX1262 LoRa radio driver.</para>
     /// <para>Heltec Vision Master E213 (HT-VME213) default pin mapping: NSS = 8, SCK = 9, MOSI = 10, MISO = 11, RST = 12, BUSY = 13, DIO1 = 14.</para>
     /// <para>Supports reset, initialization, TX, RX polling, and buffer access.</para>
-    /// <datasheet>https://semtech.my.salesforce.com/sfc/p/#E0000000JelG/a/RQ000008n3pp/qXjWn19TZmb.1MgqPZ8Vrc5V7U.M_lOAIoTZHcEAeTI or see datasheet folder.</datasheet>
+    /// <datasheet>https://www.semtech.com/products/wireless-rf/lora-connect/sx1262#documentation</datasheet>
     /// </summary>
     public class Sx1262 : ILoRaDevice
     {
@@ -121,8 +121,10 @@ namespace Iot.Device.LoRa.Drivers.Sx1262
         /// <param name="gpioController">Optional shared GPIO controller; a new instance is created when null.</param>
         /// <param name="shouldDispose">True to dispose the GPIO controller when this instance is disposed.</param>
         /// <param name="disposeSpi">True to dispose <paramref name="spiDevice" /> when this instance is disposed (use false when the bus is shared).</param>
+        /// <exception cref="ArgumentNullException"><paramref name="spiDevice" /> is null.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">A GPIO pin number is negative.</exception>
         /// <remarks>
-        /// GPIO pins are opened incrementally. Temporary <see cref="GpioPin" /> references hold partially opened pins; after all opens succeed, fields are assigned and temporaries are nulled so failure cleanup only disposes pins that were actually opened.
+        /// If GPIO setup fails, opened pins and an owned GPIO controller are disposed. Ownership of the SPI device transfers only after construction succeeds.
         /// </remarks>
         public Sx1262(
             SpiDevice spiDevice,
@@ -156,48 +158,20 @@ namespace Iot.Device.LoRa.Drivers.Sx1262
             _spi = spiDevice;
             _gpio = gpioController == null ? new GpioController() : gpioController;
             _shouldDispose = shouldDispose || gpioController == null;
-            _disposeSpi = disposeSpi;
-
-            GpioPin resetPinObj = null;
-            GpioPin busyPinObj = null;
-            GpioPin dio1PinObj = null;
             try
             {
-                resetPinObj = _gpio.OpenPin(resetPin, PinMode.Output);
-                busyPinObj = _gpio.OpenPin(busyPin, PinMode.Input);
-                dio1PinObj = _gpio.OpenPin(dio1Pin, PinMode.Input);
-                resetPinObj.Write(PinValue.High);
-                _resetPin = resetPinObj;
-                _busyPin = busyPinObj;
-                _dio1Pin = dio1PinObj;
-                resetPinObj = null;
-                busyPinObj = null;
-                dio1PinObj = null;
+                _resetPin = _gpio.OpenPin(resetPin, PinMode.Output);
+                _busyPin = _gpio.OpenPin(busyPin, PinMode.Input);
+                _dio1Pin = _gpio.OpenPin(dio1Pin, PinMode.Input);
+                _resetPin.Write(PinValue.High);
             }
             catch
             {
-                if (dio1PinObj != null)
-                {
-                    dio1PinObj.Dispose();
-                }
-
-                if (busyPinObj != null)
-                {
-                    busyPinObj.Dispose();
-                }
-
-                if (resetPinObj != null)
-                {
-                    resetPinObj.Dispose();
-                }
-
-                if (_shouldDispose && _gpio != null)
-                {
-                    _gpio.Dispose();
-                }
-
+                Dispose();
                 throw;
             }
+
+            _disposeSpi = disposeSpi;
         }
 
         // ---------------------------------------------------------------
@@ -260,8 +234,8 @@ namespace Iot.Device.LoRa.Drivers.Sx1262
 
         /// <inheritdoc/>
         /// <remarks>
-        /// <para>Command opcodes are listed in the Semtech SX1261/2 datasheet §11.1.</para>
-        /// <para>Literal parameter bytes below follow §13.4 (configuration): TCXO on DIO3, calibration, regulator, standby, packet type, PA, modulation, IRQ mapping, etc. Adjust values for your board and RF plan; this sequence matches a typical 868 MHz LoRa setup.</para>
+        /// <para>See the named command descriptions in the Semtech SX1261/2 datasheet, chapter 13, for parameter encodings.</para>
+        /// <para>The binding README lists each command's default parameter bytes and decoded values. Adjust values for your board and RF plan; this sequence matches a typical 868 MHz LoRa setup.</para>
         /// </remarks>
         public void Initialize()
         {
@@ -276,9 +250,9 @@ namespace Iot.Device.LoRa.Drivers.Sx1262
             WriteCommand(OpSetPaConfig, new byte[] { 0x04, 0x07, 0x00, 0x01 });
             WriteCommand(OpSetTxParams, new byte[] { 0x0E, 0x04 });
             WriteCommand(OpSetModulationParams, new byte[] { 0x07, 0x04, 0x01, 0x00 });
-            WriteCommand(OpSetPacketParams, new byte[] { 0x00, 0x08, 0x00, 0xFF, 0x01, 0x00 });
+            SetPacketParams(MaxPayloadLength);
             WriteCommand(OpSetBufferBaseAddr, new byte[] { 0x00, 0x00 });
-            byte[] irqParams = new byte[] { 0x02, 0x03, 0x02, 0x03, 0x00, 0x00, 0x00, 0x00 };
+            byte[] irqParams = new byte[] { 0x02, 0x43, 0x02, 0x03, 0x00, 0x00, 0x00, 0x00 };
             WriteCommand(OpSetDioIrqParams, irqParams);
         }
 
@@ -292,11 +266,14 @@ namespace Iot.Device.LoRa.Drivers.Sx1262
         }
 
         /// <summary>
-        /// Puts the chip into continuous RX mode (timeout = 0xFFFFFF).
+        /// Puts the chip into continuous RX mode (timeout = 0xFFFFFF), accepting payloads up to <see cref="MaxPayloadLength" />.
         /// </summary>
-        /// <remarks>Called automatically by <see cref="Sx1262.StartPolling" /> and after transmit.</remarks>
+        /// <remarks>Stops any active transmission and clears pending IRQ flags before receiving. Called automatically by <see cref="Sx1262.StartPolling" /> and after transmit.</remarks>
         public void StartReceiving()
         {
+            WriteCommand(OpSetStandby, new byte[] { 0x01 });
+            SetPacketParams(MaxPayloadLength);
+            ClearIrqStatus(0xFFFF);
             WriteCommand(OpSetRx, new byte[] { 0xFF, 0xFF, 0xFF });
         }
 
@@ -311,28 +288,34 @@ namespace Iot.Device.LoRa.Drivers.Sx1262
         {
             // Poll-thread check must run before _sendLock: the poll thread must never block on _sendLock
             // (e.g. if a PacketReceived handler calls Send), or it can deadlock with the thread holding the lock.
-            bool wasPolling;
             lock (_pollLock)
             {
                 if (_pollThread != null && Thread.CurrentThread == _pollThread)
                 {
                     throw new InvalidOperationException();
                 }
-
-                wasPolling = _pollThread != null;
             }
 
-            // Never call StartPolling while holding _sendLock: the poll thread may invoke PacketReceived
-            // and a handler could call Send again, which would deadlock. Restart RX only after releasing the lock.
-            bool restoreRxAfterSend = false;
             lock (_sendLock)
             {
-                SendCore(payload, timeoutMs, wasPolling, out restoreRxAfterSend);
-            }
+                bool wasPolling;
+                lock (_pollLock)
+                {
+                    wasPolling = _pollThread != null;
+                }
 
-            if (restoreRxAfterSend)
-            {
-                StartPolling();
+                bool restoreRxAfterSend = false;
+                try
+                {
+                    SendCore(payload, timeoutMs, wasPolling, out restoreRxAfterSend);
+                }
+                finally
+                {
+                    if (restoreRxAfterSend)
+                    {
+                        StartPolling();
+                    }
+                }
             }
         }
 
@@ -377,15 +360,9 @@ namespace Iot.Device.LoRa.Drivers.Sx1262
                 restoreRxAfterSend = true;
             }
 
+            WriteCommand(OpSetStandby, new byte[] { 0x01 });
             ClearIrqStatus(0xFFFF);
-
-            byte[] packetParams = new byte[]
-            {
-                0x00, 0x08, 0x00,
-                (byte)payload.Length,
-                0x01, 0x00
-            };
-            WriteCommand(OpSetPacketParams, packetParams);
+            SetPacketParams((byte)payload.Length);
 
             WriteBuffer(0x00, payload);
             WriteCommand(OpSetTx, new byte[] { 0x00, 0x00, 0x00 });
@@ -542,7 +519,6 @@ namespace Iot.Device.LoRa.Drivers.Sx1262
         {
             // Keep new Thread(), Start(), and _pollThread assignment under the same lock as StopPolling uses
             // so another thread never Join()s a worker that is published but not yet started.
-            // Callers must not invoke Send from PacketReceived (poll thread); doing so would deadlock while this lock is held during Start().
             lock (_pollLock)
             {
                 if (_pollThread != null)
@@ -690,6 +666,11 @@ namespace Iot.Device.LoRa.Drivers.Sx1262
                     }
                 }
             }
+        }
+
+        private void SetPacketParams(byte payloadLength)
+        {
+            WriteCommand(OpSetPacketParams, new byte[] { 0x00, 0x08, 0x00, payloadLength, 0x01, 0x00 });
         }
 
         internal void WriteCommand(byte opCode, byte[] data)
