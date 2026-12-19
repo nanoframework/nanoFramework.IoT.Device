@@ -1,5 +1,7 @@
 ﻿# Pca95x4/PCA9534/PCA9534A/PCA9554/PCA9554A - I2C GPIO Expander
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Pca95x4.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Pca95x4/)
+
 The PCA95x4 provides 8 bits of General Purpose parallel Input/Output (GPIO) expansion for I2C-bus applications.
 
 ## Documentation

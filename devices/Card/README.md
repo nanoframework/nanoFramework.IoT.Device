@@ -1,5 +1,7 @@
 # RFID shared elements
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Card.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Card/)
+
 Common elements of all RFID and NFC readers like the type of cards 14443 Type A, Type B, Innovision Jewel. 
 
 This contains as well an abstract class that has to be implemented by readers to have a transparent way of managing Mifare, Ultralight, Icode (ISO 15693) cards and other high level cards.

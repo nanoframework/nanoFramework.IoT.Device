@@ -1,5 +1,7 @@
 # Ft6xx6x/Ft6336GU - Touch screen controller
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Ft6xx6x.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Ft6xx6x/)
+
 The FT6xx6x are touch screens controllers. [M5Core2](https://github.com/nanoframework/nanoFramework.M5Stack) has a FT6336U. This driver supports the variants FT6236G, FT6336G , FT6336U and FT6426. The sample has been built and tested with a [M5Core2](https://github.com/nanoframework/nanoFramework.M5Stack).
 
 ## Documentation

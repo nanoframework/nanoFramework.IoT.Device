@@ -1,5 +1,7 @@
 # ES7243E - Audio ADC (microphone capture codec)
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Es7243e.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Es7243e/)
+
 The [Everest Semiconductor ES7243E](https://www.everest-semi.com/) is a low-power audio ADC used on many ESP32 audio boards (ESP-BOX, ESP32-S3-Korvo, LyraT). It digitizes analog microphone inputs and outputs the captured audio as an I2S PCM stream.
 
 This binding covers the **I2C control plane only**. It configures the codec (clocking, serial data format, microphone gain, mute and power state). The captured PCM audio samples are streamed out over **I2S** using `System.Device.I2s` and are not handled by this binding.

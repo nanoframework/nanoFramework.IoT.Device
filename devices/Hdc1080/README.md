@@ -1,5 +1,7 @@
 # Hdc1080 - temperature and humidity sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Hdc1080.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Hdc1080/)
+
 Hdc1080 is a device that reads barometric pressure, altitude and temperature. I2C can be used to communicate with the device.
 
 ## Documentation

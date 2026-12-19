@@ -1,5 +1,7 @@
 # Radio Receiver
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.RadioReceiver.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.RadioReceiver/)
+
 The radio receiver devices supported by the project include TEA5767.
 
 ## Documentation

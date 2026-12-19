@@ -1,5 +1,7 @@
 ﻿# MPR121 - Proximity Capacitive Touch Sensor Controller
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Mpr121.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Mpr121/)
+
 The 12-channels I2C proximity capacitive touch sensor controller.
 
 ## Documentation

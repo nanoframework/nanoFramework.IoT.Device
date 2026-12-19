@@ -1,5 +1,7 @@
 # Core Discovery Engine for MCP using System.Device.Model
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.CoreDiscoveryEngine.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.CoreDiscoveryEngine/)
+
 CoreDiscoveryEngine inspects public methods and property accessors decorated with
 `System.Device.Model` attributes and produces a protocol-neutral description of
 the device interface. Readable telemetry and properties are MCP resource

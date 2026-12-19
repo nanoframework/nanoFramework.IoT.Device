@@ -1,5 +1,7 @@
 # BMP280/BME280/BME680 Device Family
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Bmxx80.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Bmxx80/)
+
 BMxx80 is a device family that senses temperature, barometric pressure, altitude, humidity and VOC gas.
 
 SPI and I2C can be used to communicate with the device (only I2C implemented so far).

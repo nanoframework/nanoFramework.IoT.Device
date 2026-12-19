@@ -1,5 +1,7 @@
 ﻿# ePaper drivers for .NET nanoFramework
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.ePaper.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.ePaper/)
+
 This is a C# library to bring support for various ePaper displays to nanoFramework. It contains the drivers with a graphics library that provides APIs to draw text, lines, and shapes.
 
 ## Currently Supported ePaper Displays

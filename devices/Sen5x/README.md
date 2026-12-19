@@ -1,5 +1,7 @@
 ﻿# Sensirion SEN5x series module
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Sen5x.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Sen5x/)
+
 This is a library to interact with the Sensirion SEN5x Environmental Node.
 
 Description from its [product page](https://developer.sensirion.com/sensirion-products/sen5x-environmental-sensor-node/):

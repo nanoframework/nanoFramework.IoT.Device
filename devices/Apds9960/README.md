@@ -1,5 +1,7 @@
 ﻿# APDS9960 proximity, ambient light, RGB, and gesture sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Apds9960.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Apds9960/)
+
 `Iot.Device.Apds9960` is a .NET nanoFramework binding for the Broadcom APDS9960 digital proximity, ambient light, RGB, and gesture sensor.
 
 ## Features

@@ -1,5 +1,7 @@
 # ADS1115 - Analog to Digital Converter
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Ads1115.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Ads1115/)
+
 ADS1115 is an Analog-to-Digital converter (ADC) with 16 bits of resolution.
 
 ## Documentation

@@ -1,5 +1,7 @@
 ﻿# LPS25H - Piezoresistive pressure and thermometer sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Lps25h.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Lps25h/)
+
 Some of the applications mentioned by the datasheet:
 
 - Altimeter and barometer for portable devices

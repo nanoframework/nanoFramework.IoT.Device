@@ -1,5 +1,7 @@
 # AW9523X - I2C GPIO and LED controller
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Aw9523x.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Aw9523x/)
+
 AW9523X is a generic 16-channel I2C GPIO expander and LED controller. This binding intentionally exposes generic register and port operations so it can be used on any AW9523X-based board.
 
 ## Documentation

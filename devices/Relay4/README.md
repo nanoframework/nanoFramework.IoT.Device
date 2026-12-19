@@ -1,5 +1,7 @@
 # Module and Unit 4 Relay - I2C relay
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Relay4.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Relay4/)
+
 Module and Unit 4 Relay are a realys that can be piloted thru I2C. They are available with M5Stack.
 
 ## Documentation

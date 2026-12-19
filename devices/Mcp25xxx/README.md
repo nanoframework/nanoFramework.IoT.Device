@@ -1,5 +1,7 @@
 ﻿# Mcp25xxx/MCP2515/MCP2565 device family - CAN bus
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Mcp25xxx.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Mcp25xxx/)
+
 **This binding is currently not finished. Please consider contributing to help us finish it.**
 
 The MCP25XXX is a stand-alone CAN controller and includes features like faster throughput, databyte filtering, and support for time-triggered protocols.

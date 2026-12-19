@@ -1,5 +1,7 @@
 # nRF24L01 - Single Chip 2.4 GHz Transceiver
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Nrf24l01.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Nrf24l01/)
+
 The nRF24L01 is a single chip radio transceiver for the world wide 2.4 - 2.5 GHz ISM band.
 
 ## Documentation

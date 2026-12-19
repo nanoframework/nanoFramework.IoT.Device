@@ -1,5 +1,7 @@
 # AT24C32/AT24C64/AT24C128/AT24C256 family of I2C EEPROM
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.At24cxx.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.At24cxx/)
+
 The At24cxx is a family of Serial EEPROM utilizing an I2C (2-wire) serial interface.
 
 ## Documentation
