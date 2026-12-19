@@ -2,6 +2,8 @@
 
 This is the famous screen that Nokia 5110 used. It's a SPI based device. This Nokia 5110 was very popular and many of us used to have it in their hands and that young generation have seen it in pictures. This LCD is quite cheap and easy to use.
 
+Learn about this binding's technologies in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html), [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html) and [PWM guide](https://docs.nanoframework.net/content/getting-started-guides/pwm-explained.html).
+
 ## Documentation
 
 - Nokia5110 [datasheet](https://www.sparkfun.com/datasheets/LCD/Monochrome/Nokia5110.pdf)

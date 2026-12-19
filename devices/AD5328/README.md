@@ -2,6 +2,8 @@
 
 AD5328 is an Digital-to-Analog converter (DAC) with 12 bits of resolution.
 
+Learn about this binding's technologies in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html) and [DAC guide](https://docs.nanoframework.net/content/getting-started-guides/dac-explained.html).
+
 ## Documentation
 
 Product information and documentation can he found [here](https://www.analog.com/en/products/ad5328.html)

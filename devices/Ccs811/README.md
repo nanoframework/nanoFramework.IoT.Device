@@ -3,6 +3,8 @@
 CCS811 is an ultra-low power digital gas sensor solution for monitoring indoor air quality.
 CCS811 integrates a gas sensor solution for detecting low levels of Volatile Organic Compounds typically found indoors, with a microcontroller unit (MCU) and an Analog-to-Digital converter to monitor the local environment and provide an indication of the indoor air quality via an equivalent CO2 or Total Volatile Organic Compounds output over a standard I2C digital interface.
 
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) and [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 ## Documentation
 
 - This device can be found in multiple places like the [Adafruit](https://www.adafruit.com/product/3566) or [Sparkfun](https://www.sparkfun.com/products/14193) and a lot of different implementations on sites like [Banggood](https://www.banggood.com/search/ccs811.html?from=nav).

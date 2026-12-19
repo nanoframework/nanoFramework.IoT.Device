@@ -2,6 +2,8 @@
 
 ADXL343 is a small, thin, low power, 3-axis accelerometer with high resolution (13-bit) measurement at up to ±16g.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 In [English](https://www.analog.com/media/en/technical-documentation/data-sheets/adxl343.pdf)

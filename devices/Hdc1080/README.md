@@ -2,6 +2,8 @@
 
 Hdc1080 is a device that reads barometric pressure, altitude and temperature. I2C can be used to communicate with the device.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 [Datasheet](https://pdf1.alldatasheet.com/datasheet-pdf/view/813671/TI1/HDC1080.html) for the Hdc1080.

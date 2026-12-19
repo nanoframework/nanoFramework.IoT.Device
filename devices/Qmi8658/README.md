@@ -7,6 +7,8 @@ die temperature as a UnitsNet `Temperature`. It follows the `Vector3` and
 `GetAccelerometer()` / `GetGyroscope()` / `GetInternalTemperature()` conventions of
 the MPU6886 and BMI270 bindings. nanoFramework's `Vector3` uses `double` components.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 - [Waveshare ESP32-S3-Touch-LCD-2 documentation](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-2)

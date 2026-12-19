@@ -2,6 +2,8 @@
 
 This is a C# library to bring support for various ePaper displays to nanoFramework. It contains the drivers with a graphics library that provides APIs to draw text, lines, and shapes.
 
+Learn about this binding's technologies in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html) and [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 ## Currently Supported ePaper Displays
 
 There are various EPD Display Controllers out there. The following are the Controllers we support. More Controllers will be supported in future releases.

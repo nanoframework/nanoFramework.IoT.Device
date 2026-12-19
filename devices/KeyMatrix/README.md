@@ -2,6 +2,8 @@
 
 An M×N key matrix driver.
 
+Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 (M is number of output pins and N is number of input pins.)
 
 ## Documentation

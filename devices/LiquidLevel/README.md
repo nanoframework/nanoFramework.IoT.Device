@@ -2,6 +2,8 @@
 
 Digital liquid level switches are devices that can detect the presence of liquid/water. GPIO can be used to communicate with the devices.
 
+Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 ## Documentation
 
 The implementation supports any single pin output digital liquid level switch.
