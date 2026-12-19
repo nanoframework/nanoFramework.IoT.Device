@@ -75,7 +75,7 @@ namespace Iot.Device.EPaper.Drivers.Jd796xx
             Height = height;
             PagedFrameDrawEnabled = enableFramePaging;
 
-            _whiteBuffer = new byte[Width * Height];
+            _whiteBuffer = new byte[((Width * Height) + 7) / 8];
             for (int i = 0; i < _whiteBuffer.Length; i++)
             {
                 _whiteBuffer[i] = 0xff;
@@ -224,9 +224,6 @@ namespace Iot.Device.EPaper.Drivers.Jd796xx
             SendData(_whiteBuffer);
             SendCommand((byte)Command.DataStartTransmission2);
             SendData(buffer);
-            WaitMs(5);
-
-            PerformFullRefresh();
         }
 
         /// <summary>
