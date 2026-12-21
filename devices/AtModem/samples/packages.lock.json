@@ -16,9 +16,9 @@
       },
       "nanoFramework.Iot.Device.Common.GnssDevice": {
         "type": "Direct",
-        "requested": "[1.0.432, 1.0.432]",
-        "resolved": "1.0.432",
-        "contentHash": "9iiLl3cOf/hUIYZkXIQNS04MrRHXhRjzHfIarbs45pbR4eGHo8a1TtmxP3jEPsnlB0uDrN4CBupqCX3MY4Htvw=="
+        "requested": "[1.0.493, 1.0.493]",
+        "resolved": "1.0.493",
+        "contentHash": "MPaQ6H/1Qc2tQU3H3uF5j2KVSDIPto7MdARmaBhrlWvyPCK+jx54H2f626Q7PckHcd4rakTSl9Vhxe92wYwa4Q=="
       },
       "nanoFramework.M2Mqtt.Core": {
         "type": "Direct",
