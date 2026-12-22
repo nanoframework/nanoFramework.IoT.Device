@@ -19,6 +19,8 @@ namespace Iot.Device.Ahtxx
         /// Initializes a new instance of the <see cref="Aht10"/> class.
         /// </summary>
         /// <param name="i2cDevice">I2C bus.</param>
+        /// <exception cref="System.ArgumentNullException"><paramref name="i2cDevice"/> is null.</exception>
+        /// <exception cref="System.InvalidOperationException">The sensor is not calibrated after initialization.</exception>
         public Aht10(I2cDevice i2cDevice)
             : base(i2cDevice, Aht10InitCommand)
         {

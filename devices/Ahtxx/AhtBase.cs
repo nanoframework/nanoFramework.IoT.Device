@@ -10,13 +10,13 @@ using UnitsNet;
 namespace Iot.Device.Ahtxx
 {
     /// <summary>
-    ///  Base class for common functions of the AHT10/15 and AHT20 sensors.
+    ///  Base class for common functions of the AHT10/15/20/21 sensors.
     /// </summary>
     [Interface("AHTxx temperature and humidity sensor")]
     public abstract class AhtBase : IDisposable
     {
         /// <summary>
-        /// Address of AHT10/15/20 device (0x38). This address is fix and cannot be changed.
+        /// Address of AHT10/15/20/21 device (0x38). This address is fixed and cannot be changed.
         /// This implies that only one device can be attached to a single I2C bus at a time.
         /// </summary>
         public const int DefaultI2cAddress = 0x38;
@@ -31,9 +31,11 @@ namespace Iot.Device.Ahtxx
         /// </summary>
         /// <param name="i2cDevice">Reference to the initialized I2C interface device.</param>
         /// <param name="initCommand">Type specific command for device initialization.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="i2cDevice"/> is null.</exception>
+        /// <exception cref="InvalidOperationException">The sensor is not calibrated after initialization.</exception>
         public AhtBase(I2cDevice i2cDevice, byte initCommand)
         {
-            _i2cDevice = i2cDevice ?? throw new ArgumentNullException(nameof(i2cDevice));
+            _i2cDevice = i2cDevice ?? throw new ArgumentNullException();
             _initCommand = initCommand;
 
             // even if not clearly stated in datasheet, start with a software reset to assure clear start conditions
@@ -44,14 +46,19 @@ namespace Iot.Device.Ahtxx
             if (!IsCalibrated())
             {
                 Initialize();
+                if (!IsCalibrated())
+                {
+                    throw new InvalidOperationException();
+                }
             }
         }
 
         /// <summary>
         /// Gets the current temperature reading from the sensor.
-        /// Reading the temperature takes between 10 ms and 80 ms.
+        /// Reading the temperature takes at least 80 ms.
         /// </summary>
         /// <returns>Temperature reading.</returns>
+        /// <exception cref="TimeoutException">The sensor remained busy after a measurement.</exception>
         [Telemetry("Temperature")]
         public Temperature GetTemperature()
         {
@@ -61,14 +68,28 @@ namespace Iot.Device.Ahtxx
 
         /// <summary>
         /// Gets the current relative humidity reading from the sensor.
-        /// Reading the humidity takes between 10 ms and 80 ms.
+        /// Reading the humidity takes at least 80 ms.
         /// </summary>
         /// <returns>Relative humidity reading.</returns>
+        /// <exception cref="TimeoutException">The sensor remained busy after a measurement.</exception>
         [Telemetry("Humidity")]
         public RelativeHumidity GetHumidity()
         {
             Measure();
             return RelativeHumidity.FromPercent(_humidity);
+        }
+
+        /// <summary>
+        /// Gets temperature and relative humidity from the same measurement.
+        /// </summary>
+        /// <param name="temperature">Measured temperature.</param>
+        /// <param name="humidity">Measured relative humidity.</param>
+        /// <exception cref="TimeoutException">The sensor remained busy after a measurement.</exception>
+        public void GetMeasurements(out Temperature temperature, out RelativeHumidity humidity)
+        {
+            Measure();
+            temperature = Temperature.FromDegreesCelsius(_temperature);
+            humidity = RelativeHumidity.FromPercent(_humidity);
         }
 
         /// <summary>
@@ -87,9 +108,15 @@ namespace Iot.Device.Ahtxx
             _i2cDevice.Write(buffer);
 
             // According to the datasheet the measurement takes 80 ms and completion is indicated by the status bit.
-            // However, it seems to be faster at around 10 ms and sometimes up to 50 ms.
+            Thread.Sleep(80);
+            int attempts = 0;
             while (IsBusy())
             {
+                if (++attempts >= 100)
+                {
+                    throw new TimeoutException();
+                }
+
                 Thread.Sleep(10);
             }
 
