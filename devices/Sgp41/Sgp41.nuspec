@@ -31,5 +31,6 @@
     <file src="README.md" target="docs\" />
     <file src="..\..\assets\nf-logo.png" target="images" />
     <file src="..\..\LICENSE.md" target="" />
+    <file src="LICENSE.Sensirion.txt" target="docs\" />
   </files>
 </package>

@@ -44,15 +44,19 @@ namespace Iot.Device.Sgp41
         /// <summary>
         /// Conditions the sensor for approximately ten seconds and starts measurement mode.
         /// </summary>
-        /// <param name="relativeHumidity">Relative humidity from 0 to 100 percent.</param>
-        /// <param name="temperature">Temperature from -45 to 130 degrees Celsius.</param>
+        /// <remarks>
+        /// Conditioning uses the default 50% relative humidity and 25 degrees Celsius.
+        /// The supplied values are used for the measurement that follows conditioning.
+        /// </remarks>
+        /// <param name="relativeHumidity">Measurement relative humidity from 0 to 100 percent.</param>
+        /// <param name="temperature">Measurement temperature from -45 to 130 degrees Celsius.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         /// The relative humidity or temperature is non-finite or outside its documented range.
         /// </exception>
         /// <exception cref="IOException">An I2C write or read failed, or a response CRC did not match.</exception>
         public void Condition(RelativeHumidity relativeHumidity, Temperature temperature)
         {
-            byte[] command = Sgp41Protocol.CreateCommand(Sgp41Command.Condition, relativeHumidity.Percent, temperature.DegreesCelsius);
+            Sgp41Protocol.CreateConditioningCommands(relativeHumidity.Percent, temperature.DegreesCelsius, out byte[] command, out byte[] measurementCommand);
             byte[] response = new byte[3];
             bool completed = false;
             try
@@ -66,7 +70,7 @@ namespace Iot.Device.Sgp41
                     Thread.Sleep(i == 9 ? 750 : 950);
                 }
 
-                MeasureRaw(relativeHumidity, temperature, out _, out _);
+                MeasureRaw(measurementCommand, out _, out _);
                 completed = true;
             }
             finally
@@ -103,14 +107,7 @@ namespace Iot.Device.Sgp41
         public void MeasureRaw(RelativeHumidity relativeHumidity, Temperature temperature, out ushort voc, out ushort nox)
         {
             byte[] command = Sgp41Protocol.CreateCommand(Sgp41Command.MeasureRaw, relativeHumidity.Percent, temperature.DegreesCelsius);
-            byte[] response = new byte[6];
-            Write(command);
-            Thread.Sleep(50);
-            Read(response);
-            ushort measuredVoc = Sgp41Protocol.ReadWord(response, 0);
-            ushort measuredNox = Sgp41Protocol.ReadWord(response, 3);
-            voc = measuredVoc;
-            nox = measuredNox;
+            MeasureRaw(command, out voc, out nox);
         }
 
         /// <summary>
@@ -172,6 +169,18 @@ namespace Iot.Device.Sgp41
                 _device.Dispose();
                 _device = null;
             }
+        }
+
+        private void MeasureRaw(byte[] command, out ushort voc, out ushort nox)
+        {
+            byte[] response = new byte[6];
+            Write(command);
+            Thread.Sleep(50);
+            Read(response);
+            ushort measuredVoc = Sgp41Protocol.ReadWord(response, 0);
+            ushort measuredNox = Sgp41Protocol.ReadWord(response, 3);
+            voc = measuredVoc;
+            nox = measuredNox;
         }
 
         private void Write(byte[] data)

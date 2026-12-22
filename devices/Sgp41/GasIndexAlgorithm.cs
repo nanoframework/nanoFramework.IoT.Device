@@ -1,6 +1,10 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
+// Based on Sensirion's gas-index algorithm: https://github.com/Sensirion/gas-index-algorithm
+// Copyright (c) 2022, Sensirion AG. All rights reserved.
+// The upstream BSD-3-Clause notice is in LICENSE.Sensirion.txt.
+
 using System;
 
 namespace Iot.Device.Sgp41

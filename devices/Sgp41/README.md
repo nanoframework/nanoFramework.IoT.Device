@@ -4,6 +4,8 @@ The [Sensirion SGP41](https://sensirion.com/products/catalog/SGP41) is an I2C ga
 
 See [GasIndexAlgorithm.md](GasIndexAlgorithm.md) for a step-by-step explanation of the reference algorithm.
 
+The gas-index implementation is based on Sensirion's algorithm; see [LICENSE.Sensirion.txt](LICENSE.Sensirion.txt) for its BSD-3-Clause notice.
+
 Use `GasIndexAlgorithm` to derive separate VOC and NOx indices from the raw readings:
 
 ```csharp
@@ -32,14 +34,14 @@ Choose pins supported by your board. On other devices, such as STM32, use the pr
 
 Open `Sgp41.sln`, select the sample as startup project, deploy it to an ESP32 running nanoFramework, and watch the debug output. The sample conditions the sensor for approximately ten seconds and then reads once per second. Conditioning ends by starting measurement mode so the heater is not left in conditioning mode. After power-up or `TurnHeaterOff`, condition again before measuring. Do not extend conditioning beyond ten seconds.
 
-`Condition()` and `MeasureRaw()` use the sensor's default 50% RH and 25 C compensation. For better accuracy, pass UnitsNet humidity and temperature values from a separate sensor, for example the AHT21:
+Conditioning always uses the sensor's default 50% RH and 25 C inputs. `Condition()` also uses those defaults for its final measurement, as does `MeasureRaw()` without arguments. For better measurement accuracy, pass UnitsNet humidity and temperature values from a separate sensor, for example the AHT21:
 
 ```csharp
 aht.GetMeasurements(out Temperature temperature, out RelativeHumidity humidity);
 sensor.MeasureRaw(humidity, temperature, out ushort voc, out ushort nox);
 ```
 
-Use the corresponding `Condition(humidity, temperature)` overload at startup. Valid inputs are 0–100% RH and -45–130 C. Update compensation as the environment changes. The device does not measure temperature or humidity itself. Initial readings require stabilization and vary with the environment; consult the datasheet for operating conditions and interpretation.
+The `Condition(humidity, temperature)` overload applies the supplied values to the measurement immediately following conditioning, not to the conditioning commands. Valid inputs are 0–100% RH and -45–130 C. Update measurement compensation as the environment changes. The device does not measure temperature or humidity itself. Initial readings require stabilization and vary with the environment; consult the datasheet for operating conditions and interpretation.
 
 The binding owns and disposes its `I2cDevice`. `TurnHeaterOff()` explicitly stops measurements and reduces heater power; disposing only releases the I2C device.
 

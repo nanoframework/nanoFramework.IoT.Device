@@ -36,6 +36,12 @@ namespace Iot.Device.Sgp41
             return buffer;
         }
 
+        internal static void CreateConditioningCommands(double humidity, double temperature, out byte[] conditioning, out byte[] measurement)
+        {
+            measurement = CreateCommand(Sgp41Command.MeasureRaw, humidity, temperature);
+            conditioning = CreateCommand(Sgp41Command.Condition, 50, 25);
+        }
+
         internal static ushort ReadWord(byte[] buffer, int offset)
         {
             if (CalculateCrc(buffer[offset], buffer[offset + 1]) != buffer[offset + 2])
