@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Label="Globals">
+    <NanoFrameworkProjectSystemPath>$(MSBuildExtensionsPath)\nanoFramework\v1.0\</NanoFrameworkProjectSystemPath>
+  </PropertyGroup>
+  <Import Project="$(NanoFrameworkProjectSystemPath)NFProjectSystem.Default.props" Condition="Exists('$(NanoFrameworkProjectSystemPath)NFProjectSystem.Default.props')" />
+  <ItemGroup>
+    <ProjectCapability Include="TestContainer" />
+  </ItemGroup>
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectTypeGuids>{11A8DD76-328B-46DF-9F39-F559912D0360};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <ProjectGuid>{BFEA2BB1-14D4-4563-AD6E-48F9B8C0D8DD}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Iot.Device.Sgp41.Tests</RootNamespace>
+    <AssemblyName>NFUnitTest</AssemblyName>
+    <IsTestProject>true</IsTestProject>
+    <TestProjectType>UnitTest</TestProjectType>
+    <TargetFrameworkVersion>v1.0</TargetFrameworkVersion>
+    <LangVersion>9.0</LangVersion>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)\nano.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+  <Import Project="$(NanoFrameworkProjectSystemPath)NFProjectSystem.props" Condition="Exists('$(NanoFrameworkProjectSystemPath)NFProjectSystem.props')" />
+  <ItemGroup>
+    <Compile Include="..\GasIndexAlgorithm.cs"><Link>GasIndexAlgorithm.cs</Link></Compile>
+    <Compile Include="..\Sgp41Command.cs"><Link>Sgp41Command.cs</Link></Compile>
+    <Compile Include="..\Sgp41Protocol.cs"><Link>Sgp41Protocol.cs</Link></Compile>
+    <Compile Include="Sgp41ProtocolTests.cs" />
+    <Compile Include="Sgp41UnitsTests.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <None Include="packages.config" />
+    <None Include="nano.runsettings" />
+    <Content Include="packages.lock.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="mscorlib"><HintPath>..\packages\nanoFramework.CoreLibrary.1.17.11\lib\mscorlib.dll</HintPath></Reference>
+    <Reference Include="nanoFramework.Runtime.Events"><HintPath>..\packages\nanoFramework.Runtime.Events.1.11.39\lib\nanoFramework.Runtime.Events.dll</HintPath></Reference>
+    <Reference Include="System.Math"><HintPath>..\packages\nanoFramework.System.Math.1.5.116\lib\System.Math.dll</HintPath></Reference>
+    <Reference Include="nanoFramework.TestFramework"><HintPath>..\packages\nanoFramework.TestFramework.3.0.87\lib\nanoFramework.TestFramework.dll</HintPath></Reference>
+    <Reference Include="nanoFramework.UnitTestLauncher"><HintPath>..\packages\nanoFramework.TestFramework.3.0.87\lib\nanoFramework.UnitTestLauncher.exe</HintPath></Reference>
+    <Reference Include="nanoFramework.UnitsNet.RelativeHumidity"><HintPath>..\packages\nanoFramework.UnitsNet.RelativeHumidity.5.76.15\lib\netnano1.0\nanoFramework.UnitsNet.RelativeHumidity.dll</HintPath></Reference>
+    <Reference Include="nanoFramework.UnitsNet.Temperature"><HintPath>..\packages\nanoFramework.UnitsNet.Temperature.5.76.15\lib\netnano1.0\nanoFramework.UnitsNet.Temperature.dll</HintPath></Reference>
+  </ItemGroup>
+  <Import Project="$(NanoFrameworkProjectSystemPath)NFProjectSystem.CSharp.targets" Condition="Exists('$(NanoFrameworkProjectSystemPath)NFProjectSystem.CSharp.targets')" />
+  <ProjectExtensions><ProjectCapabilities><ProjectConfigurationsDeclaredAsItems /></ProjectCapabilities></ProjectExtensions>
+</Project>
