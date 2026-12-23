@@ -2,6 +2,8 @@
 
 The 12-channels I2C proximity capacitive touch sensor controller.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 * MPR121 [datasheet](https://www.sparkfun.com/datasheets/Components/MPR121.pdf)

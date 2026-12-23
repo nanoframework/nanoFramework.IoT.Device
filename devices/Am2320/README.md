@@ -2,6 +2,8 @@
 
 AM2320 is a temperature and humidity sensor, sensible to 0.1 degree and 0.1 relative humidity.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 - [AM2320](https://cdn-shop.adafruit.com/product-files/3721/AM2320.pdf)
