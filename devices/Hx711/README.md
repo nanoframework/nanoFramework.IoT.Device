@@ -1,5 +1,7 @@
 # Hx711 (M5Stack WEIGHT)
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Hx711.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Hx711/)
+
 This is a library to interact with the Hx711 ADC. This is conveniently assembled and package in the M5Stack WEIGHT module.
 
 ![weight_05.png](./weight_05.png)

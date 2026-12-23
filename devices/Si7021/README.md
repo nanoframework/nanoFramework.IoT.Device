@@ -1,5 +1,7 @@
 ﻿# Si7021 - Temperature & Humidity Sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Si7021.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Si7021/)
+
 The Si7021 device provides temperature and humidity sensor readings with an I2C interface.
 
 ## Documentation

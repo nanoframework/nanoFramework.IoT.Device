@@ -1,5 +1,7 @@
 # HC-SR501 - PIR Motion Sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Hcsr501.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Hcsr501/)
+
 HC-SR501 is used to detect motion based on the infrared heat in the surrounding area.
 
 ## Documentation

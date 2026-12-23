@@ -1,5 +1,7 @@
 # DHT10/DHT11/DHT12/DHT21/DHT22 for Esp32 using RMT - Digital-Output Relative Humidity & Temperature Sensor Module
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Dhtxx.Esp32.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Dhtxx.Esp32/)
+
 > **IMPORTANT** This implementation will only work on with ESP32. Don't use this implementation for those MCU.
 > This implementation requires 2 pins. One is used to write to the sensor and the other is used to read the data using RMT.
 

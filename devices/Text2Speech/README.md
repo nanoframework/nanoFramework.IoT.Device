@@ -1,5 +1,7 @@
 ﻿# Text2Speech for .NET nanoFramework
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Text2Speech.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Text2Speech/)
+
 A managed, integer-only formant speech synthesizer for constrained .NET nanoFramework devices. The language-neutral core and the compact English and Phase 1 French frontends are distributed as separate assemblies and packages.
 
 ## Features

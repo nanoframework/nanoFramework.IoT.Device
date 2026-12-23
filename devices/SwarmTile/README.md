@@ -1,5 +1,7 @@
 # Swarm Tile
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.SwarmTile.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.SwarmTile/)
+
 This library allows using all the features of the satellite module from [Swarm](https://swarm.space/).
 
 ![Swarm Tile modem](./tile-trans.-600x278.jpg)

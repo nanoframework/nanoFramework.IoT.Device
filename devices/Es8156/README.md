@@ -1,5 +1,7 @@
 # ES8156 - Low-power stereo audio DAC (playback codec)
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Es8156.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Es8156/)
+
 The [Everest Semiconductor ES8156](https://www.everest-semi.com/) is a low-power stereo audio DAC used on many ESP32 audio boards (ESP-BOX, ESP32-S3-Korvo, LyraT). It converts an I2S PCM stream into analog audio for a headphone/line output or a speaker amplifier.
 
 This binding covers the **I2C control plane only**. It configures the codec (clocking, serial data format, volume, mute and power state). The actual PCM audio samples are streamed over **I2S** using `System.Device.I2s` and are not handled by this binding.

@@ -1,5 +1,7 @@
 # Generic AT Modem SIM800 and SIM7070, SIM7080, SIM7090 - Dual Mode Wireless Module CatM, LTE modems
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.AtModem.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.AtModem/)
+
 This binding is a generic AT Modem handler that can be extended for different usage. The first implementation is for the `Sim7080` which supports both `CAT-M` and `NB-IoT`. It can be controlled through AT command via a Serial/UART interface. There is as well a partial implementation of `SIM800`.
 
 > Note: The module is tested on a `Sim7080` but is also compatible with Sim7070 and Sim7090 and with a `SIM800H`. It has also been tested on a `SIM8868`.

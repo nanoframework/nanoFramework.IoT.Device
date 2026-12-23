@@ -1,5 +1,7 @@
 # SHT3x/SHT30/SHT31/SHT35 - Temperature & Humidity Sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Sht3x.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Sht3x/)
+
 SHT3x is the next generation of Sensirion's temperature and humidity sensors. This project supports SHT30, SHT31 and SHT35.
 
 ## Documentation

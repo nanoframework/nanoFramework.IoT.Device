@@ -1,5 +1,7 @@
 ﻿# AM2320 - Temperature and Humidity sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Am2320.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Am2320/)
+
 AM2320 is a temperature and humidity sensor, sensible to 0.1 degree and 0.1 relative humidity.
 
 ## Documentation

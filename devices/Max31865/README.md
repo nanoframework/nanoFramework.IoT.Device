@@ -1,5 +1,7 @@
 ﻿# MAX31865 - Resistance Temperature Detector Amplifier
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Max31865.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Max31865/)
+
 The MAX31865 device is a SPI interface Resistance Temperature Detector to Digital Converter.
 
 ![MAX31865](./sensor.jpg)

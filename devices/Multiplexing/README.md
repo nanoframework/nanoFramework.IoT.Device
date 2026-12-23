@@ -1,5 +1,7 @@
 # Iot.Device.Multiplexing
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Multiplexing.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Multiplexing/)
+
 Generic helper implementation for pin multiplexing. See [ShiftRegister](../ShiftRegister) or [Sn74hc595](../Sn74hc595).
 
 ## Usage

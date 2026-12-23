@@ -1,5 +1,7 @@
 # RDM6300 RFID reader
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Rdm6300.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Rdm6300/)
+
 The RDM6300 is a 125 kHz RFID reader module that reports tag identifiers over a fixed 9600 baud, 8-N-1 UART connection. It is a passive reader: the host receives tag frames from TX, but there is no documented command or configuration protocol to implement over RX. It is typically compatible with EM4100/EM4102 read-only tags.
 
 ## Documentation

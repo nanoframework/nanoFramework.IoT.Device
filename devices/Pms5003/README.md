@@ -1,5 +1,7 @@
 # Plantower PMS5003 particulate-matter sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Pms5003.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Pms5003/)
+
 The PMS5003 measures PM1.0, PM2.5, and PM10 mass concentration and particle counts in six size bins. This binding reads the sensor's 32-byte active-reporting frames over UART and validates the frame header, length, and checksum.
 
 ## Documentation

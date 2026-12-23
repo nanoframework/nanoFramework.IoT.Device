@@ -1,5 +1,7 @@
 # HLK-LD2410 24Ghz Human Presence Radar Sensor Module
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Ld2410.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Ld2410/)
+
 ## Documentation
 
 - [Product Page](https://hlktech.net/index.php?id=988)

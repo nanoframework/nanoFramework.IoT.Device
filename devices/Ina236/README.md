@@ -1,5 +1,7 @@
 # INA236 - Bidirectional Current/Power Monitor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Ina236.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Ina236/)
+
 The INA236 is a current-shunt and power monitor with an I2C-compatible interface. It measures shunt voltage, bus voltage, current, and power, with programmable conversion times and averaging.
 
 ## Documentation

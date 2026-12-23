@@ -1,5 +1,7 @@
 # Ds1621 - 1-Wire Digital Thermometer with Programmable Resolution
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Ds1621.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Ds1621/)
+
 The Ds1621 digital thermometer provides 9-bit to 12-bit temperature measurements in Celsius and has an alarm function with nonvolatile user-programmable upper and lower trigger points.
 
 ## Documentation

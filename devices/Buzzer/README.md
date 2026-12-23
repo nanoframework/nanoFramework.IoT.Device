@@ -1,5 +1,7 @@
 ﻿# Buzzer - Piezo Buzzer Controller
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Buzzer.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Buzzer/)
+
 This device binding allows playing certain tones using piezo buzzer. It uses PWM with 50% duty cycle and various frequencies.
 
 Piezo buzzers with three pins supported as well as piezo buzzers with two pins.
