@@ -15,7 +15,7 @@ Configuration.SetPinFunction(8, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(9, DeviceFunction.I2C1_CLOCK);
 
 using Aht21 aht = new Aht21(I2cDevice.Create(new I2cConnectionSettings(I2cBus, Aht21.DefaultI2cAddress)));
-using Ens160 ens = new Ens160(I2cDevice.Create(new I2cConnectionSettings(I2cBus, Ens160.DefaultI2cAddress)));
+using Ens160 ens = new Ens160(I2cDevice.Create(new I2cConnectionSettings(I2cBus, Ens160.SecondaryI2cAddress)));
 
 while (true)
 {
@@ -25,8 +25,44 @@ while (true)
     if (ens.TryReadMeasurement(out AirQualityMeasurement measurement))
     {
         Debug.WriteLine($"Temperature: {temperature.DegreesCelsius:F1} C, humidity: {humidity.Percent:F1} %");
-        Debug.WriteLine($"ENS160: {measurement.Validity}, AQI: {measurement.AirQualityIndex}, TVOC: {measurement.TotalVolatileOrganicCompounds.PartsPerBillion:F0} ppb, eCO2: {measurement.EquivalentCarbonDioxide.PartsPerMillion:F0} ppm");
+        Debug.WriteLine($"ENS160: {GetNiceValidity(measurement.Validity)}, AQI: {GetNiceAqi(measurement.AirQualityIndex)}, TVOC: {measurement.TotalVolatileOrganicCompounds.PartsPerBillion:F0} ppb, eCO2: {measurement.EquivalentCarbonDioxide.PartsPerMillion:F0} ppm");
     }
 
     Thread.Sleep(2000);
+}
+
+static string GetNiceAqi(AirQualityIndex airQualityIndex)
+{
+    switch (airQualityIndex)
+    {
+        case AirQualityIndex.Excellent:
+            return "Excellent";
+        case AirQualityIndex.Good:
+            return "Good";
+        case AirQualityIndex.Moderate:
+            return "Moderate";
+        case AirQualityIndex.Poor:
+            return "Poor";
+        case AirQualityIndex.Unhealthy:
+            return "Unhealthy";
+        default:
+            return "Undefined";
+    }
+}
+
+static string GetNiceValidity(SensorValidity validity)
+{
+    switch (validity)
+    {
+        case SensorValidity.InitialStartUp:
+            return "InitialStartup";
+        case SensorValidity.Invalid:
+            return "Invalid";
+        case SensorValidity.Normal:
+            return "Normal";
+        case SensorValidity.WarmUp:
+            return "WarmUp";
+        default:
+            return "Undefined";
+    }
 }

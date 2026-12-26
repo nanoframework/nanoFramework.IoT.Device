@@ -12,4 +12,15 @@ ENS160 requires CS high from power-on for I2C; its datasheet specifies connectin
 
 The [sample](./samples/Program.cs) reads an AHT21 and supplies temperature and humidity to the ENS160 for gas measurement compensation. The AHT21 can be replaced by any other sensor that measures both temperature and relative humidity; pass its readings to `SetEnvironmentalData`. The sample references the [AHTxx binding](../Ahtxx/README.md); restore that solution as well when building from source. It uses `Ens160.DefaultI2cAddress` (`0x52`); change this to `Ens160.SecondaryI2cAddress` (`0x53`) if the address pin is high. Initialization fails if the part ID is incorrect or an I2C transfer fails.
 
-The ENS160 starts in standard mode. `TryReadMeasurement` returns false until new data is available, and exposes the sensor's validity state along with an `AirQualityIndex` (UBA scale) and UnitsNet `VolumeConcentration` values for TVOC and eCO2. Use `TotalVolatileOrganicCompounds.PartsPerBillion` and `EquivalentCarbonDioxide.PartsPerMillion` for the sensor's native units. Compensation settings are used in subsequent measurements. Treat warm-up, initial start-up and invalid readings accordingly; the AQI may contain an undefined numeric value when output is invalid. Initial conditioning can take much longer than the ordinary warm-up; consult the datasheet before interpreting readings. The AHT21 sample interval is two seconds to limit self-heating.
+The binding starts the ENS160 in standard mode. `TryReadMeasurement` returns false until new data is available, and exposes the sensor's validity state along with an `AirQualityIndex` (UBA scale) and UnitsNet `VolumeConcentration` values for TVOC and eCO2. Use `TotalVolatileOrganicCompounds.PartsPerBillion` and `EquivalentCarbonDioxide.PartsPerMillion` for the sensor's native units. Compensation settings are used in subsequent measurements. The AHT21 sample interval is two seconds to limit self-heating.
+
+## Startup and measurement validity
+
+Check the measurement's `Validity` before interpreting its gas readings:
+
+- `InitialStartUp`: a new sensor is in its initial startup period, typically the first hour of operation. Readings are provisional.
+- `WarmUp`: after power-on, allow approximately three minutes for warm-up.
+- `Normal`: the sensor reports normal operation. This does not guarantee that readings are accurate.
+- `Invalid`: output is invalid, and the AQI may contain an undefined numeric value.
+
+The datasheet recommends an initial 24 hours of continuous operation to save the startup status; if power is interrupted earlier, the sensor resumes initial startup after power is restored. Sensor characteristics change most during the first 48 hours, so allow additional time for readings to stabilize. See the datasheet for details.
