@@ -6,6 +6,7 @@ using System.Device.I2c;
 using System.Diagnostics;
 using System.Threading;
 using Iot.Device.Ahtxx;
+using UnitsNet;
 
 //////////////////////////////////////////////////////////////////////
 // when connecting to an ESP32 device, need to configure the I2C GPIOs
@@ -21,8 +22,10 @@ I2cDevice i2cDevice = I2cDevice.Create(i2cSettings);
 // Aht10 sensor = new Aht10(i2cDevice);
 // For AHT20 use:
 Aht20 sensor = new Aht20(i2cDevice);
+// For AHT21 use: Aht21 sensor = new Aht21(i2cDevice);
 while (true)
 {
-    Debug.WriteLine($"{DateTime.UtcNow}: {sensor.GetTemperature().DegreesCelsius:F1}°C, {sensor.GetHumidity().Percent:F0}%");
-    Thread.Sleep(1000);
+    sensor.GetMeasurements(out Temperature temperature, out RelativeHumidity humidity);
+    Debug.WriteLine($"{DateTime.UtcNow}: {temperature.DegreesCelsius:F1}°C, {humidity.Percent:F0}%");
+    Thread.Sleep(2000);
 }

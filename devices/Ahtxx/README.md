@@ -1,6 +1,6 @@
-﻿# AHT10/15/20 - Temperature and humidity sensor modules
+﻿# AHT10/15/20/21 - Temperature and humidity sensor modules
 
-The AHT10/15 and AHT20 sensors are high-precision, calibrated temperature and relative humidity sensor modules with an I2C digital interface.
+The AHT10/15, AHT20 and AHT21 sensors are calibrated temperature and relative humidity sensor modules with an I2C digital interface. For a combined AHT21 and ENS160 module, see the [ENS160 sample](../Ens160/README.md).
 
 Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
 
@@ -13,6 +13,7 @@ The binding supports the following types:
 * [AHT10](http://www.aosong.com/en/products-40.html)
 * [AHT15](http://www.aosong.com/en/products-45.html)
 * [AHT20](http://www.aosong.com/en/products-32.html)
+* AHT21
 
 ### Functions
 
@@ -31,6 +32,7 @@ You need to choose the class depending on the sensor type.
 |AHT10|Aht10          |
 |Aht15|Aht10          |
 |Aht20|Aht20          |
+|AHT21|Aht21          |
 
 ## Usage
 
@@ -61,10 +63,11 @@ The temperature and humidity readings are acquired by using the following method
 
 ```csharp
 public Temperature GetTemperature()
-public Ratio GetHumidity()
+public RelativeHumidity GetHumidity()
+public void GetMeasurements(out Temperature temperature, out RelativeHumidity humidity)
 ```
 
-Refer to the [sample application](https://github.com/dotnet/iot/tree/main/src/devices/Ahtxx/samples) for a complete example.
+Use `GetMeasurements` to obtain both values from one conversion. Allow at least one second between conversions to limit self-heating. See the [sample application](./samples/Program.cs).
 
 ## Wiring
 
