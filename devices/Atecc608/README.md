@@ -68,6 +68,9 @@ I2cDevice wakeI2c = I2cDevice.Create(wakeSettings);
 Atecc608Device atecc = new(i2c, wakeI2c);
 ```
 
+The M5Core2 for AWS-specific sample in `samples/M5Core2AWS` reads the ATECC608 identity
+and displays it on the device screen as well as writing it to the debugger output.
+
 ### Wake, Read Info, Sleep
 
 ```csharp
