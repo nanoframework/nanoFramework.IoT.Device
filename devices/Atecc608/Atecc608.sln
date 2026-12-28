@@ -4,7 +4,7 @@ VisualStudioVersion = 17.0.32126.317
 MinimumVisualStudioVersion = 15.0.26124.0
 Project("{11A8DD76-328B-46DF-9F39-F559912D0360}") = "Atecc608", "Atecc608.nfproj", "{A3B07A92-5D4C-4E8A-B5F1-C68E91A77D02}"
 EndProject
-Project("{11A8DD76-328B-46DF-9F39-F559912D0360}") = "Atecc608.Samples", "samples\Atecc608.Samples.nfproj", "{E7C8B1F4-6A2D-4D3E-9B5C-F82A1E3D7C09}"
+Project("{11A8DD76-328B-46DF-9F39-F559912D0360}") = "Atecc608.Default.Samples", "samples\Default\Atecc608.Samples.nfproj", "{E7C8B1F4-6A2D-4D3E-9B5C-F82A1E3D7C09}"
 EndProject
 Project("{11A8DD76-328B-46DF-9F39-F559912D0360}") = "Atecc608.M5Core2AWS.Samples", "samples\M5Core2AWS\Atecc608.M5Core2AWS.Samples.nfproj", "{B22E2E7E-8A7D-4D86-B8CF-8A1A00A7FC56}"
 EndProject
