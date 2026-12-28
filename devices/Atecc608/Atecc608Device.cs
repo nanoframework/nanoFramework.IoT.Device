@@ -440,11 +440,11 @@ namespace Iot.Device.Atecc608
 
             // Build the param2 address word.
             // For config/OTP: param2 = address (block/offset encoded).
-            // For data: param2 includes slot number in bits 3+ .
+            // For data: param2 encodes block, slot, and block offset.
             ushort param2;
             if (zone == Atecc608Zone.Data)
             {
-                param2 = (ushort)((slot << 3) | (address & 0x07));
+                param2 = EncodeDataZoneAddress(slot, address);
             }
             else
             {
@@ -484,7 +484,7 @@ namespace Iot.Device.Atecc608
             ushort param2;
             if (zone == Atecc608Zone.Data)
             {
-                param2 = (ushort)((slot << 3) | (address & 0x07));
+                param2 = EncodeDataZoneAddress(slot, address);
             }
             else
             {
@@ -492,6 +492,17 @@ namespace Iot.Device.Atecc608
             }
 
             ExecuteCommand(Atecc608Command.Write, param1, param2, data, 45);
+        }
+
+        /// <summary>
+        /// Encodes a data-zone word address as the block, slot, and offset fields used by ATECC commands.
+        /// </summary>
+        /// <param name="slot">The data slot number.</param>
+        /// <param name="address">The word address within the slot.</param>
+        /// <returns>The encoded command parameter.</returns>
+        private static ushort EncodeDataZoneAddress(ushort slot, ushort address)
+        {
+            return (ushort)(((address >> 3) << 8) | (slot << 3) | (address & 0x07));
         }
 
         /// <summary>
