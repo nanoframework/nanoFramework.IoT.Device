@@ -63,6 +63,7 @@ namespace Iot.Device.Ens160
         /// <exception cref="ArgumentOutOfRangeException">
         /// Temperature or humidity is outside its permitted range or is not a number.
         /// </exception>
+        /// <exception cref="IOException">An I2C transfer failed while setting environmental data.</exception>
         public void SetEnvironmentalData(Temperature temperature, RelativeHumidity humidity)
         {
             double celsius = temperature.DegreesCelsius;
@@ -79,14 +80,17 @@ namespace Iot.Device.Ens160
 
             int rawTemperature = (int)(((celsius + 273.15) * 64) + 0.5);
             int rawHumidity = (int)((percent * 512) + 0.5);
-            _device.Write(new byte[]
+            if (_device.Write(new byte[]
             {
                 0x13,
                 (byte)rawTemperature,
                 (byte)(rawTemperature >> 8),
                 (byte)rawHumidity,
                 (byte)(rawHumidity >> 8)
-            });
+            }).Status != I2cTransferStatus.FullTransfer)
+            {
+                throw new IOException();
+            }
         }
 
         /// <summary>
@@ -95,10 +99,15 @@ namespace Iot.Device.Ens160
         /// <param name="measurement">The new values, including their validity state.</param>
         /// <returns>True when new data is available; otherwise false.</returns>
         /// <exception cref="InvalidOperationException">The sensor reports an operating mode error.</exception>
+        /// <exception cref="IOException">An I2C transfer failed while reading measurement data.</exception>
         public bool TryReadMeasurement(out AirQualityMeasurement measurement)
         {
             byte[] status = new byte[1];
-            _device.WriteRead(new byte[] { 0x20 }, status);
+            if (_device.WriteRead(new byte[] { 0x20 }, status).Status != I2cTransferStatus.FullTransfer)
+            {
+                throw new IOException();
+            }
+
             if ((status[0] & 0x40) != 0)
             {
                 throw new InvalidOperationException();
@@ -111,7 +120,11 @@ namespace Iot.Device.Ens160
             }
 
             byte[] data = new byte[5];
-            _device.WriteRead(new byte[] { 0x21 }, data);
+            if (_device.WriteRead(new byte[] { 0x21 }, data).Status != I2cTransferStatus.FullTransfer)
+            {
+                throw new IOException();
+            }
+
             measurement = new AirQualityMeasurement(
                 (SensorValidity)((status[0] >> 2) & 0x03),
                 (AirQualityIndex)(data[0] & 0x07),
