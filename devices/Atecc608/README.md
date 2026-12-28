@@ -117,14 +117,20 @@ The ATECC608 generates a random private key inside the chip. The private key nev
 ```csharp
 atecc.Wake();
 
-// Generate a new private key in slot 0 and get the public key.
-// WARNING: This permanently replaces an existing key when the slot is unlocked and writable.
-// Verify the slot configuration and back up the current public key before calling it.
-byte[] publicKey = atecc.GeneratePrivateKey(0);
-// publicKey is 64 bytes: 32-byte X + 32-byte Y
+// Preserve an existing identity by reading its public key.
+// Reading the public key does not alter or restore the private key.
+byte[] existingPublicKey = atecc.GetPublicKey(0);
 
-// Retrieve the public key for an existing private key.
-byte[] pk = atecc.GetPublicKey(0);
+// Generate a key only in an empty, writable secondary slot.
+const int keySlot = 2;
+Atecc608SlotConfig configuration = atecc.GetSlotConfiguration(keySlot);
+if (!configuration.IsPrivate || configuration.KeyType != 4 || atecc.IsSlotLocked(keySlot))
+{
+    throw new InvalidOperationException("The selected slot is not available for key generation.");
+}
+
+// WARNING: This permanently replaces any key currently present in the slot.
+byte[] publicKey = atecc.GeneratePrivateKey(keySlot);
 
 atecc.Sleep();
 ```
@@ -299,7 +305,26 @@ byte[] replacementPublicKey = atecc.GeneratePrivateKey(secondarySlot);
 
 A certificate and its private key are separate items. Replacing a certificate does not rotate the corresponding private key. For an existing key, issue a new certificate for the same public key only when that certificate chain is accepted by the AWS IoT configuration.
 
-For rotation, register and activate the replacement certificate and attach its policy/thing before disabling the old certificate. Keep both credentials usable during rollout, verify the replacement, and only then deactivate/revoke the old certificate. If the requirement is to rotate away from the immutable slot-0 private key, use a secondary key slot or replace the physical Trust&GO device.
+For rotation, register and activate the replacement certificate and attach its policy/thing before disabling the old certificate. Keep both credentials usable during rollout, verify the replacement, and only then deactivate/revoke the old certificate. Backing up a public key is only for comparison/attestation; it cannot restore a lost or replaced private key. If the requirement is to rotate away from the immutable slot-0 private key, use an empty secondary key slot or replace the physical Trust&GO device.
+
+#### Provisioning and attestation slots
+
+The term "provisioning slot" must be qualified for TNGTLS because several slots support different provisioning operations:
+
+- **Slot 1** is the internal signing key used to attest internally generated messages. It cannot sign arbitrary externally supplied messages.
+- **Slots 2-4** are secondary private-key slots used for new identities and remote key provisioning. They can be regenerated with `GeneratePrivateKey()` until individually locked.
+- **Slot 6** is the optional I/O-protection key used to pair the MCU and secure element. This is a 32-byte symmetric key, not an AWS certificate or a P-256 private key.
+- **Slot 8** is writable general-purpose data and can be used for provisioning metadata; it must not be assumed to contain a certificate.
+
+When I/O protection is required, the first-boot flow is:
+
+1. Generate a random 32-byte value with `GetRandomNumber()`.
+2. Store the value securely in MCU-managed storage.
+3. Write it to slot 6 with the required `WriteZone()` policy/authentication.
+4. Verify it with a MAC challenge before making it permanent.
+5. Only when the production enrollment is fully verified, optionally make slot 6 permanent with `LockSlot(6)`.
+
+`LockSlot(6)` is irreversible and should never be called by a discovery, identity-display, or general hardware-validation sample. The binding exposes the low-level write and lock operations, but the application still must provide secure host storage, rollback/error handling, and any MAC/attestation protocol required for production pairing.
 
 This binding currently exposes signing and raw data-zone access, but it does **not** implement:
 

@@ -89,18 +89,10 @@ Debug.WriteLine(string.Empty);
 Debug.WriteLine(string.Empty);
 Debug.WriteLine("=== ECC Key & ECDSA ===");
 
-byte[] publicKey;
-if (atecc.IsDataLocked)
-{
-    // The M5Stack Core2 for AWS uses a pre-provisioned, locked Trust&GO secure element.
-    Debug.WriteLine("Data zone is locked; using the pre-provisioned key in slot 0.");
-    publicKey = atecc.GetPublicKey(0);
-}
-else
-{
-    Debug.WriteLine("Data zone is unlocked; generating a private key in slot 0.");
-    publicKey = atecc.GeneratePrivateKey(0);
-}
+const int PrimaryKeySlot = 0;
+byte[] primaryPublicKey = atecc.GetPublicKey(PrimaryKeySlot);
+byte[] publicKey = primaryPublicKey;
+Debug.WriteLine($"Using existing private key in slot {PrimaryKeySlot}; the sample never modifies a key.");
 Debug.Write("Public Key X: ");
 for (int i = 0; i < 32; i++)
 {
@@ -116,11 +108,11 @@ for (int i = 32; i < 64; i++)
 
 Debug.WriteLine(string.Empty);
 
-// Sign a digest with the private key in slot 0.
+// Sign a digest with the primary private key in slot 0.
 // First compute SHA-256 of a test message, then sign the resulting digest.
 byte[] signMessage = new byte[] { 0x54, 0x65, 0x73, 0x74 }; // "Test" in ASCII
 byte[] digest = atecc.ComputeSha256(signMessage);
-byte[] signature = atecc.SignDigest(0, digest);
+byte[] signature = atecc.SignDigest(PrimaryKeySlot, digest);
 Debug.Write("Signature R:  ");
 for (int i = 0; i < 32; i++)
 {
@@ -141,7 +133,7 @@ bool isValid = atecc.VerifyDigest(publicKey, digest, signature);
 Debug.WriteLine($"Signature valid: {isValid}");
 
 // Retrieve the public key from the stored private key (should match).
-byte[] publicKey2 = atecc.GetPublicKey(0);
+byte[] publicKey2 = atecc.GetPublicKey(PrimaryKeySlot);
 Debug.Write("Retrieved PK:  ");
 for (int i = 0; i < 64; i++)
 {
