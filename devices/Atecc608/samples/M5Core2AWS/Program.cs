@@ -73,11 +73,12 @@ void ShowSummary()
 void ShowPublicKey()
 {
     Console.Clear();
-    Console.WriteLine("ATECC608 public key");
-    Console.WriteLine("X:");
+    Console.WriteLine("P-256 public point");
+    Console.WriteLine("X (first 32 bytes):");
     Console.WriteLine(publicKeyX);
-    Console.WriteLine("Y:");
+    Console.WriteLine("Y (next 32 bytes):");
     Console.WriteLine(publicKeyY);
+    Console.WriteLine("Use: 04 || X || Y");
     Console.WriteLine(string.Empty);
     Console.WriteLine("Middle button: back");
 }

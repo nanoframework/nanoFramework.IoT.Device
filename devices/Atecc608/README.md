@@ -135,6 +135,17 @@ byte[] publicKey = atecc.GeneratePrivateKey(keySlot);
 atecc.Sleep();
 ```
 
+The returned 64 bytes are the public point on the NIST P-256 curve:
+
+- bytes 0-31 are the 32-byte big-endian X coordinate;
+- bytes 32-63 are the 32-byte big-endian Y coordinate.
+
+Together they identify one elliptic-curve public key. Neither coordinate is secret or usable alone for AWS IoT authentication. Do not reverse their byte order.
+
+When supplied to another library, use the format it expects. The common uncompressed SEC 1 encoding is the 65-byte form `0x04 || X || Y`; X.509 certificates and PKCS#10 certificate requests use that encoded public key as part of a SubjectPublicKeyInfo structure. A standards-capable PKI/ASN.1 library should construct those structures rather than embedding the X or Y display text directly.
+
+For the factory Trust&GO identity, the signer verifies the device certificate by using this slot-0 public point. For a replacement identity in a secondary slot, the same X/Y point becomes the public key in the new CSR/certificate while the matching private key remains in the secure element. Certificate validation, CSR construction, and AWS registration are higher-level application responsibilities not implemented by this binding.
+
 ### ECDSA Sign and Verify
 
 Sign a SHA-256 digest and verify the signature using an external public key.
