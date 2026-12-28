@@ -110,8 +110,8 @@ namespace Iot.Device.Atecc608
         private const byte CounterModeRead = 0x00;
         private const byte CounterModeIncrement = 0x01;
 
-        // SelfTest mode: run all tests (RNG, ECC, AES, SHA).
-        private const byte SelfTestModeAll = 0x3B;
+        // SelfTest mode documented for ATECC608B-TNGTLS devices.
+        private const byte SelfTestModeAll = 0x3D;
 
         // Default number of wake retry attempts.
         private const int DefaultWakeRetries = 3;
@@ -897,7 +897,7 @@ namespace Iot.Device.Atecc608
         }
 
         /// <summary>
-        /// Runs the device self-test for all internal cryptographic engines (RNG, ECC, AES, SHA).
+        /// Runs the documented self-test for the supported internal cryptographic engines.
         /// </summary>
         /// <returns><c>true</c> if all tests passed; <c>false</c> if any test failed.</returns>
         public bool RunSelfTest()
