@@ -14,6 +14,12 @@
         "resolved": "1.11.39",
         "contentHash": "qNcgsk1QU5lTj2MgMYyF4iTx85YjFcAfJP9sYYydUlEXL1JaO2MnKGI3oBG4p20dJ1Fqi1ClIgKXJfAp9z80tA=="
       },
+      "nanoFramework.System.Device.Model": {
+        "type": "Direct",
+        "requested": "[1.2.862, 1.2.862]",
+        "resolved": "1.2.862",
+        "contentHash": "dARhyb8BHkje2P+7VphJpRLynVhMkC0U4pFNecLs6jw8DHRMMJyszcbgo/N0ALeYjilNk9hea+wzBLFrgZpsUQ=="
+      },
       "nanoFramework.System.IO.Ports": {
         "type": "Direct",
         "requested": "[1.1.142, 1.1.142]",
@@ -34,15 +40,9 @@
       },
       "nanoFramework.TestFramework": {
         "type": "Direct",
-        "requested": "[3.0.80, 3.0.80]",
-        "resolved": "3.0.80",
-        "contentHash": "o2ymxAz6TC6VguKqN6rrGB/L4sVAIJVEut87Hq8MvwEe6P/7JwzX+VB4vKJxEmihCSJs7Z3Yo9Rb8HgIEo8DMg=="
-      },
-      "nanoFramework.System.Device.Model": {
-        "type": "Direct",
-        "requested": "[1.2.862, 1.2.862]",
-        "resolved": "1.2.862",
-        "contentHash": "dARhyb8BHkje2P+7VphJpRLynVhMkC0U4pFNecLs6jw8DHRMMJyszcbgo/N0ALeYjilNk9hea+wzBLFrgZpsUQ=="
+        "requested": "[3.0.87, 3.0.87]",
+        "resolved": "3.0.87",
+        "contentHash": "DtvIYdXT7eQ6fDihyOwuv9eXhvcGsAPmX86srsJoFBcj83PuV2DpFfQGPxB5mhzH3UTaXpiGBwtqqOvUe9lpGA=="
       }
     }
   }
