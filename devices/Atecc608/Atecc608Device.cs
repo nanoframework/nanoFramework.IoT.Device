@@ -380,6 +380,23 @@ namespace Iot.Device.Atecc608
         }
 
         /// <summary>
+        /// Gets a value indicating whether the specified data slot has been individually locked.
+        /// </summary>
+        /// <param name="slotNumber">The slot number (0-15).</param>
+        /// <returns><c>true</c> if the slot is locked; otherwise, <c>false</c>.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown if the slot number is not between 0 and 15.</exception>
+        public bool IsSlotLocked(int slotNumber)
+        {
+            ValidateSlotNumber(slotNumber);
+
+            // SlotLocked is stored in config bytes 88-89. A zero bit means the slot is locked.
+            byte[] data = ReadZone(Atecc608Zone.Config, 0, 0x0016, false);
+            int byteIndex = slotNumber / 8;
+            int mask = 1 << (slotNumber % 8);
+            return (data[byteIndex] & mask) == 0;
+        }
+
+        /// <summary>
         /// Generates a 32-byte random number using the hardware random number generator.
         /// </summary>
         /// <returns>A 32-byte array containing the random number.</returns>

@@ -264,6 +264,53 @@ atecc.Sleep();
 
 The [M5Stack Core2 ESP32 IoT Development Kit for AWS](https://shop.m5stack.com/products/m5stack-core2-esp32-iot-development-kit-for-aws-iot-edukit) integrates an ATECC608B-TNGTLSU-G (Trust&GO) chip at I2C address 0x35. This enables hardware-level security for IoT cloud communication with AWS IoT Core.
 
+### Certificates, Rotation, and AWS IoT
+
+The ATECC608B-TNGTLS in this board is provisioned before shipment. Its default AWS identity is made of:
+
+| Slot | Content | Can be replaced? |
+|---|---|---|
+| 0 | Primary private key | No |
+| 10 | Compressed device certificate | No |
+| 11 | Signer public key | No |
+| 12 | Compressed signer certificate | No |
+| 2-4 | Secondary private keys | Yes, until the individual slot is locked |
+
+Certificate slots 10, 11, and 12 are read-only. The private key in slot 0 never leaves the device and cannot be regenerated. `GeneratePrivateKey(0)` is therefore not a certificate-rotation mechanism for a Trust&GO M5Core2.
+
+There are two practical AWS IoT flows:
+
+1. **Use the factory identity.** Read and reconstruct the factory device certificate from slot 10, use its signer certificate chain from slots 11 and 12, register that certificate in AWS IoT, and attach the required policy/thing. The certificate is presented by the application or TLS stack; the private signing operation stays in slot 0.
+2. **Create a new identity in a secondary slot.** On an unlocked TNGTLS device, generate a new P-256 private key in slot 2, 3, or 4, obtain its public key, and build/sign a certificate request. A CA trusted by AWS IoT must issue the replacement certificate. Store that full certificate outside the secure element, for example in MCU flash or the device file system, while the TLS/authentication code continues to use the matching secondary private-key slot for signing.
+
+Before regenerating a secondary key, check both its policy and individual lock state:
+
+```csharp
+const int secondarySlot = 2;
+Atecc608SlotConfig configuration = atecc.GetSlotConfiguration(secondarySlot);
+
+if (!configuration.IsPrivate || configuration.KeyType != 4 || atecc.IsSlotLocked(secondarySlot))
+{
+    throw new InvalidOperationException("Slot 2 is not available for a P-256 private key.");
+}
+
+byte[] replacementPublicKey = atecc.GeneratePrivateKey(secondarySlot);
+```
+
+A certificate and its private key are separate items. Replacing a certificate does not rotate the corresponding private key. For an existing key, issue a new certificate for the same public key only when that certificate chain is accepted by the AWS IoT configuration.
+
+For rotation, register and activate the replacement certificate and attach its policy/thing before disabling the old certificate. Keep both credentials usable during rollout, verify the replacement, and only then deactivate/revoke the old certificate. If the requirement is to rotate away from the immutable slot-0 private key, use a secondary key slot or replace the physical Trust&GO device.
+
+This binding currently exposes signing and raw data-zone access, but it does **not** implement:
+
+- reconstruction of Microchip compressed certificates from certificate definitions;
+- PKCS#10 certificate-request construction;
+- an AWS IoT/X.509 certificate store or cloud provisioning workflow;
+- key attestation required for remote provisioning of a generated secondary key;
+- automatic integration between `Sign()`/`SignDigest()` and a TLS stack.
+
+Those responsibilities must be supplied by the application or a higher-level AWS/TLS package. Slot 10-12 certificate data should be treated as source material to reconstruct or validate the factory certificate, not as an update target.
+
 ## Known Limitations
 
 - **I2C bus speed must be 100 kHz** for reliable wake-up. Higher speeds may cause the wake pulse to be too short.
