@@ -99,7 +99,7 @@ namespace Iot.Device.Atecc608
 
         /// <summary>
         /// Gets a value indicating whether the NoMac flag is set.
-        /// When set, the slot can be used without MAC verification.
+        /// When set, this slot cannot be used by the MAC command.
         /// </summary>
         public bool NoMac
         {

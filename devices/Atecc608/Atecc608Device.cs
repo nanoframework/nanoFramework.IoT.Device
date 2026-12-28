@@ -272,7 +272,11 @@ namespace Iot.Device.Atecc608
         /// </summary>
         public void Idle()
         {
-            _i2cDevice.WriteByte(WordAddressIdle);
+            I2cTransferResult result = _i2cDevice.WriteByte(WordAddressIdle);
+            if (result.Status != I2cTransferStatus.FullTransfer)
+            {
+                throw new InvalidOperationException("ATECC608 idle command failed.");
+            }
         }
 
         /// <summary>
@@ -280,7 +284,11 @@ namespace Iot.Device.Atecc608
         /// </summary>
         public void Sleep()
         {
-            _i2cDevice.WriteByte(WordAddressSleep);
+            I2cTransferResult result = _i2cDevice.WriteByte(WordAddressSleep);
+            if (result.Status != I2cTransferStatus.FullTransfer)
+            {
+                throw new InvalidOperationException("ATECC608 sleep command failed.");
+            }
         }
 
         /// <summary>
@@ -399,6 +407,7 @@ namespace Iot.Device.Atecc608
 
             int offset = 0;
             int remaining = data.Length;
+            int updateCount = 0;
 
             // SHA Update: process full 64-byte blocks.
             while (remaining >= ShaBlockSize)
@@ -408,6 +417,13 @@ namespace Iot.Device.Atecc608
                 ExecuteCommand(Atecc608Command.Sha, ShaModeUpdate, (ushort)ShaBlockSize, block, 36);
                 offset += ShaBlockSize;
                 remaining -= ShaBlockSize;
+                updateCount++;
+
+                if (updateCount % 8 == 0)
+                {
+                    Idle();
+                    Wake();
+                }
             }
 
             // SHA End (or Finalize): process the remaining bytes and get the digest.
@@ -914,6 +930,12 @@ namespace Iot.Device.Atecc608
             {
                 return false;
             }
+            finally
+            {
+                // Leave the device with a fresh watchdog window for the next command.
+                Sleep();
+                Wake();
+            }
         }
 
         /// <summary>
@@ -1065,7 +1087,7 @@ namespace Iot.Device.Atecc608
                 if (status != (byte)Atecc608Status.Success)
                 {
                     throw new Atecc608StatusException(
-                        $"ATECC608 command failed with status 0x{status:X2}.",
+                        $"ATECC608 {command} command failed with status 0x{status:X2}.",
                         status);
                 }
 

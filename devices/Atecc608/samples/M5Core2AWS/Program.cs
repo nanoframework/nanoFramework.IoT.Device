@@ -26,6 +26,14 @@ bool dataLocked = atecc.IsDataLocked;
 Atecc608SlotConfig slotConfig = atecc.GetSlotConfiguration(0);
 byte[] publicKey = atecc.GetPublicKey(0);
 bool selfTestPassed = atecc.RunSelfTest();
+byte[] longShaInput = new byte[2112];
+for (int i = 0; i < longShaInput.Length; i++)
+{
+    longShaInput[i] = (byte)(i % 251);
+}
+
+string sha2112 = ToHex(atecc.ComputeSha256(longShaInput), 0, 32, string.Empty);
+bool longShaPassed = sha2112 == "4C8EFB7D4D290114D33F7CB328953231C7FC6B7E7B4346DD7D2A63D1B48D6F5B";
 atecc.Sleep();
 Debug.WriteLine("ATECC608 device is now asleep.");
 
@@ -43,6 +51,7 @@ Debug.WriteLine($"Slot 0 key type: {slotConfig.KeyType}");
 Debug.WriteLine($"Public key X: {publicKeyX}");
 Debug.WriteLine($"Public key Y: {publicKeyY}");
 Debug.WriteLine($"Self-test passed: {selfTestPassed}");
+Debug.WriteLine($"Long SHA passed: {longShaPassed}");
 
 long lastMiddleButtonTicks = 0;
 bool publicKeyVisible = false;
@@ -62,6 +71,7 @@ void ShowSummary()
     Console.WriteLine($"Locked: C={configLocked}, D={dataLocked}");
     Console.WriteLine($"Slot 0: P={slotConfig.IsPrivate}, T={slotConfig.KeyType}");
     Console.WriteLine($"Self-test: {selfTestPassed}");
+    Console.WriteLine($"Long SHA: {longShaPassed}");
     Console.WriteLine("Secure element: asleep");
     Console.WriteLine(string.Empty);
     Console.WriteLine("Middle button: public key");

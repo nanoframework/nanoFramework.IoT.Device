@@ -118,6 +118,8 @@ The ATECC608 generates a random private key inside the chip. The private key nev
 atecc.Wake();
 
 // Generate a new private key in slot 0 and get the public key.
+// WARNING: This permanently replaces an existing key when the slot is unlocked and writable.
+// Verify the slot configuration and back up the current public key before calling it.
 byte[] publicKey = atecc.GeneratePrivateKey(0);
 // publicKey is 64 bytes: 32-byte X + 32-byte Y
 
@@ -268,7 +270,7 @@ The [M5Stack Core2 ESP32 IoT Development Kit for AWS](https://shop.m5stack.com/p
 - **Lock operations are irreversible.** Once a configuration or data zone is locked, it cannot be unlocked.
 - **Counter increments are irreversible.** Each counter has a maximum value of 2,097,151.
 - Trust&GO variants come pre-provisioned and pre-locked. Configuration zone modification is not available on these devices.
-- The ECDH `Ecdh()` method returns the shared secret in clear text over I2C. For higher-security use cases, store the secret in a slot instead.
+- The ECDH `Ecdh()` method returns the shared secret in clear text over I2C. Direct output-to-slot ECDH is not exposed by this binding.
 - AES operations use ECB mode (single 16-byte block). For multi-block encryption, use a software chaining mode (e.g., CBC) around `AesEncrypt`/`AesDecrypt`.
 - TLS PRF/HKDF key derivation is not implemented — these require complex multi-step operations that are not practical on nanoFramework.
 - Secure boot (SecureBoot command) requires device-specific configuration setup and is not yet exposed through this binding.
