@@ -53,7 +53,7 @@ For other devices like STM32, use the preset pins for the I2C bus you want to us
 ```csharp
 // M5Stack Core2 for AWS uses address 0x35.
 // For generic boards, use Atecc608Device.DefaultI2cAddress (0x60).
-I2cConnectionSettings settings = new(1, Atecc608Device.M5StackI2cAddress);
+I2cConnectionSettings settings = new(1, Atecc608Device.M5StackI2cAddress, I2cBusSpeed.StandardMode);
 I2cDevice i2c = I2cDevice.Create(settings);
 Atecc608Device atecc = new(i2c);
 ```
@@ -63,7 +63,7 @@ on the same bus for the wake pulse. If you need to supply your own wake device (
 shared-bus scenarios), use the two-parameter constructor:
 
 ```csharp
-I2cConnectionSettings wakeSettings = new(1, 0x00);
+I2cConnectionSettings wakeSettings = new(1, 0x00, I2cBusSpeed.StandardMode);
 I2cDevice wakeI2c = I2cDevice.Create(wakeSettings);
 Atecc608Device atecc = new(i2c, wakeI2c);
 ```

@@ -21,7 +21,7 @@ Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
 // For other boards, use Atecc608Device.DefaultI2cAddress (0x60).
 // IMPORTANT: The I2C bus must run at 100 kHz for reliable wake-up.
 // At higher speeds the SDA-low wake pulse may be too short (tWLO >= 60 us required).
-I2cConnectionSettings settings = new(1, Atecc608Device.M5StackI2cAddress);
+I2cConnectionSettings settings = new(1, Atecc608Device.M5StackI2cAddress, I2cBusSpeed.StandardMode);
 using I2cDevice i2c = I2cDevice.Create(settings);
 
 // The constructor automatically creates an internal I2C device at address 0x00
@@ -87,11 +87,20 @@ Debug.WriteLine(string.Empty);
 
 // --- Phase 2: Asymmetric Cryptography (ECDSA / ECDH) ---
 Debug.WriteLine(string.Empty);
-Debug.WriteLine("=== ECC Key Generation & ECDSA ===");
+Debug.WriteLine("=== ECC Key & ECDSA ===");
 
-// Generate a new ECC P256 private key in slot 0.
-// WARNING: This overwrites any existing key in the slot and is irreversible if the slot is locked.
-byte[] publicKey = atecc.GeneratePrivateKey(0);
+byte[] publicKey;
+if (atecc.IsDataLocked)
+{
+    // The M5Stack Core2 for AWS uses a pre-provisioned, locked Trust&GO secure element.
+    Debug.WriteLine("Data zone is locked; using the pre-provisioned key in slot 0.");
+    publicKey = atecc.GetPublicKey(0);
+}
+else
+{
+    Debug.WriteLine("Data zone is unlocked; generating a private key in slot 0.");
+    publicKey = atecc.GeneratePrivateKey(0);
+}
 Debug.Write("Public Key X: ");
 for (int i = 0; i < 32; i++)
 {
@@ -145,10 +154,6 @@ Debug.WriteLine(string.Empty);
 Debug.WriteLine(string.Empty);
 Debug.WriteLine("=== Self-Test & Counters ===");
 
-// Run the device self-test (RNG, ECC, AES, SHA).
-bool selfTestPassed = atecc.RunSelfTest();
-Debug.WriteLine($"Self-test passed: {selfTestPassed}");
-
 // Read monotonic counter 0.
 int counterValue = atecc.ReadCounter(0);
 Debug.WriteLine($"Counter 0 value: {counterValue}");
@@ -158,6 +163,10 @@ Debug.WriteLine(string.Empty);
 Debug.WriteLine("=== Slot Configuration ===");
 Atecc608SlotConfig slotCfg = atecc.GetSlotConfiguration(0);
 Debug.WriteLine($"Slot 0: KeyType={slotCfg.KeyType}, IsPrivate={slotCfg.IsPrivate}, IsSecret={slotCfg.IsSecret}, Lockable={slotCfg.Lockable}");
+
+// Run the self-test last because it exercises the device's watchdog and health-test state.
+bool selfTestPassed = atecc.RunSelfTest();
+Debug.WriteLine($"Self-test passed: {selfTestPassed}");
 
 // Put device to sleep.
 atecc.Sleep();

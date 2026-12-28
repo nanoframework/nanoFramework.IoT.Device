@@ -167,7 +167,10 @@ namespace Iot.Device.Atecc608
             else
             {
                 // Create a wake device at General Call address 0x00 on the same bus.
-                I2cConnectionSettings wakeSettings = new I2cConnectionSettings(i2cDevice.ConnectionSettings.BusId, WakeI2cAddress);
+                I2cConnectionSettings wakeSettings = new I2cConnectionSettings(
+                    i2cDevice.ConnectionSettings.BusId,
+                    WakeI2cAddress,
+                    i2cDevice.ConnectionSettings.BusSpeed);
                 _wakeDevice = I2cDevice.Create(wakeSettings);
                 _ownsWakeDevice = true;
             }
@@ -258,7 +261,7 @@ namespace Iot.Device.Atecc608
             if (lastException != null)
             {
                 throw new InvalidOperationException(
-                    "ATECC608 wake failed after all retries.", lastException);
+                    $"ATECC608 wake failed after all retries: {lastException.Message}", lastException);
             }
 
             throw new InvalidOperationException("ATECC608 wake failed after all retries.");
@@ -990,7 +993,6 @@ namespace Iot.Device.Atecc608
             // Wait for execution.
             Thread.Sleep(executionTimeMs);
 
-            // Read the response. First read count byte.
             // Read the maximum possible response in a single I2C transaction.
             byte[] rawResponse = new byte[MaxResponseSize];
             _i2cDevice.Read(rawResponse);
@@ -1020,7 +1022,9 @@ namespace Iot.Device.Atecc608
                 byte status = responseFull[1];
                 if (status != (byte)Atecc608Status.Success)
                 {
-                    throw new InvalidOperationException($"ATECC608 command failed with status 0x{status:X2}.");
+                    throw new Atecc608StatusException(
+                        $"ATECC608 command failed with status 0x{status:X2}.",
+                        status);
                 }
 
                 return new byte[0];
