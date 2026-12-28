@@ -25,6 +25,7 @@ bool configLocked = atecc.IsConfigLocked;
 bool dataLocked = atecc.IsDataLocked;
 Atecc608SlotConfig slotConfig = atecc.GetSlotConfiguration(0);
 byte[] publicKey = atecc.GetPublicKey(0);
+bool selfTestPassed = atecc.RunSelfTest();
 atecc.Sleep();
 Debug.WriteLine("ATECC608 device is now asleep.");
 
@@ -41,6 +42,7 @@ Debug.WriteLine($"Slot 0 private: {slotConfig.IsPrivate}");
 Debug.WriteLine($"Slot 0 key type: {slotConfig.KeyType}");
 Debug.WriteLine($"Public key X: {publicKeyX}");
 Debug.WriteLine($"Public key Y: {publicKeyY}");
+Debug.WriteLine($"Self-test passed: {selfTestPassed}");
 
 long lastMiddleButtonTicks = 0;
 bool publicKeyVisible = false;
@@ -59,6 +61,7 @@ void ShowSummary()
     Console.WriteLine($"Revision: {revisionNumber}");
     Console.WriteLine($"Locked: C={configLocked}, D={dataLocked}");
     Console.WriteLine($"Slot 0: P={slotConfig.IsPrivate}, T={slotConfig.KeyType}");
+    Console.WriteLine($"Self-test: {selfTestPassed}");
     Console.WriteLine("Secure element: asleep");
     Console.WriteLine(string.Empty);
     Console.WriteLine("Middle button: public key");

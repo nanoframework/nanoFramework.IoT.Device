@@ -904,10 +904,13 @@ namespace Iot.Device.Atecc608
         {
             try
             {
+                // Self-test does not depend on volatile state, so reset the watchdog first.
+                Sleep();
+                Wake();
                 ExecuteCommand(Atecc608Command.SelfTest, SelfTestModeAll, 0x0000, null, 2500);
                 return true;
             }
-            catch (InvalidOperationException)
+            catch (Atecc608StatusException)
             {
                 return false;
             }
@@ -1001,17 +1004,45 @@ namespace Iot.Device.Atecc608
             // Send the command.
             _i2cDevice.Write(packet);
 
-            // Wait for execution.
-            Thread.Sleep(executionTimeMs);
+            byte[] rawResponse = null;
+            int responseCount = 0;
 
-            // Read the maximum possible response in a single I2C transaction.
-            byte[] rawResponse = new byte[MaxResponseSize];
-            _i2cDevice.Read(rawResponse);
-            int responseCount = rawResponse[0];
-
-            if (responseCount < 4 || responseCount > MaxResponseSize)
+            if (command == Atecc608Command.SelfTest)
             {
-                throw new InvalidOperationException("ATECC608 returned an invalid response length.");
+                // The maximum self-test time can exceed the short watchdog, so poll before it expires.
+                int elapsedMs = 0;
+                while (elapsedMs < executionTimeMs)
+                {
+                    int remainingMs = executionTimeMs - elapsedMs;
+                    int waitMs = remainingMs < 10 ? remainingMs : 10;
+                    Thread.Sleep(waitMs);
+                    elapsedMs += waitMs;
+
+                    rawResponse = new byte[MaxResponseSize];
+                    I2cTransferResult readResult = _i2cDevice.Read(rawResponse);
+                    if (readResult.Status != I2cTransferStatus.FullTransfer)
+                    {
+                        continue;
+                    }
+
+                    responseCount = rawResponse[0];
+                    if (responseCount >= 4 && responseCount <= MaxResponseSize)
+                    {
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                Thread.Sleep(executionTimeMs);
+                rawResponse = new byte[MaxResponseSize];
+                _i2cDevice.Read(rawResponse);
+                responseCount = rawResponse[0];
+            }
+
+            if (rawResponse == null || responseCount < 4 || responseCount > MaxResponseSize)
+            {
+                throw new InvalidOperationException("ATECC608 did not return a valid response before the execution timeout.");
             }
 
             // Copy the actual response bytes (as indicated by responseCount).
