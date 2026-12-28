@@ -34,9 +34,9 @@
       },
       "nanoFramework.TestFramework": {
         "type": "Direct",
-        "requested": "[3.0.80, 3.0.80]",
-        "resolved": "3.0.80",
-        "contentHash": "o2ymxAz6TC6VguKqN6rrGB/L4sVAIJVEut87Hq8MvwEe6P/7JwzX+VB4vKJxEmihCSJs7Z3Yo9Rb8HgIEo8DMg=="
+        "requested": "[3.0.87, 3.0.87]",
+        "resolved": "3.0.87",
+        "contentHash": "DtvIYdXT7eQ6fDihyOwuv9eXhvcGsAPmX86srsJoFBcj83PuV2DpFfQGPxB5mhzH3UTaXpiGBwtqqOvUe9lpGA=="
       }
     }
   }
