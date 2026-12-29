@@ -1,4 +1,4 @@
-// Licensed to the .NET Foundation under one or more agreements.
+﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using System;
@@ -35,6 +35,12 @@ namespace Iot.Device.Mfrc522
         /// Only SPI Mode supported is Mode0
         /// </summary>
         public const SpiMode DefaultSpiMode = SpiMode.Mode0;
+
+        /// <inheritdoc/>
+        public override uint MaximumReadSize => 62;
+
+        /// <inheritdoc/>
+        public override uint MaximumWriteSize => 62;
 
         private readonly int _pinReset;
 #if DEBUG
@@ -867,7 +873,7 @@ namespace Iot.Device.Mfrc522
         }
 
         /// <inheritdoc/>
-        public override int Transceive(byte targetNumber, ReadOnlySpan<byte> dataToSend, Span<byte> dataFromCard)
+        public override int Transceive(byte targetNumber, ReadOnlySpan<byte> dataToSend, Span<byte> dataFromCard, NfcProtocol protocol)
         {
             // targetNumber is not used here as only 1 card can be selected at a time so will be ignored
             // The dataToSend buffer contains anyway the unique of the card

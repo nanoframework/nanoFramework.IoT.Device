@@ -2,6 +2,8 @@
 
 ADXL345 is a small, thin, low power, 3-axis accelerometer with high resolution (13-bit) measurement at up to ±16g.
 
+Learn how to connect and exchange data with this device in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html).
+
 ## Documentation
 
 In [Chinese](http://wenku.baidu.com/view/87a1cf5c312b3169a451a47e.html)

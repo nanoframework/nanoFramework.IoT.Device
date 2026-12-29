@@ -1,5 +1,7 @@
 # AXP192 - Enhanced single Cell Li-Battery and Power System Management IC
 
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html), [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html), [ADC guide](https://docs.nanoframework.net/content/getting-started-guides/adc-explained.html) and [PWM guide](https://docs.nanoframework.net/content/getting-started-guides/pwm-explained.html).
+
 ## Documentation
 
 -Product documentation can be found [here](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/core/AXP192_datasheet_en.pdf).

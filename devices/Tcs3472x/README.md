@@ -2,6 +2,8 @@
 
 TCS3472x sensors are color I2C sensors.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 Device Family contains TCS34721, TCS34723, TCS34725 and TCS34727.

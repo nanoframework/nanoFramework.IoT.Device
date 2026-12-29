@@ -2,6 +2,8 @@
 
 Modbus communication protocol addresses architectures for distributed automation systems across multiple market segments. It can be serial port based or network based. This implementation is serial port based but can be adjusted to support networking easily.
 
+Learn how to configure serial communication with this device in the .NET nanoFramework [UART guide](https://docs.nanoframework.net/content/getting-started-guides/uart-explained.html).
+
 ## Documentation
 
 Modbus specifications can be found on the [Modbus organization website](https://www.modbus.org/specs.php).

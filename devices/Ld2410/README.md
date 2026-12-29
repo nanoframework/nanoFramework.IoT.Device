@@ -1,5 +1,7 @@
 # HLK-LD2410 24Ghz Human Presence Radar Sensor Module
 
+Learn how to configure serial communication with this device in the .NET nanoFramework [UART guide](https://docs.nanoframework.net/content/getting-started-guides/uart-explained.html).
+
 ## Documentation
 
 - [Product Page](https://hlktech.net/index.php?id=988)

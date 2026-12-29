@@ -2,6 +2,8 @@
 
 PN5180 is a RFID and NFC reader. It does supports various standards: ISO/IEC 14443 TypeA, ISO/IEC 14443 TypeB, ISO/IEC 15693 and ISO/IEC 18000-3 Mode 3. It does supports up to 848 kBit/s communication with 14443 type A cards.
 
+Learn about this binding's technologies in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html) and [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 ## Documentation
 
 Official documentation can be fond [here](https://www.nxp.com/docs/en/data-sheet/PN5180A0XX_C3_C4.pdf)
@@ -10,7 +12,14 @@ Application note on how to operate PN5180 without a [library](https://www.nxp.co
 
 ## Board
 
-You will find different implementation of this board. All boards should have full SPI pins plus the reset and busy ones and additionally 5V and or 3.3V plus ground. 
+You will find different implementation of this board. All boards should have full SPI pins plus the reset and busy ones and additionally 5V and or 3.3V plus ground.
+
+**Important**: The PN5180 board requires **both** 3.3V and 5V power supplies to be connected:
+
+- **3.3V** powers the PN5180 IC itself (digital logic and SPI interface).
+- **5V** powers the RF transmitter output stage (antenna driver).
+
+Without 5V connected, SPI communication will work (EEPROM reads, firmware version queries), but the antenna will not generate a strong enough RF field to power or communicate with cards.
 
 ## Usage
 
@@ -129,6 +138,90 @@ Specific for type B cards, they have a target number. This target number is need
 
 You should deselect the Type B card at the end to release the target number. If not done, during the next poll, this implementation will test if the card is still present, keep it in this case.
 
+## ISO 15693 (Vicinity Cards)
+
+The PN5180 supports ISO 15693 (NFC-V) cards such as NXP ICODE SLIX, SLIX2, DNA, and ICODE 3. These cards operate at 13.56 MHz with a longer read range than ISO 14443 proximity cards.
+
+### Detecting ISO 15693 cards
+
+Use `ListenToCardIso15693` to perform a 16-slot inventory and detect one or more ISO 15693 cards:
+
+```csharp
+ArrayList cards;
+do
+{
+    if (pn5180.ListenToCardIso15693(
+        TransmitterRadioFrequencyConfiguration.Iso15693_ASK100_26,
+        ReceiverRadioFrequencyConfiguration.Iso15693_26,
+        out cards,
+        1000))
+    {
+        foreach (Data26_53kbps card in cards)
+        {
+            Debug.WriteLine($"ISO 15693 card found:");
+            Debug.WriteLine($"  UID: {BitConverter.ToString(card.NfcId)}");
+            Debug.WriteLine($"  DSFID: 0x{card.Dsfid:X2}");
+        }
+    }
+    else
+    {
+        Thread.Sleep(300);
+    }
+}
+while (true);
+```
+
+### Reading and writing ICODE cards
+
+Once a card is detected, create an `IcodeCard` instance to perform read/write operations:
+
+```csharp
+// Assuming detectedCard is a Data26_53kbps from ListenToCardIso15693
+pn5180.ResetPN5180Configuration(
+    TransmitterRadioFrequencyConfiguration.Iso15693_ASK100_26,
+    ReceiverRadioFrequencyConfiguration.Iso15693_26);
+
+var icodeCard = new IcodeCard(pn5180, detectedCard.TargetNumber)
+{
+    Uid = detectedCard.NfcId,
+    Capacity = IcodeCardCapacity.Unknown
+};
+
+// Get system information
+icodeCard.GetSystemInformation();
+
+// Read a single block
+icodeCard.ReadSingleBlock(0);
+Debug.WriteLine($"Block 0: {BitConverter.ToString(icodeCard.Data)}");
+
+// Write a single block
+icodeCard.Data = new byte[] { 0x01, 0x02, 0x03, 0x04 };
+icodeCard.WriteSingleBlock(0);
+
+// Read multiple blocks at once
+icodeCard.ReadMultipleBlocks(0, 4);
+```
+
+### Switching between ISO 14443 and ISO 15693
+
+When switching between ISO 14443 (Type A/B) and ISO 15693 cards, use `ResetPN5180Configuration` to reload the appropriate RF configuration:
+
+```csharp
+// Switch to ISO 15693 mode
+pn5180.ResetPN5180Configuration(
+    TransmitterRadioFrequencyConfiguration.Iso15693_ASK100_26,
+    ReceiverRadioFrequencyConfiguration.Iso15693_26);
+
+// ... do ISO 15693 operations ...
+
+// Switch back to ISO 14443 Type A mode
+pn5180.ResetPN5180Configuration(
+    TransmitterRadioFrequencyConfiguration.Iso14443A_Nfc_PI_106_106,
+    ReceiverRadioFrequencyConfiguration.Iso14443A_Nfc_PI_106_106);
+```
+
+See the [Icode card documentation](../Card/Icode/README.md) for more details on the supported ISO 15693 commands.
+
 ## EEPROM
 
 You can fully access the PN5180 EEPROM. Here is an example on how to do it:
@@ -207,6 +300,65 @@ Every configuration has the size of 5 bytes, first byte is the register number, 
 
 Once the card is selected properly, you can use the CardTranscive class to exchange data with the card. See [Mifare](../Card/Mifare/README.md) and [Ultralight](../Card/Ultralight/README.md) for detailed examples.
 
+## Card Emulation Mode
+
+The PN5180 can operate as a passive NFC target (card emulation) using its built-in **Autocoll** engine. In this mode an external reader powers the PN5180 via its RF field and the chip automatically handles anti-collision, making it appear as an ISO 14443-A (or NFC-F) card.
+
+### EEPROM identity fields
+
+Before entering Autocoll the emulated card identity must be written to EEPROM:
+
+| Field | EEPROM address | Size | Helper method | Description |
+| --- | --- | --- | --- | --- |
+| SENS_RES (ATQA) | 0x40 | 2 bytes | `SetSensRes(byte, byte)` | Anticollision / technology descriptor |
+| NFCID1 (UID) | 0x42 | 3 bytes | `SetNfcId1(byte[])` | UID bytes 1–3; byte 0 is fixed to 0x08 |
+| SEL_RES (SAK) | 0x45 | 1 byte | `SetSelRes(byte)` | Selection acknowledge (0x20 = ISO 14443-4) |
+| FeliCa Polling Resp | 0x46 | ≤10 bytes | `SetFelicaPollingResponse(byte[])` | Only needed for NFC-F emulation |
+
+### Minimal example
+
+```csharp
+// 1. Configure emulated card identity
+pn5180.SetSensRes(0x44, 0x00);                    // ATQA
+pn5180.SetNfcId1(new byte[] { 0xCA, 0xFE, 0x01 }); // UID bytes 1-3
+pn5180.SetSelRes(0x20);                            // SAK (ISO 14443-4)
+
+// 2. Enter Autocoll – listen for NFC-A readers
+pn5180.SwitchToAutocoll(AutocollMode.CollisionResolutionNfcA);
+
+// 3. Wait for a reader to activate us (30 s timeout)
+var activation = pn5180.WaitForActivation(30_000);
+if (activation != null)
+{
+    Debug.WriteLine($"Activated via {activation.ActivatedProtocol}");
+
+    // 4. Respond to RATS with a minimal ATS
+    byte[] ats = new byte[] { 0x05, 0x70, 0x80, 0x80, 0x00 };
+    SpanByte rx = new byte[256];
+    int len = pn5180.TransceiveTargetMode(new SpanByte(ats), rx, 5_000);
+
+    // 5. Exchange frames until the reader leaves
+    while (len > 0)
+    {
+        // Echo received data back (replace with real APDU handling)
+        len = pn5180.TransceiveTargetMode(rx.Slice(0, len), rx, 5_000);
+    }
+}
+
+// 6. Return to normal reader mode
+pn5180.ExitCardEmulationMode();
+```
+
+See [samples/Program.cs](./samples/Program.cs) for a complete working example (`CardEmulation()` method).
+
+### Limitations
+
+- **Single-size UID only** – Autocoll supports a 4-byte UID (single size). Double- or triple-size UIDs are not available in this mode.
+- **Low-level activation only** – The PN5180 handles REQA/WUPA, anticollision and selection automatically; higher-layer protocols (ISO-DEP T=CL, NDEF, HCE APDU routing) must be implemented in user code.
+- **No Mifare Classic emulation** – The PN5180 cannot perform Crypto1 authentication as a target.
+- **Optional IRQ pin** – Pass `pinIrq` to the `Pn5180` constructor if your board wires the PN5180 IRQ line. This enables `WaitForIrq()` to detect interrupts via GPIO instead of continuous SPI polling.
+
+
 This shows how to dump a Mifare (ISO 14443 type A) card fully:
 
 ```csharp
@@ -283,38 +435,42 @@ The [example](./samples/Program.cs) contains as well an implementation to fully 
 ## Current implementation
 
 Communication support:
+
 - [X] Hardware SPI Controller fully supported
 - [X] GPIO Controller fully supported
 
-Miscellaneous
+Miscellaneous:
+
 - [X] Read fully EEPROM
 - [X] Write fully EEPROM
 - [X] Read any part of EEPROM
 - [X] Write any part of EEPROM
 - [X] Get product, hardware and firmware versions
-- [X] CardTransceive support to reuse existing [Mifare](../Card/Mifare/README.md) and [Credit Card](../Card/CreditCard/README.md), ISO 14443 support Type A or Type B protocol
+- [X] CardTransceive support to reuse existing [Mifare](../Card/Mifare/README.md), [Icode (ISO 15693)](../Card/Icode/README.md) and [Credit Card](../Card/CreditCard/README.md), ISO 14443 support Type A or Type B protocol, ISO 15693 support
 - [ ] Secure firmware update
 - [ ] Own board GPIO access
 
 RF communication commands:
+
 - [X] Load a specific configuration
 - [X] Read a specific configuration
 - [X] Write a specific configuration
 
 PN5180 as an initiator (reader) commands:
+
 - [X] Auto poll ISO 14443 type A cards
 - [X] Auto poll ISO 14443 type B cards
 - [X] Deselect ISO 14443 type B cards
 - [X] Multi card support at the same time: partial, depending on the card, CID mandatory in all 14443 type B communications
 - [X] ISO 14443-4 communication protocol
-- [ ] Auto poll ISO/IEC 18000-3 cards
-- [ ] Communication support for ISO/IEC 18000-3 cards
+- [X] Auto poll ISO 15693 (NFC-V / Vicinity) cards
+- [X] Communication support for ISO 15693 cards (ICODE SLIX, SLIX2, DNA, ICODE 3)
 - [ ] Low power card detection
 - [X] Mifare specific authentication
 - [ ] Fast 212, 424, 848 kbtis communication: partial
 
-PN5180 as a Target (acting like a card)
-- [ ] Initialization as target
-- [ ] Handling communication with another reader as a target
-- [ ] Support for transceive data
+PN5180 as a Target (acting like a card):
 
+- [X] Initialization as target
+- [X] Handling communication with another reader as a target
+- [X] Support for transceive data

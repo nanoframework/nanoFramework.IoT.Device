@@ -18,7 +18,7 @@ namespace Iot.Device.MulticastDns.Entities
         /// <param name="domain">The domain this Record points to.</param>
         /// <param name="type">The type of this resource.</param>
         /// <param name="ttl">The TTL of this resource.</param>
-        public TargetResource(string domain, DnsResourceType type, int ttl) : base(domain, type, ttl)
+        protected TargetResource(string domain, DnsResourceType type, int ttl, ushort resourceClass = ClassInternetCacheFlush) : base(domain, type, ttl, resourceClass)
         {
         }
 
@@ -31,11 +31,11 @@ namespace Iot.Device.MulticastDns.Entities
         /// Returns a <see cref="Span{T}"/> representation of this Resource.
         /// </summary>
         /// <returns>A <see cref="Span{T}"/> representation of this Resource.</returns>
-        protected override Span<byte> GetBytesInternal()
+        protected override byte[] GetBytesInternal()
         {
             var packetBuilder = new PacketBuilder();
             packetBuilder.Add(Target);
-            return packetBuilder.GetBytes();
+            return packetBuilder.GetBytes().ToArray();
         }
     }
 }

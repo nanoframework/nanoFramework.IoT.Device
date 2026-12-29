@@ -2,6 +2,8 @@
 
 The Max31856 device is a SPI interface cold-junction compensated thermocouple to digital converter.
 
+Learn how to connect and exchange data with this device in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html).
+
 ![Illustration of wiring from an ESP32 device](./MAX31856_circuit_bb.png)
 
 **Note:** _ThermocoupleType.K is configured for a K type thermocouple if you want to use a B,E,J,K,N,R,S, or T simply change the K to the thermocouple type of your choosing._

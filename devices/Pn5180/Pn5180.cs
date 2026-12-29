@@ -1,4 +1,4 @@
-// Licensed to the .NET Foundation under one or more agreements.
+﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using System;
@@ -36,9 +36,16 @@ namespace Iot.Device.Pn5180
         private bool _shouldDispose;
         private int _pinBusy;
         private int _pinNss;
+        private int _pinIrq;
 #if DEBUG
         private ILogger _logger;
 #endif
+
+        /// <inheritdoc/>
+        public override uint MaximumReadSize => 508;
+
+        /// <inheritdoc/>
+        public override uint MaximumWriteSize => 260;
 
         /// <summary>
         /// A radio Frequency configuration element size is 5 bytes
@@ -65,7 +72,8 @@ namespace Iot.Device.Pn5180
         /// <param name="pinNss">The pin for the SPI select line. This has to be handle differently than thru the normal process as PN5180 has a specific way of working</param>
         /// <param name="gpioController">A GPIO controller, null will use a default one</param>
         /// <param name="shouldDispose">Dispose the SPI and the GPIO controller at the end if true</param>
-        public Pn5180(SpiDevice spiDevice, int pinBusy, int pinNss, GpioController? gpioController = null, bool shouldDispose = true)
+        /// <param name="pinIrq">Optional pin connected to the PN5180 IRQ line. When >= 0 the pin is opened as input and <see cref="WaitForIrq"/> can use it to detect IRQ assertion without continuous SPI polling. Pass -1 (default) to use register-polling only.</param>
+        public Pn5180(SpiDevice spiDevice, int pinBusy, int pinNss, GpioController? gpioController = null, bool shouldDispose = true, int pinIrq = -1)
         {
             if (pinBusy < 0)
             {
@@ -86,8 +94,17 @@ namespace Iot.Device.Pn5180
             _shouldDispose = shouldDispose || gpioController is null;
             _pinBusy = pinBusy;
             _pinNss = pinNss;
+            _pinIrq = pinIrq;
             _gpioController.OpenPin(_pinBusy, PinMode.Input);
             _gpioController.OpenPin(_pinNss, PinMode.Output);
+
+            if (_pinIrq >= 0)
+            {
+                _gpioController.OpenPin(_pinIrq, PinMode.Input);
+#if DEBUG
+                _logger.LogDebug($"IRQ pin {_pinIrq} opened as input");
+#endif
+            }
 
             // Check the version
             var versions = GetVersions();
@@ -108,6 +125,14 @@ namespace Iot.Device.Pn5180
             {
                 _spiDevice?.Dispose();
                 _gpioController?.Dispose();
+            }
+            else
+            {
+                // Close pins we opened, even when we don't own the controller
+                if (_pinIrq >= 0 && _gpioController.IsPinOpen(_pinIrq))
+                {
+                    _gpioController.ClosePin(_pinIrq);
+                }
             }
         }
 
@@ -260,6 +285,95 @@ namespace Iot.Device.Pn5180
             }
 
             return ret;
+        }
+
+        /// <summary>
+        /// Set the SENS_RES (ATQA) value used during Autocoll card emulation.
+        /// </summary>
+        /// <param name="byte0">First byte of SENS_RES (e.g. 0x44 for NTAG-like, 0x04 for generic).</param>
+        /// <param name="byte1">Second byte of SENS_RES (e.g. 0x00).</param>
+        /// <returns>True if the EEPROM write succeeded.</returns>
+        /// <remarks>
+        /// Writes 2 bytes to EEPROM address 0x40 (SENS_RES).
+        /// The PN5180 sends this value in response to SENS_REQ / ALL_REQ
+        /// from an external reader during Autocoll mode.
+        /// See PN5180A0XX-C3.pdf EEPROM map and ISO 14443-3A.
+        /// </remarks>
+        public bool SetSensRes(byte byte0, byte byte1)
+        {
+            Span<byte> sensRes = new byte[2] { byte0, byte1 };
+            return WriteEeprom(EepromAddress.SENS_RES, sensRes);
+        }
+
+        /// <summary>
+        /// Set the NFCID1 (UID) bytes used during Autocoll card emulation.
+        /// </summary>
+        /// <param name="nfcId">Exactly 3 bytes. During Autocoll the PN5180 uses these
+        /// as the last 3 bytes of the single-size (4-byte) UID.</param>
+        /// <returns>True if the EEPROM write succeeded.</returns>
+        /// <remarks>
+        /// Writes 3 bytes to EEPROM address 0x42 (NFCID1).
+        /// The first byte of the 4-byte UID is fixed at 0x08 by the PN5180
+        /// (NXP manufacturer code) unless random UID is enabled.
+        /// See PN5180A0XX-C3.pdf EEPROM map.
+        /// </remarks>
+        public bool SetNfcId1(byte[] nfcId)
+        {
+            if (nfcId == null || nfcId.Length != 3)
+            {
+                throw new ArgumentException(nameof(nfcId), "Value must be exactly 3 bytes.");
+            }
+
+            return WriteEeprom(EepromAddress.NFCID1, nfcId);
+        }
+
+        /// <summary>
+        /// Set the SEL_RES (SAK) byte used during Autocoll card emulation.
+        /// </summary>
+        /// <param name="selRes">The SAK value. Common values:
+        /// 0x20 = ISO 14443-4 compliant (ISO-DEP),
+        /// 0x40 = ISO 18092 (NFC-DEP),
+        /// 0x60 = Both ISO-DEP and NFC-DEP.</param>
+        /// <returns>True if the EEPROM write succeeded.</returns>
+        /// <remarks>
+        /// Writes 1 byte to EEPROM address 0x45 (SEL_RES).
+        /// The reader uses this value to determine which protocol layers
+        /// the target supports after anti-collision.
+        /// See PN5180A0XX-C3.pdf EEPROM map and ISO 14443-3A §6.5.
+        /// </remarks>
+        public bool SetSelRes(byte selRes)
+        {
+            Span<byte> data = new byte[1] { selRes };
+            return WriteEeprom(EepromAddress.SEL_RES, data);
+        }
+
+        /// <summary>
+        /// Set the FeliCa Polling Response used during Autocoll card emulation
+        /// when NFC-F collision resolution is enabled.
+        /// </summary>
+        /// <param name="responseData">Up to 10 bytes of FeliCa polling response
+        /// configuration data. The EEPROM area at 0x46 holds the PAD0, PAD1,
+        /// MRTI_check, MRTI_update, PAD2 and RD fields (see PN5180A0XX-C3.pdf
+        /// EEPROM map). The full SENSF_RES IDm/NFCID2 (8 bytes) and PMm
+        /// (8 bytes) are managed separately by the PN5180 firmware.
+        /// Must be between 1 and 10 bytes.</param>
+        /// <returns>True if the EEPROM write succeeded.</returns>
+        /// <remarks>
+        /// Writes to EEPROM starting at address 0x46 (FELICA_POLLING_RESPONSE).
+        /// The PN5180 uses these bytes together with the internally managed
+        /// NFCID2 to construct the SENSF_RES sent in response to a SENSF_REQ
+        /// polling command from an external reader when Autocoll is configured
+        /// for NFC-F (212 or 424 kbps).
+        /// See PN5180A0XX-C3.pdf EEPROM map.
+        /// </remarks>
+        public bool SetFelicaPollingResponse(byte[] responseData)
+        {
+            if (responseData == null || responseData.Length == 0 || responseData.Length > 10)
+            {
+                throw new ArgumentException(nameof(responseData), "Value must be between 1 and 10 bytes.");
+            }
+
+            return WriteEeprom(EepromAddress.FELICA_POLLING_RESPONSE, responseData);
         }
 
 #endregion
@@ -442,8 +556,24 @@ namespace Iot.Device.Pn5180
         }
 
         /// <inheritdoc/>
-        public override int Transceive(byte targetNumber, ReadOnlySpan<byte> dataToSend, Span<byte> dataFromCard)
+        public override int Transceive(byte targetNumber, ReadOnlySpan<byte> dataToSend, Span<byte> dataFromCard, NfcProtocol protocol)
         {
+            if (protocol == NfcProtocol.Iso15693)
+            {
+                var ret = SendDataToCard(dataToSend);
+                if (!ret)
+                {
+                    return -1;
+                }
+
+                // ISO/IEC 15693-3:2001 page 25
+                // waiting time: (302µs) * number of bytes + eof(320.9µs) + 20ms
+                // Use the expected response length (dataFromCard.Length) when available,
+                // falling back to the request length to preserve previous behavior.
+                int expectedBytes = dataFromCard.Length > 0 ? dataFromCard.Length : dataToSend.Length;
+                return ReadWithTimeout(dataFromCard, 1 + expectedBytes * 3 / 10 + 20);
+            }
+
             // Check if we have a Mifare Card authentication request
             // Only valid for Type A card so with a target number equal to 0
             if (((targetNumber == 0) && ((dataToSend[0] == (byte)MifareCardCommand.AuthenticationA) || (dataToSend[0] == (byte)MifareCardCommand.AuthenticationB))) && (dataFromCard.Length == 0))
@@ -927,6 +1057,30 @@ namespace Iot.Device.Pn5180
         public RadioFrequencyCollision RadioFrequencyCollision { get; set; } = RadioFrequencyCollision.Normal;
 
         /// <summary>
+        /// Get the raw RF_STATUS register bytes for diagnostic purposes.
+        /// The PN5180 returns 4 bytes (LSByte first) from register 0x1D.
+        /// </summary>
+        /// <param name="status">A 4-byte buffer to receive the raw register value.</param>
+        /// <returns>True if the register was read successfully.</returns>
+        public bool GetRawRfStatus(Span<byte> status)
+        {
+            if (status.Length < 4)
+            {
+                throw new ArgumentException("Value must be at least 4 bytes.", nameof(status));
+            }
+
+            try
+            {
+                SpiReadRegister(Register.RF_STATUS, status);
+                return true;
+            }
+            catch (TimeoutException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
         /// Get or set the radio frequency field. True for on, false for off
         /// </summary>
         public bool RadioFrequencyField
@@ -943,7 +1097,8 @@ namespace Iot.Device.Pn5180
                     return false;
                 }
 
-                return (status[2] & 0b1000_0000) == 0b1000_0000;
+                // TX_RF_STATUS is at register bit 17 → byte[2] bit 1
+                return (status[2] & 0b0000_0010) == 0b0000_0010;
             }
             set
             {
@@ -967,7 +1122,8 @@ namespace Iot.Device.Pn5180
                 return RadioFrequencyStatus.Error;
             }
 
-            return (RadioFrequencyStatus)((status[2] >> 1) & 0x07);
+            // TRANSCEIVE_STATE is at register bits [13:11] → byte[1] bits [5:3]
+            return (RadioFrequencyStatus)((status[1] >> 3) & 0x07);
         }
 
         /// <summary>
@@ -986,7 +1142,8 @@ namespace Iot.Device.Pn5180
                 return false;
             }
 
-            return (status[2] & 0b0000_0100) == 0b0000_0100;
+            // RF_DET_STATUS is at register bit 12 → byte[1] bit 4
+            return (status[1] & 0b0001_0000) == 0b0001_0000;
         }
 
         private bool SetRadioFrequency(bool fieldOn)
@@ -1402,6 +1559,117 @@ namespace Iot.Device.Pn5180
         }
 
         /// <summary>
+        /// Listen to 15693 cards with 16 slots.
+        /// </summary>
+        /// <param name="transmitter">The transmitter configuration, should be compatible with 15693 card.</param>
+        /// <param name="receiver">The receiver configuration, should be compatible with 15693 card.</param>
+        /// <param name="cards">An ArrayList of <see cref="Data26_53kbps"/> once detected.</param>
+        /// <param name="timeoutPollingMilliseconds">The time to poll the card in milliseconds. Card detection will stop once the detection time will be over.</param>
+        /// <returns>True if a 15693 card has been detected.</returns>
+        public bool ListenToCardIso15693(TransmitterRadioFrequencyConfiguration transmitter, ReceiverRadioFrequencyConfiguration receiver,
+            out ArrayList cards, int timeoutPollingMilliseconds)
+        {
+            cards = new ArrayList();
+            var ret = LoadRadioFrequencyConfiguration(transmitter, receiver);
+            // Switch on the radio frequency field and check it
+            ret &= SetRadioFrequency(true);
+
+            // Allow the RF field to stabilize and nearby cards to power up.
+            // ISO 15693 cards need several milliseconds of continuous field before
+            // they can respond to an inventory command.
+            Thread.Sleep(10);
+
+            // Use a larger buffer to accommodate responses that may include CRC
+            Span<byte> inventoryResponse = new byte[14];
+            int numBytes = 0;
+
+            DateTime dtTimeout = DateTime.UtcNow.AddMilliseconds(timeoutPollingMilliseconds);
+
+            try
+            {
+                // Retry the 16-slot inventory until a card is found or the timeout expires.
+                // This mirrors the polling loop used by ListenToCardIso14443TypeA and ensures
+                // cards that need extra time to power up from the RF field are detected.
+                do
+                {
+                    // Reload RF configuration on each attempt so that any TX_CONFIG bits
+                    // cleared during the previous EOF sequence are restored.
+                    LoadRadioFrequencyConfiguration(transmitter, receiver);
+
+                    // Clears all interrupt
+                    SpiWriteRegister(Command.WRITE_REGISTER, Register.IRQ_CLEAR, new byte[] { 0xFF, 0xFF, 0x0F, 0x00 });
+                    // Sets the PN5180 into IDLE state
+                    SpiWriteRegister(Command.WRITE_REGISTER_AND_MASK, Register.SYSTEM_CONFIG, new byte[] { 0xF8, 0xFF, 0xFF, 0xFF });
+                    // Activates TRANSCEIVE routine
+                    SpiWriteRegister(Command.WRITE_REGISTER_OR_MASK, Register.SYSTEM_CONFIG, new byte[] { 0x03, 0x00, 0x00, 0x00 });
+                    // Sends an inventory command with 16 slots
+                    // Flags: 0x06 = high data rate + inventory flag, Command: 0x01 = inventory, Mask length: 0x00
+                    ret = SendDataToCard(new byte[] { 0x06, 0x01, 0x00 });
+
+                    for (byte slotCounter = 0; slotCounter < 16; slotCounter++)
+                    {
+                        // Use ReadWithTimeout to poll until the byte count stabilises
+                        // or times out.  At 26.48 kbps the card response delay (t1) can
+                        // be up to ~5 ms and the 10-byte response takes ~3.6 ms, so a
+                        // 15 ms timeout covers the worst case while keeping the scan fast.
+                        numBytes = ReadWithTimeout(inventoryResponse, 15);
+
+                        if (numBytes >= 10)
+                        {
+                            // Response: flags(1) + DSFID(1) + UID(8)
+                            byte[] uidBytes = inventoryResponse.Slice(2, 8).ToArray();
+                            cards.Add(new Data26_53kbps(slotCounter, 0, 0, inventoryResponse[1], uidBytes));
+                        }
+
+                        // Send only EOF (End of Frame) without data at the next RF communication
+                        SpiWriteRegister(Command.WRITE_REGISTER_AND_MASK, Register.TX_CONFIG, new byte[] { 0x3F, 0xFB, 0xFF, 0xFF });
+                        // Sets the PN5180 into IDLE state
+                        SpiWriteRegister(Command.WRITE_REGISTER_AND_MASK, Register.SYSTEM_CONFIG, new byte[] { 0xF8, 0xFF, 0xFF, 0xFF });
+                        // Activates TRANSCEIVE routine
+                        SpiWriteRegister(Command.WRITE_REGISTER_OR_MASK, Register.SYSTEM_CONFIG, new byte[] { 0x03, 0x00, 0x00, 0x00 });
+                        // Clears the interrupt register IRQ_STATUS
+                        SpiWriteRegister(Command.WRITE_REGISTER, Register.IRQ_CLEAR, new byte[] { 0xFF, 0xFF, 0x0F, 0x00 });
+                        // Send EOF
+                        SendDataToCard(new byte[0]);
+                    }
+
+                    if (cards.Count > 0)
+                    {
+                        return true;
+                    }
+                }
+                while (dtTimeout > DateTime.UtcNow);
+
+                return false;
+            }
+            catch (TimeoutException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Reset PN5180 RF Configuration and some registers.
+        /// Useful when switching between different card protocols (e.g., ISO 14443 and ISO 15693).
+        /// </summary>
+        /// <param name="transmitter">The transmitter configuration.</param>
+        /// <param name="receiver">The receiver configuration.</param>
+        /// <returns>True if success.</returns>
+        public bool ResetPN5180Configuration(TransmitterRadioFrequencyConfiguration transmitter, ReceiverRadioFrequencyConfiguration receiver)
+        {
+            var ret = LoadRadioFrequencyConfiguration(transmitter, receiver);
+            // Switch on the radio frequency field and check it
+            ret &= SetRadioFrequency(true);
+            // Clears all interrupt
+            SpiWriteRegister(Command.WRITE_REGISTER, Register.IRQ_CLEAR, new byte[] { 0xFF, 0xFF, 0x0F, 0x00 });
+            // Sets the PN5180 into IDLE state
+            SpiWriteRegister(Command.WRITE_REGISTER_AND_MASK, Register.SYSTEM_CONFIG, new byte[] { 0xF8, 0xFF, 0xFF, 0xFF });
+            // Activates TRANSCEIVE routine
+            SpiWriteRegister(Command.WRITE_REGISTER_OR_MASK, Register.SYSTEM_CONFIG, new byte[] { 0x03, 0x00, 0x00, 0x00 });
+            return ret;
+        }
+
+        /// <summary>
         /// Set on of off the CRC calculation for the Transfer and Reception
         /// Switch off is needed for anticollision operation on type A cards. Otherwise normal state is on
         /// </summary>
@@ -1659,5 +1927,546 @@ namespace Iot.Device.Pn5180
         }
 
 #endregion
+
+#region Card Emulation
+
+        /// <summary>
+        /// Switch the PN5180 into Autocoll (card emulation / target) mode.
+        /// </summary>
+        /// <param name="mode">The NFC technologies to listen for. Can be a
+        /// combination of <see cref="AutocollMode"/> flags.</param>
+        /// <returns>True if the SWITCH_MODE command was sent successfully.</returns>
+        /// <remarks>
+        /// <para>
+        /// Before calling this method, configure the emulated card identity
+        /// using <see cref="SetSensRes"/>, <see cref="SetNfcId1"/> and
+        /// <see cref="SetSelRes"/> (for NFC-A), or
+        /// <see cref="SetFelicaPollingResponse"/> (for NFC-F).
+        /// </para>
+        /// <para>
+        /// This method turns OFF the PN5180's own RF field, clears all
+        /// pending IRQs, then sends the SWITCH_MODE command with sub-mode
+        /// 0x02 (Autocoll). After this call the PN5180 passively waits for
+        /// an external RF field and autonomously handles anti-collision.
+        /// </para>
+        /// <para>
+        /// Use <see cref="WaitForActivation"/> to poll for activation by an
+        /// external reader.
+        /// </para>
+        /// <para>
+        /// See PN5180A0XX-C3.pdf §11.4.4 "SWITCH_MODE" and §7.1 "Autocoll".
+        /// </para>
+        /// </remarks>
+        public bool SwitchToAutocoll(AutocollMode mode)
+        {
+#if DEBUG
+            _logger.LogDebug($"{nameof(SwitchToAutocoll)}: mode={mode}");
+#endif
+            // Step 1: Turn off the RF field – the PN5180 must not drive its
+            // own field when operating as a passive target.
+            SetRadioFrequency(false);
+
+            // Step 2: Clear all pending IRQs.
+            SpiWriteRegister(Command.WRITE_REGISTER, Register.IRQ_CLEAR, new byte[] { 0xFF, 0xFF, 0x0F, 0x00 });
+
+            // Step 3: Send SWITCH_MODE command.
+            //   Byte 0 = 0x0B (SWITCH_MODE)
+            //   Byte 1 = 0x02 (Autocoll sub-mode)
+            //   Byte 2 = technology flags from AutocollMode
+            Span<byte> switchMode = new byte[3];
+            switchMode[0] = (byte)Command.SWITCH_MODE;
+            switchMode[1] = 0x02;
+            switchMode[2] = (byte)mode;
+
+            try
+            {
+                SpiWrite(switchMode);
+#if DEBUG
+                _logger.LogDebug($"{nameof(SwitchToAutocoll)}: SWITCH_MODE sent successfully");
+#endif
+            }
+            catch (TimeoutException tx)
+            {
+#if DEBUG
+                _logger.LogError(tx, $"{nameof(SwitchToAutocoll)}: {nameof(TimeoutException)} during {nameof(SpiWrite)}");
+#endif
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Wait for an external reader to activate the PN5180 after
+        /// <see cref="SwitchToAutocoll"/> has been called.
+        /// </summary>
+        /// <param name="timeoutMilliseconds">Maximum time to wait for
+        /// activation, in milliseconds.</param>
+        /// <returns>A <see cref="CardEmulationData"/> with the activated
+        /// protocol and any initial data received from the reader, or
+        /// <c>null</c> if activation did not occur within the timeout or
+        /// an error was detected.</returns>
+        /// <remarks>
+        /// <para>
+        /// This method polls the IRQ_STATUS register for
+        /// CARD_ACTIVATED_IRQ (bit 13). If AUTOCOLL_ERR_IRQ (bit 11) is
+        /// detected instead, it means the Autocoll process failed
+        /// (e.g. RF field lost or protocol error) and <c>null</c> is returned.
+        /// </para>
+        /// <para>
+        /// On successful activation the method reads RF_STATUS bits [16:14]
+        /// to determine whether NFC-A or NFC-F was used, reads any data
+        /// already received from the reader (e.g. RATS or ATR_REQ), clears
+        /// the IRQs, and returns the result.
+        /// </para>
+        /// <para>
+        /// See PN5180A0XX-C3.pdf Table 22 (IRQ_STATUS) and Table 28
+        /// (RF_STATUS).
+        /// </para>
+        /// </remarks>
+        public CardEmulationData WaitForActivation(int timeoutMilliseconds)
+        {
+#if DEBUG
+            _logger.LogDebug($"{nameof(WaitForActivation)}: waiting up to {timeoutMilliseconds} ms");
+#endif
+            Span<byte> irqStatus = new byte[4];
+            DateTime dtTimeout = DateTime.UtcNow.AddMilliseconds(timeoutMilliseconds);
+
+            try
+            {
+                do
+                {
+                    SpiReadRegister(Register.IRQ_STATUS, irqStatus);
+
+                    // CARD_ACTIVATED_IRQ is bit 13 → byte[1] bit 5 (0x20)
+                    if ((irqStatus[1] & 0x20) == 0x20)
+                    {
+#if DEBUG
+                        _logger.LogDebug($"{nameof(WaitForActivation)}: CARD_ACTIVATED_IRQ detected");
+#endif
+                        // Determine which technology was activated from
+                        // RF_STATUS register bits [16:14].
+                        // These 3 bits straddle byte[1] and byte[2]:
+                        //   bit 14 = byte[1] bit 6,  bit 15 = byte[1] bit 7,
+                        //   bit 16 = byte[2] bit 0.
+                        Span<byte> rfStatus = new byte[4];
+                        SpiReadRegister(Register.RF_STATUS, rfStatus);
+                        int techBits = ((rfStatus[1] >> 6) & 0x03) | ((rfStatus[2] & 0x01) << 2);
+
+                        // Bits [16:14] encoding (from PN5180 datasheet):
+                        //   Bit 14 set (0x01) = NFC-A passive target
+                        //   Bit 15 set (0x02) = NFC-F 212 passive target
+                        //   Bit 16 set (0x04) = NFC-F 424 passive target
+                        // Map to our TargetProtocol enum which uses the
+                        // same numeric values for A=1, F212=2, F424=3.
+                        // If multiple bits set or none, pick the first match.
+                        TargetProtocol protocol;
+                        if ((techBits & 0x01) != 0)
+                        {
+                            protocol = TargetProtocol.NfcA;
+                        }
+                        else if ((techBits & 0x02) != 0)
+                        {
+                            protocol = TargetProtocol.NfcF_212;
+                        }
+                        else if ((techBits & 0x04) != 0)
+                        {
+                            protocol = TargetProtocol.NfcF_424;
+                        }
+                        else
+                        {
+                            protocol = TargetProtocol.None;
+                        }
+
+                        // Read any data already received from the reader
+                        byte[] rxData = null;
+                        var num = GetNumberOfBytesReceivedAndValidBits();
+                        if (num.Bytes > 0)
+                        {
+                            rxData = new byte[num.Bytes];
+                            ReadDataFromCard(rxData);
+#if DEBUG
+                            _logger.LogDebug($"{nameof(WaitForActivation)}: received {num.Bytes} bytes: {BitConverter.ToString(rxData)}");
+#endif
+                        }
+
+                        // Clear all IRQs
+                        SpiWriteRegister(Command.WRITE_REGISTER, Register.IRQ_CLEAR, new byte[] { 0xFF, 0xFF, 0x0F, 0x00 });
+
+                        return new CardEmulationData(protocol, rxData);
+                    }
+
+                    // AUTOCOLL_ERR_IRQ is bit 11 → byte[1] bit 3 (0x08)
+                    if ((irqStatus[1] & 0x08) == 0x08)
+                    {
+#if DEBUG
+                        _logger.LogDebug($"{nameof(WaitForActivation)}: AUTOCOLL_ERR_IRQ detected, aborting");
+#endif
+                        // Clear all IRQs
+                        SpiWriteRegister(Command.WRITE_REGISTER, Register.IRQ_CLEAR, new byte[] { 0xFF, 0xFF, 0x0F, 0x00 });
+                        return null;
+                    }
+
+                    Thread.Sleep(1);
+                }
+                while (dtTimeout > DateTime.UtcNow);
+            }
+            catch (TimeoutException tx)
+            {
+#if DEBUG
+                _logger.LogError(tx, $"{nameof(WaitForActivation)}: {nameof(TimeoutException)} during IRQ polling");
+#endif
+                return null;
+            }
+
+#if DEBUG
+            _logger.LogDebug($"{nameof(WaitForActivation)}: timeout, no activation");
+#endif
+            return null;
+        }
+
+        /// <summary>
+        /// Send a response frame to the external reader while in card
+        /// emulation (target) mode.
+        /// </summary>
+        /// <param name="data">The response data to transmit. Must not
+        /// exceed <see cref="MaximumWriteSize"/> bytes.</param>
+        /// <returns>True if the data was transmitted successfully.</returns>
+        /// <remarks>
+        /// <para>
+        /// Call this after receiving a command from the reader (via
+        /// <see cref="ReceiveCommandFromReader"/> or the initial data in
+        /// <see cref="CardEmulationData.RxData"/>).
+        /// </para>
+        /// <para>
+        /// CRC is appended automatically by the PN5180 hardware when
+        /// <see cref="CrcReceptionTransfer"/> is <c>true</c> (the default
+        /// after Autocoll activation for NFC-A ISO-DEP). Adjust CRC
+        /// settings before calling if your protocol requires it.
+        /// </para>
+        /// <para>
+        /// The method sets the PN5180 into IDLE, activates TRANSCEIVE,
+        /// sends the data, then polls for TX_IRQ (bit 1) to confirm
+        /// transmission.
+        /// </para>
+        /// </remarks>
+        public bool SendResponseToReader(Span<byte> data)
+        {
+#if DEBUG
+            _logger.LogDebug($"{nameof(SendResponseToReader)}: sending {data.Length} bytes");
+#endif
+            // Clear all IRQs
+            SpiWriteRegister(Command.WRITE_REGISTER, Register.IRQ_CLEAR, new byte[] { 0xFF, 0xFF, 0x0F, 0x00 });
+
+            // Set PN5180 into IDLE state
+            SpiWriteRegister(Command.WRITE_REGISTER_AND_MASK, Register.SYSTEM_CONFIG, new byte[] { 0xF8, 0xFF, 0xFF, 0xFF });
+
+            // Activate TRANSCEIVE routine
+            SpiWriteRegister(Command.WRITE_REGISTER_OR_MASK, Register.SYSTEM_CONFIG, new byte[] { 0x03, 0x00, 0x00, 0x00 });
+
+            // Send the response data
+            var ret = SendDataToCard(data);
+            if (!ret)
+            {
+#if DEBUG
+                _logger.LogDebug($"{nameof(SendResponseToReader)}: SendDataToCard failed");
+#endif
+                return false;
+            }
+
+            // Poll IRQ_STATUS for TX_IRQ (bit 1) to confirm transmission
+            Span<byte> irqStatus = new byte[4];
+            DateTime dtTimeout = DateTime.UtcNow.AddMilliseconds(TimeoutWaitingMilliseconds);
+            try
+            {
+                do
+                {
+                    SpiReadRegister(Register.IRQ_STATUS, irqStatus);
+
+                    // TX_IRQ is bit 1 → byte[0] bit 1 (0x02)
+                    if ((irqStatus[0] & 0x02) == 0x02)
+                    {
+#if DEBUG
+                        _logger.LogDebug($"{nameof(SendResponseToReader)}: TX_IRQ confirmed");
+#endif
+                        // Clear all IRQs
+                        SpiWriteRegister(Command.WRITE_REGISTER, Register.IRQ_CLEAR, new byte[] { 0xFF, 0xFF, 0x0F, 0x00 });
+                        return true;
+                    }
+
+                    Thread.Sleep(1);
+                }
+                while (dtTimeout > DateTime.UtcNow);
+            }
+            catch (TimeoutException tx)
+            {
+#if DEBUG
+                _logger.LogError(tx, $"{nameof(SendResponseToReader)}: {nameof(TimeoutException)} during TX_IRQ polling");
+#endif
+                return false;
+            }
+
+#if DEBUG
+            _logger.LogDebug($"{nameof(SendResponseToReader)}: TX_IRQ timeout");
+#endif
+            return false;
+        }
+
+        /// <summary>
+        /// Wait for and receive the next command frame from the external
+        /// reader while in card emulation (target) mode.
+        /// </summary>
+        /// <param name="buffer">Buffer to receive the command data.</param>
+        /// <param name="timeoutMilliseconds">Maximum time to wait for a
+        /// command, in milliseconds.</param>
+        /// <returns>The number of bytes received, or -1 on timeout or
+        /// error.</returns>
+        /// <remarks>
+        /// <para>
+        /// The method sets the PN5180 into IDLE, activates TRANSCEIVE to
+        /// listen for the next reader frame, then polls IRQ_STATUS for
+        /// RX_IRQ (bit 2). On reception it reads the data into
+        /// <paramref name="buffer"/>.
+        /// </para>
+        /// <para>
+        /// If the external RF field is lost (RF_ACTIVE_ERROR_IRQ, bit 8),
+        /// the method returns -1.
+        /// </para>
+        /// </remarks>
+        public int ReceiveCommandFromReader(Span<byte> buffer, int timeoutMilliseconds)
+        {
+#if DEBUG
+            _logger.LogDebug($"{nameof(ReceiveCommandFromReader)}: waiting up to {timeoutMilliseconds} ms");
+#endif
+            // Clear all IRQs
+            SpiWriteRegister(Command.WRITE_REGISTER, Register.IRQ_CLEAR, new byte[] { 0xFF, 0xFF, 0x0F, 0x00 });
+
+            // Set PN5180 into IDLE state
+            SpiWriteRegister(Command.WRITE_REGISTER_AND_MASK, Register.SYSTEM_CONFIG, new byte[] { 0xF8, 0xFF, 0xFF, 0xFF });
+
+            // Activate TRANSCEIVE routine (listen mode)
+            SpiWriteRegister(Command.WRITE_REGISTER_OR_MASK, Register.SYSTEM_CONFIG, new byte[] { 0x03, 0x00, 0x00, 0x00 });
+
+            Span<byte> irqStatus = new byte[4];
+            DateTime dtTimeout = DateTime.UtcNow.AddMilliseconds(timeoutMilliseconds);
+
+            try
+            {
+                do
+                {
+                    SpiReadRegister(Register.IRQ_STATUS, irqStatus);
+
+                    // RX_IRQ is bit 2 → byte[0] bit 2 (0x04)
+                    if ((irqStatus[0] & 0x04) == 0x04)
+                    {
+                        var num = GetNumberOfBytesReceivedAndValidBits();
+                        if (num.Bytes <= 0)
+                        {
+#if DEBUG
+                            _logger.LogDebug($"{nameof(ReceiveCommandFromReader)}: RX_IRQ but 0 bytes");
+#endif
+                            return -1;
+                        }
+
+                        int bytesToRead = num.Bytes > buffer.Length ? buffer.Length : num.Bytes;
+                        var ret = ReadDataFromCard(buffer.Slice(0, bytesToRead));
+                        if (!ret)
+                        {
+                            return -1;
+                        }
+
+#if DEBUG
+                        _logger.LogDebug($"{nameof(ReceiveCommandFromReader)}: received {bytesToRead} bytes");
+#endif
+                        // Clear all IRQs
+                        SpiWriteRegister(Command.WRITE_REGISTER, Register.IRQ_CLEAR, new byte[] { 0xFF, 0xFF, 0x0F, 0x00 });
+                        return bytesToRead;
+                    }
+
+                    // RF_ACTIVE_ERROR_IRQ is bit 8 → byte[1] bit 0 (0x01)
+                    // Indicates the external RF field has been lost
+                    if ((irqStatus[1] & 0x01) == 0x01)
+                    {
+#if DEBUG
+                        _logger.LogDebug($"{nameof(ReceiveCommandFromReader)}: RF field lost (RF_ACTIVE_ERROR_IRQ)");
+#endif
+                        SpiWriteRegister(Command.WRITE_REGISTER, Register.IRQ_CLEAR, new byte[] { 0xFF, 0xFF, 0x0F, 0x00 });
+                        return -1;
+                    }
+
+                    Thread.Sleep(1);
+                }
+                while (dtTimeout > DateTime.UtcNow);
+            }
+            catch (TimeoutException tx)
+            {
+#if DEBUG
+                _logger.LogError(tx, $"{nameof(ReceiveCommandFromReader)}: {nameof(TimeoutException)} during RX_IRQ polling");
+#endif
+                return -1;
+            }
+
+#if DEBUG
+            _logger.LogDebug($"{nameof(ReceiveCommandFromReader)}: timeout, no command received");
+#endif
+            return -1;
+        }
+
+        /// <summary>
+        /// Send a response to the reader and then wait for the reader's
+        /// next command, in a single call.
+        /// </summary>
+        /// <param name="response">The response data to send to the reader.</param>
+        /// <param name="nextCommand">Buffer to receive the reader's next
+        /// command frame.</param>
+        /// <param name="timeoutMilliseconds">Maximum time to wait for the
+        /// next command after sending the response.</param>
+        /// <returns>The number of bytes received in the next command, or
+        /// -1 on error or timeout.</returns>
+        /// <remarks>
+        /// This is a convenience wrapper that calls
+        /// <see cref="SendResponseToReader"/> followed by
+        /// <see cref="ReceiveCommandFromReader"/>.
+        /// </remarks>
+        public int TransceiveTargetMode(Span<byte> response, Span<byte> nextCommand, int timeoutMilliseconds)
+        {
+            var ret = SendResponseToReader(response);
+            if (!ret)
+            {
+                return -1;
+            }
+
+            return ReceiveCommandFromReader(nextCommand, timeoutMilliseconds);
+        }
+
+        /// <summary>
+        /// Exit card emulation (Autocoll / target) mode and return the
+        /// PN5180 to normal (initiator / reader) mode.
+        /// </summary>
+        /// <returns>True if the PN5180 was successfully returned to
+        /// normal mode.</returns>
+        /// <remarks>
+        /// <para>
+        /// Sends SWITCH_MODE with sub-mode 0x00 (NormalMode) to leave
+        /// Autocoll. If the command times out (which can happen on some
+        /// firmware versions), the PN5180 is not automatically reset;
+        /// the caller should perform a hardware reset if needed.
+        /// </para>
+        /// <para>
+        /// After exiting, all IRQs are cleared and the PN5180 is ready
+        /// to be used in reader/initiator mode again (e.g. calling
+        /// <see cref="ListenToCardIso14443TypeA"/> or
+        /// <see cref="ListenToCardIso14443TypeB"/>).
+        /// </para>
+        /// </remarks>
+        public bool ExitCardEmulationMode()
+        {
+#if DEBUG
+            _logger.LogDebug($"{nameof(ExitCardEmulationMode)}: switching back to NormalMode");
+#endif
+            // Send SWITCH_MODE to NormalMode (sub-mode 0x00)
+            Span<byte> switchMode = new byte[3];
+            switchMode[0] = (byte)Command.SWITCH_MODE;
+            switchMode[1] = 0x00; // NormalMode
+            switchMode[2] = 0x00;
+
+            try
+            {
+                SpiWrite(switchMode);
+            }
+            catch (TimeoutException tx)
+            {
+#if DEBUG
+                _logger.LogError(tx, $"{nameof(ExitCardEmulationMode)}: {nameof(TimeoutException)} during SWITCH_MODE. A hardware reset may be required.");
+#endif
+                return false;
+            }
+
+            // Clear all IRQs
+            SpiWriteRegister(Command.WRITE_REGISTER, Register.IRQ_CLEAR, new byte[] { 0xFF, 0xFF, 0x0F, 0x00 });
+
+            // Set PN5180 into IDLE state
+            SpiWriteRegister(Command.WRITE_REGISTER_AND_MASK, Register.SYSTEM_CONFIG, new byte[] { 0xF8, 0xFF, 0xFF, 0xFF });
+
+#if DEBUG
+            _logger.LogDebug($"{nameof(ExitCardEmulationMode)}: back in NormalMode");
+#endif
+            return true;
+        }
+
+        /// <summary>
+        /// Wait for one or more IRQ bits to become set in the IRQ_STATUS
+        /// register.
+        /// </summary>
+        /// <param name="irqMask">Bitmask of the IRQ bits to wait for.
+        /// The method returns as soon as <em>any</em> of the specified
+        /// bits is set.</param>
+        /// <param name="timeoutMilliseconds">Maximum time to wait, in
+        /// milliseconds.</param>
+        /// <returns>The full 32-bit IRQ_STATUS register value when at
+        /// least one requested bit is set, or 0 on timeout.</returns>
+        /// <remarks>
+        /// <para>
+        /// When an IRQ pin was provided in the constructor this method
+        /// first waits for the pin to go HIGH (IRQ asserted) before
+        /// reading the SPI register, significantly reducing bus traffic.
+        /// Without an IRQ pin the register is polled directly.
+        /// </para>
+        /// <para>
+        /// This helper centralises IRQ waiting for both reader and
+        /// card-emulation (target) modes.
+        /// </para>
+        /// </remarks>
+        public int WaitForIrq(int irqMask, int timeoutMilliseconds)
+        {
+            Span<byte> irqStatus = new byte[4];
+            DateTime dtTimeout = DateTime.UtcNow.AddMilliseconds(timeoutMilliseconds);
+
+            do
+            {
+                // If an IRQ pin is available, wait for it to go HIGH before
+                // reading the register – this avoids hammering the SPI bus.
+                if (_pinIrq >= 0)
+                {
+                    // Spin-wait for the IRQ pin assertion, checking timeout.
+                    while (_gpioController.Read(_pinIrq) == PinValue.Low)
+                    {
+                        if (DateTime.UtcNow > dtTimeout)
+                        {
+                            return 0;
+                        }
+
+                        Thread.Sleep(1);
+                    }
+                }
+
+                SpiReadRegister(Register.IRQ_STATUS, irqStatus);
+
+                // Reconstruct the 32-bit value (little-endian register)
+                int status = irqStatus[0]
+                           | (irqStatus[1] << 8)
+                           | (irqStatus[2] << 16)
+                           | (irqStatus[3] << 24);
+
+                if ((status & irqMask) != 0)
+                {
+#if DEBUG
+                    _logger.LogDebug($"{nameof(WaitForIrq)}: matched mask 0x{irqMask:X8}, status=0x{status:X8}");
+#endif
+                    return status;
+                }
+
+                Thread.Sleep(1);
+            }
+            while (DateTime.UtcNow < dtTimeout);
+
+#if DEBUG
+            _logger.LogDebug($"{nameof(WaitForIrq)}: timeout waiting for mask 0x{irqMask:X8}");
+#endif
+            return 0;
+        }
+
+#endregion
+
     }
 }

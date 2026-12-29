@@ -2,6 +2,8 @@
 
 Generic helper implementation for pin multiplexing. See [ShiftRegister](../ShiftRegister) or [Sn74hc595](../Sn74hc595).
 
+Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 ## Usage
 
 ```csharp

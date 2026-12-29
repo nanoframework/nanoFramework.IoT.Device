@@ -29,7 +29,7 @@ namespace Iot.Device.MulticastDns.Entities
             Target = targetDomain;
         }
 
-        internal SrvRecord(PacketParser packet, string domain, int ttl) : base(domain, DnsResourceType.SRV, ttl)
+        internal SrvRecord(PacketParser packet, string domain, int ttl, ushort rrClass) : base(domain, DnsResourceType.SRV, ttl, rrClass)
         {
             Priority = packet.ReadUShort();
             Weight = packet.ReadUShort();
@@ -56,14 +56,14 @@ namespace Iot.Device.MulticastDns.Entities
         /// Returns a <see cref="Span{T}"/> representation of this Resource.
         /// </summary>
         /// <returns>A <see cref="Span{T}"/> representation of this Resource.</returns>
-        protected override Span<byte> GetBytesInternal()
+        protected override byte[] GetBytesInternal()
         {
             var packetBuilder = new PacketBuilder();
             packetBuilder.Add(Priority);
             packetBuilder.Add(Weight);
             packetBuilder.Add(Port);
             packetBuilder.Add(Target);
-            return packetBuilder.GetBytes();
+            return packetBuilder.GetBytes().ToArray();
         }
     }
 }
