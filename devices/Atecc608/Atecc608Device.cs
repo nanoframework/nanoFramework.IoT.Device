@@ -391,9 +391,7 @@ namespace Iot.Device.Atecc608
 
             // SlotLocked is stored in config bytes 88-89. A zero bit means the slot is locked.
             byte[] data = ReadZone(Atecc608Zone.Config, 0, 0x0016, false);
-            int byteIndex = slotNumber / 8;
-            int mask = 1 << (slotNumber % 8);
-            return (data[byteIndex] & mask) == 0;
+            return IsSlotLocked(data, slotNumber);
         }
 
         /// <summary>
@@ -533,9 +531,16 @@ namespace Iot.Device.Atecc608
         /// <param name="slot">The data slot number.</param>
         /// <param name="address">The word address within the slot.</param>
         /// <returns>The encoded command parameter.</returns>
-        private static ushort EncodeDataZoneAddress(ushort slot, ushort address)
+        internal static ushort EncodeDataZoneAddress(ushort slot, ushort address)
         {
             return (ushort)(((address >> 3) << 8) | (slot << 3) | (address & 0x07));
+        }
+
+        internal static bool IsSlotLocked(byte[] slotLockData, int slotNumber)
+        {
+            int byteIndex = slotNumber / 8;
+            int mask = 1 << (slotNumber % 8);
+            return (slotLockData[byteIndex] & mask) == 0;
         }
 
         /// <summary>

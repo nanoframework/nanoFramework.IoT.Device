@@ -8,6 +8,8 @@ Project("{11A8DD76-328B-46DF-9F39-F559912D0360}") = "Atecc608.Default.Samples", 
 EndProject
 Project("{11A8DD76-328B-46DF-9F39-F559912D0360}") = "Atecc608.M5Core2AWS.Samples", "samples\M5Core2AWS\Atecc608.M5Core2AWS.Samples.nfproj", "{B22E2E7E-8A7D-4D86-B8CF-8A1A00A7FC56}"
 EndProject
+Project("{11A8DD76-328B-46DF-9F39-F559912D0360}") = "Atecc608.Tests", "tests\Atecc608.Tests.nfproj", "{B73BB9D8-59A4-4E6F-9B8E-EA6D60C8C9C1}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{D31FA16F-AC01-4B87-805B-4599BEEC8CDD}"
 	ProjectSection(SolutionItems) = preProject
 		Atecc608.nuspec = Atecc608.nuspec
@@ -39,6 +41,12 @@ Global
 		{B22E2E7E-8A7D-4D86-B8CF-8A1A00A7FC56}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B22E2E7E-8A7D-4D86-B8CF-8A1A00A7FC56}.Release|Any CPU.Build.0 = Release|Any CPU
 		{B22E2E7E-8A7D-4D86-B8CF-8A1A00A7FC56}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{B73BB9D8-59A4-4E6F-9B8E-EA6D60C8C9C1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B73BB9D8-59A4-4E6F-9B8E-EA6D60C8C9C1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B73BB9D8-59A4-4E6F-9B8E-EA6D60C8C9C1}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{B73BB9D8-59A4-4E6F-9B8E-EA6D60C8C9C1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B73BB9D8-59A4-4E6F-9B8E-EA6D60C8C9C1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B73BB9D8-59A4-4E6F-9B8E-EA6D60C8C9C1}.Release|Any CPU.Deploy.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
