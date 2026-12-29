@@ -1,6 +1,72 @@
 # Copyright (c) .NET Foundation and Contributors
 # See LICENSE file in the project root for full license information.
 
+function Get-ReadmeCodeMask
+{
+    param([string]$Content)
+
+    $mask = $Content.ToCharArray()
+    $markCode = {
+        param([int]$start, [int]$length)
+        for ($i = $start; $i -lt $start + $length; $i++)
+        {
+            if ($mask[$i] -ne "`r" -and $mask[$i] -ne "`n") { $mask[$i] = [char]0 }
+        }
+    }
+
+    $fence = $null
+    foreach ($line in [regex]::Matches($Content, '(?m)^.*(?:\n|$)'))
+    {
+        if ($line.Length -eq 0) { continue }
+        $text = $line.Value.TrimEnd("`r", "`n")
+        if ($null -ne $fence)
+        {
+            & $markCode $line.Index $line.Length
+            if ($text -match ('^ {0,3}' + [regex]::Escape($fence.Substring(0, 1)) + '{' + $fence.Length + ',}[ \t]*$'))
+            {
+                $fence = $null
+            }
+        }
+        elseif ($text -match '^ {0,3}(`{3,}|~{3,})')
+        {
+            $fence = $Matches[1]
+            & $markCode $line.Index $line.Length
+        }
+        elseif ($text -match '^( {4}|\t)')
+        {
+            & $markCode $line.Index $line.Length
+        }
+    }
+
+    $blockMask = -join $mask
+    foreach ($span in [regex]::Matches($blockMask, '(?<![\\`])(?:\\\\)*(?<ticks>`+)(?!`)(?:(?!(?<!`)\k<ticks>(?!`))[^\x00])*(?<!`)\k<ticks>(?!`)'))
+    {
+        if ($Content.Substring($span.Index, $span.Length) -ceq $span.Value)
+        {
+            & $markCode $span.Index $span.Length
+        }
+    }
+    return -join $mask
+}
+
+function Update-ReadmeMatches
+{
+    param([string]$Content, [string]$Pattern, [scriptblock]$Replacement, [System.Text.RegularExpressions.RegexOptions]$Options = 'None')
+
+    $mask = Get-ReadmeCodeMask $Content
+    $result = [System.Text.StringBuilder]::new()
+    $position = 0
+    foreach ($match in [regex]::Matches($mask, $Pattern, $Options))
+    {
+        if ($Content.Substring($match.Index, $match.Length) -cne $match.Value) { continue }
+        [void]$result.Append($Content.Substring($position, $match.Index - $position))
+        [void]$result.Append((& $Replacement $match))
+        $position = $match.Index + $match.Length
+    }
+    [void]$result.Append($Content.Substring($position))
+    return $result.ToString()
+}
+
 function Update-PackageReadme
 {
     param(
@@ -75,33 +141,51 @@ function Update-PackageReadme
         try { $content = $reader.ReadToEnd() }
         finally { $reader.Dispose() }
 
-        $replaceUrl = {
+        $replaceMarkdownUrl = {
             param($match)
             $url = $match.Groups['url'].Value
-            if ($url.StartsWith('<') -and $url.EndsWith('>'))
+            $bracketed = $url.StartsWith('<') -and $url.EndsWith('>')
+            if ($bracketed)
             {
-                return $match.Groups['prefix'].Value + '<' + (& $resolveUrl $url.Substring(1, $url.Length - 2)) + '>'
+                $url = $url.Substring(1, $url.Length - 2)
             }
-            return $match.Groups['prefix'].Value + (& $resolveUrl $url)
+            $unescapedUrl = [regex]::Replace($url, '\\([!-/:-@\[-`{-~])', '$1')
+            $resolved = & $resolveUrl $unescapedUrl
+            if ($resolved -ceq $unescapedUrl)
+            {
+                return $match.Value
+            }
+            if ($bracketed -or $resolved -match '[()]')
+            {
+                $resolved = '<' + $resolved + '>'
+            }
+            return $match.Groups['prefix'].Value + $resolved
         }
-        $content = [regex]::Replace($content, '(?<prefix>!\[[^\]\r\n]*\]\([ \t]*)(?<url><[^>\r\n]+>|[^\s)]+)(?=[ \t]*(?:\)|["'']))', $replaceUrl)
-        $content = [regex]::Replace($content, '(?<prefix><img\b[^>]*?\bsrc\s*=\s*["''])(?<url>[^"'']+)', $replaceUrl, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+        $alt = '(?:\\[^\r\n]|[^\[\]\\\r\n]|\[(?:\\[^\r\n]|[^\[\]\\\r\n])*\])*'
+        $destination = '(?:\\[!-/:-@\[-`{-~]|[^\\()\s<>]|\((?<depth>)|\)(?<-depth>))+(?(depth)(?!))'
+        $content = Update-ReadmeMatches $content ('(?<prefix>!\[' + $alt + '\]\([ \t]*)(?<url><(?:\\[^\r\n]|[^<>\r\n])+>|' + $destination + ')(?=[ \t]*(?:\)|["'']))') $replaceMarkdownUrl
+        $content = Update-ReadmeMatches $content '(?<prefix><img\b[^>]*?\bsrc\s*=\s*["''])(?<url>[^"'']+)' {
+            param($match)
+            return $match.Groups['prefix'].Value + (& $resolveUrl $match.Groups['url'].Value)
+        } ([System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
 
         $imageReferences = @{}
-        foreach ($match in [regex]::Matches($content, '!\[(?<alt>[^\]\r\n]+)\](?:\[(?<id>[^\]\r\n]*)\]|(?![\[(]))'))
+        $mask = Get-ReadmeCodeMask $content
+        foreach ($match in [regex]::Matches($mask, ('!\[(?<alt>' + $alt + ')\](?:\[(?<id>[^\]\r\n]*)\]|(?![\[(]))')))
         {
+            if ($content.Substring($match.Index, $match.Length) -cne $match.Value) { continue }
             $id = $match.Groups['id'].Value
             if ($id -eq '') { $id = $match.Groups['alt'].Value }
-            $imageReferences[$id.Trim().ToLowerInvariant()] = $true
+            if ($id -ne '') { $imageReferences[($id.Trim() -replace '\s+', ' ').ToLowerInvariant()] = $true }
         }
-        $content = [regex]::Replace($content, '(?m)^(?<prefix>[ \t]*\[(?<id>[^\]\r\n]+)\]:[ \t]*)(?<url><[^>\r\n]+>|[^\s>]+)', {
+        $content = Update-ReadmeMatches $content '(?m)^(?<prefix>[ \t]*\[(?<id>[^\]\r\n]+)\]:[ \t]*)(?<url><[^>\r\n]+>|[^\s>]+)' {
             param($match)
-            if ($imageReferences.ContainsKey($match.Groups['id'].Value.Trim().ToLowerInvariant()))
+            if ($imageReferences.ContainsKey(($match.Groups['id'].Value.Trim() -replace '\s+', ' ').ToLowerInvariant()))
             {
-                return & $replaceUrl $match
+                return & $replaceMarkdownUrl $match
             }
             return $match.Value
-        })
+        }
 
         $entry.Delete()
         $entry = $archive.CreateEntry($readmePath)

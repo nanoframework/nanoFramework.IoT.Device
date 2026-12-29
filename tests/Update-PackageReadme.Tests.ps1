@@ -20,14 +20,48 @@ try
 ![other](../Other/image.png "title")
 ![nested](<images/a%20b.png> "title")
 ![spaces](<images/a b.png>)
+![photo [example]](./nested.png)
+![escaped](./image\(1\).png)
+![balanced](./image(1).png "title")
+![deep](./image(a(b)c).png)
+![absolute](https://example.com/image\(1\).png)
 ![external](https://example.com/image.png)
 ![protocol](//example.com/image.png)
 <img src="images/picture.svg" alt="image">
+<img src="images/a\(1\).png">
 ![reference][photo]
 [photo]: ../Other/photo.png "photo"
+![][empty]
+[empty]: ./empty.png
+![space][image  one]
+[Image one]: ./label.png
+![ref][escaped-ref]
+[escaped-ref]: ./ref\(1\).png
 ![shortcut]
 [shortcut]: <images/ref image.png>
 [link]: ./not-an-image.md
+`![code](./inline-code.png)` and ![live](./live.png)
+`![only-code][inline-only]`
+[inline-only]: ./inline-only.png
+\\`![code](./escaped-backslashes-code.png)`
+`` ![code](./double-code.png) ` inner ` ``
+`multiline
+![code](./multiline-code.png)
+<img src="./multiline-html.png">`
+```markdown
+![code](./fenced.png)
+<img src="./fenced-html.png">
+![hidden][code-label]
+[code-label]: ./code-label.png
+```
+~~~markdown
+![code](./tilde.png)
+~~~
+    ![code](./indented.png)
+![visible][fenced-definition]
+```
+[fenced-definition]: ./definition-code.png
+```
 '@
     [System.IO.File]::WriteAllText($source, $original)
     [System.IO.File]::WriteAllText($nuspec, @'
@@ -66,9 +100,18 @@ try
         Replace('../Other/image.png', "$base/Other/image.png").
         Replace('images/a%20b.png', "$base/Example/images/a%20b.png").
         Replace('images/a b.png', "$base/Example/images/a%20b.png").
+        Replace('![photo [example]](./nested.png)', "![photo [example]]($base/Example/nested.png)").
+        Replace('![escaped](./image\(1\).png)', "![escaped](<$base/Example/image(1).png>)").
+        Replace('![balanced](./image(1).png "title")', "![balanced](<$base/Example/image(1).png> `"title`")").
+        Replace('![deep](./image(a(b)c).png)', "![deep](<$base/Example/image(a(b)c).png>)").
         Replace('images/picture.svg', "$base/Example/images/picture.svg").
+        Replace('<img src="images/a\(1\).png">', "<img src=`"$base/Example/images/a/(1/).png`">").
         Replace('../Other/photo.png', "$base/Other/photo.png").
-        Replace('images/ref image.png', "$base/Example/images/ref%20image.png")
+        Replace('[empty]: ./empty.png', "[empty]: $base/Example/empty.png").
+        Replace('[Image one]: ./label.png', "[Image one]: $base/Example/label.png").
+        Replace('[escaped-ref]: ./ref\(1\).png', "[escaped-ref]: <$base/Example/ref(1).png>").
+        Replace('images/ref image.png', "$base/Example/images/ref%20image.png").
+        Replace('![live](./live.png)', "![live]($base/Example/live.png)")
     if ($actual -cne $expected) { throw "Unexpected packaged README:`n$actual" }
     if ([System.IO.File]::ReadAllText($source) -cne $original) { throw 'Source README was changed.' }
 
