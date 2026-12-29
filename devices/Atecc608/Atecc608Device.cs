@@ -1041,7 +1041,11 @@ namespace Iot.Device.Atecc608
             packet[1 + count - 1] = (byte)((crc >> 8) & 0xFF);
 
             // Send the command.
-            _i2cDevice.Write(packet);
+            I2cTransferResult writeResult = _i2cDevice.Write(packet);
+            if (writeResult.Status != I2cTransferStatus.FullTransfer)
+            {
+                throw new InvalidOperationException("ATECC608 command submission failed.");
+            }
 
             byte[] rawResponse = null;
             int responseCount = 0;
