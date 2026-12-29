@@ -52,5 +52,121 @@ namespace Iot.Device.Atecc608.Tests
             Assert.AreEqual(4, slot.KeyType);
             Assert.IsTrue(slot.IsSecret);
         }
+
+        [TestMethod]
+        public void TrustGoDeviceCertificatesEncodeExpectedTemplateFields()
+        {
+            byte[] publicKey = new byte[64];
+            byte[] serial = new byte[16];
+            byte[] signerKeyId = new byte[20];
+            for (int i = 0; i < publicKey.Length; i++)
+            {
+                publicKey[i] = (byte)(i + 1);
+            }
+
+            serial[0] = 0x40;
+            byte[] compressed = CreateCompressedCertificate(3);
+
+            byte[] template3 = Atecc608TrustGoCertificates.BuildDeviceCertificate(
+                3,
+                publicKey,
+                compressed,
+                serial,
+                "ABCD",
+                signerKeyId,
+                "0123010203040506",
+                ToAscii("682719000000"));
+
+            Assert.IsTrue(Contains(template3, publicKey));
+            Assert.IsTrue(Contains(template3, ToAscii("sn0123010203040506")));
+            Assert.IsTrue(Contains(template3, ToAscii("eui48_682719000000")));
+            Assert.IsTrue(Contains(template3, ToAscii("Crypto Authentication Signer ABCD")));
+
+            byte[] template2 = Atecc608TrustGoCertificates.BuildDeviceCertificate(
+                2,
+                publicKey,
+                compressed,
+                serial,
+                "ABCD",
+                signerKeyId,
+                "0123010203040506",
+                null);
+
+            Assert.IsTrue(Contains(template2, ToAscii("0123010203040506 ATECC")));
+        }
+
+        [TestMethod]
+        public void TrustGoSignerCertificateEncodesRootAndSignerFields()
+        {
+            byte[] publicKey = new byte[64];
+            byte[] serial = new byte[16];
+            for (int i = 0; i < publicKey.Length; i++)
+            {
+                publicKey[i] = (byte)(i + 1);
+            }
+
+            serial[0] = 0x40;
+            byte[] certificate = Atecc608TrustGoCertificates.BuildSignerCertificate(
+                publicKey,
+                CreateCompressedCertificate(1),
+                serial,
+                "ABCD");
+
+            Assert.IsTrue(Contains(certificate, publicKey));
+            Assert.IsTrue(Contains(certificate, ToAscii("Crypto Authentication Root CA 002")));
+            Assert.IsTrue(Contains(certificate, ToAscii("Crypto Authentication Signer ABCD")));
+        }
+
+        private static byte[] CreateCompressedCertificate(byte templateId)
+        {
+            byte[] compressed = new byte[72];
+            for (int i = 0; i < 64; i++)
+            {
+                compressed[i] = (byte)(i + 1);
+            }
+
+            compressed[64] = 0xC5;
+            compressed[65] = 0xD0;
+            compressed[66] = 0xBC;
+            compressed[67] = 0xAB;
+            compressed[68] = 0xCD;
+            compressed[69] = (byte)(templateId << 4);
+            compressed[70] = 0xA2;
+            return compressed;
+        }
+
+        private static bool Contains(byte[] data, byte[] value)
+        {
+            for (int i = 0; i <= data.Length - value.Length; i++)
+            {
+                bool found = true;
+                for (int j = 0; j < value.Length; j++)
+                {
+                    if (data[i + j] != value[j])
+                    {
+                        found = false;
+                        break;
+                    }
+                }
+
+                if (found)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static byte[] ToAscii(string value)
+        {
+            byte[] result = new byte[value.Length];
+            for (int i = 0; i < value.Length; i++)
+            {
+                result[i] = (byte)value[i];
+            }
+
+            return result;
+        }
     }
 }

@@ -89,6 +89,49 @@ namespace Iot.Device.Atecc608.Tests
             }
         }
 
+        [TestMethod]
+        public void M5Core2AwsReconstructsTrustGoCertificateChain()
+        {
+            Atecc608Device device = null;
+            try
+            {
+                device = CreateHardwareDevice();
+                device.Wake();
+                Atecc608TrustGoCertificateChain chain = device.ReadTrustGoCertificateChain();
+
+                Assert.AreEqual((byte)3, chain.DeviceTemplateId);
+                AssertDerCertificate(chain.DeviceCertificate);
+                AssertDerCertificate(chain.SignerCertificate);
+                AssertDerCertificate(chain.RootCertificate);
+
+                byte[] deviceCompressed = ReadDataSlot(device, 10, 72);
+                byte[] signerPadded = ReadDataSlot(device, 11, 72);
+                byte[] signerPublicKey = new byte[64];
+                Array.Copy(signerPadded, 4, signerPublicKey, 0, 32);
+                Array.Copy(signerPadded, 40, signerPublicKey, 32, 32);
+
+                byte[] tbs = GetFirstDerElementContent(chain.DeviceCertificate);
+                byte[] digest = device.ComputeSha256(tbs);
+                byte[] signature = new byte[64];
+                Array.Copy(deviceCompressed, signature, signature.Length);
+                Assert.IsTrue(device.VerifyDigest(signerPublicKey, digest, signature));
+
+                device.Sleep();
+                device.Wake();
+                byte[] signerCompressed = ReadDataSlot(device, 12, 72);
+                device.Sleep();
+                device.Wake();
+                byte[] signerTbs = GetFirstDerElementContent(chain.SignerCertificate);
+                byte[] signerDigest = device.ComputeSha256(signerTbs);
+                Array.Copy(signerCompressed, signature, signature.Length);
+                Assert.IsTrue(device.VerifyDigest(RootPublicKey(), signerDigest, signature));
+            }
+            finally
+            {
+                TrySleepAndDispose(device);
+            }
+        }
+
         private static Atecc608Device CreateHardwareDevice()
         {
             try
@@ -116,6 +159,62 @@ namespace Iot.Device.Atecc608.Tests
             }
 
             return value;
+        }
+
+        private static void AssertDerCertificate(byte[] certificate)
+        {
+            Assert.IsTrue(certificate.Length > 400);
+            Assert.AreEqual((byte)0x30, certificate[0]);
+            Assert.AreEqual((byte)0x82, certificate[1]);
+        }
+
+        private static byte[] GetFirstDerElementContent(byte[] certificate)
+        {
+            int elementLength = (certificate[2] << 8) | certificate[3];
+            if (elementLength != certificate.Length - 4 || certificate[4] != 0x30)
+            {
+                throw new InvalidOperationException("Invalid reconstructed certificate.");
+            }
+
+            int lengthSize = (certificate[5] & 0x80) == 0 ? 1 : 1 + (certificate[5] & 0x7F);
+            int contentLength;
+            if (lengthSize == 1)
+            {
+                contentLength = certificate[5];
+            }
+            else
+            {
+                contentLength = (certificate[6] << 8) | certificate[7];
+            }
+
+            byte[] tbs = new byte[1 + lengthSize + contentLength];
+            Array.Copy(certificate, 4, tbs, 0, tbs.Length);
+            return tbs;
+        }
+
+        private static byte[] ReadDataSlot(Atecc608Device device, ushort slot, int count)
+        {
+            byte[] data = new byte[count];
+            byte[] block1 = device.ReadZone(Atecc608Zone.Data, slot, 0, true);
+            byte[] block2 = device.ReadZone(Atecc608Zone.Data, slot, 8, true);
+            byte[] last1 = device.ReadZone(Atecc608Zone.Data, slot, 16, false);
+            byte[] last2 = device.ReadZone(Atecc608Zone.Data, slot, 17, false);
+            Array.Copy(block1, 0, data, 0, block1.Length);
+            Array.Copy(block2, 0, data, 32, block2.Length);
+            Array.Copy(last1, 0, data, 64, last1.Length);
+            Array.Copy(last2, 0, data, 68, last2.Length);
+            return data;
+        }
+
+        private static byte[] RootPublicKey()
+        {
+            return new byte[]
+            {
+                0xBD, 0x54, 0xE6, 0x6D, 0xE3, 0x87, 0x54, 0x84, 0x00, 0x6B, 0x53, 0xAE, 0x15, 0x80, 0xD5, 0x0A,
+                0xA0, 0x69, 0xE7, 0x8A, 0xDF, 0x55, 0x78, 0xD8, 0x5C, 0xE2, 0xD5, 0x4D, 0xD5, 0xB8, 0x30, 0x29,
+                0x6B, 0xFF, 0xDD, 0x6E, 0x6F, 0x72, 0x56, 0xFB, 0xD9, 0x9E, 0xF1, 0xA1, 0x16, 0xB1, 0x1D, 0x33,
+                0xAD, 0x49, 0x10, 0x3A, 0xA1, 0x85, 0x87, 0x39, 0xDC, 0xFA, 0xE4, 0x37, 0xE1, 0x9D, 0x63, 0x4E
+            };
         }
 
         private static bool IsAllZero(byte[] data)

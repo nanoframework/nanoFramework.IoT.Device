@@ -633,6 +633,19 @@ namespace Iot.Device.Atecc608
         }
 
         /// <summary>
+        /// Reconstructs the TNGTLS Trust&amp;GO device, signer, and root certificates.
+        /// </summary>
+        /// <returns>The DER-encoded certificate chain stored in the device.</returns>
+        /// <remarks>
+        /// This operation is read-only. It does not export the private key and cannot modify
+        /// any certificate or provisioning slot.
+        /// </remarks>
+        public Atecc608TrustGoCertificateChain ReadTrustGoCertificateChain()
+        {
+            return Atecc608TrustGoCertificates.Read(this);
+        }
+
+        /// <summary>
         /// Signs a 32-byte message digest using the private key stored in the specified slot.
         /// The digest must first be loaded into TempKey using <see cref="LoadNonce(byte[])"/>.
         /// </summary>

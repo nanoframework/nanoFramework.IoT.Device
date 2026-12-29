@@ -28,6 +28,8 @@
     <Compile Include="..\Atecc608Device.cs"><Link>Atecc608Device.cs</Link></Compile>
     <Compile Include="..\Atecc608SlotConfig.cs"><Link>Atecc608SlotConfig.cs</Link></Compile>
     <Compile Include="..\Atecc608Status.cs"><Link>Atecc608Status.cs</Link></Compile>
+    <Compile Include="..\Atecc608TrustGoCertificateChain.cs"><Link>Atecc608TrustGoCertificateChain.cs</Link></Compile>
+    <Compile Include="..\Atecc608TrustGoCertificates.cs"><Link>Atecc608TrustGoCertificates.cs</Link></Compile>
     <Compile Include="..\Atecc608Zone.cs"><Link>Atecc608Zone.cs</Link></Compile>
     <Compile Include="Atecc608ProtocolTests.cs" />
     <Compile Include="Atecc608HardwareTests.cs" />

@@ -144,7 +144,7 @@ Together they identify one elliptic-curve public key. Neither coordinate is secr
 
 When supplied to another library, use the format it expects. The common uncompressed SEC 1 encoding is the 65-byte form `0x04 || X || Y`; X.509 certificates and PKCS#10 certificate requests use that encoded public key as part of a SubjectPublicKeyInfo structure. A standards-capable PKI/ASN.1 library should construct those structures rather than embedding the X or Y display text directly.
 
-For the factory Trust&GO identity, the slot-0 public point reconstructs the device public-key field in the compressed device certificate. The certificate signature is verified with the signer CA public key stored in slot 11; the slot-0 point itself does not verify that signature. For a replacement identity in a secondary slot, the same X/Y point becomes the public key in the new CSR/certificate while the matching private key remains in the secure element. Certificate validation, CSR construction, and AWS registration are higher-level application responsibilities not implemented by this binding.
+For the factory Trust&GO identity, the slot-0 public point reconstructs the device public-key field in the compressed device certificate. The certificate signature is verified with the signer CA public key stored in slot 11; the slot-0 point itself does not verify that signature. For a replacement identity in a secondary slot, the same X/Y point becomes the public key in the new CSR/certificate while the matching private key remains in the secure element. CSR construction and AWS registration are higher-level application responsibilities not implemented by this binding.
 
 ### ECDSA Sign and Verify
 
@@ -295,6 +295,19 @@ The ATECC608B-TNGTLS in this board is provisioned before shipment. Its default A
 
 Certificate slots 10, 11, and 12 are read-only. The private key in slot 0 never leaves the device and cannot be regenerated. `GeneratePrivateKey(0)` is therefore not a certificate-rotation mechanism for a Trust&GO M5Core2.
 
+The factory certificate chain can be reconstructed as DER without writing any slot:
+
+```csharp
+atecc.Wake();
+Atecc608TrustGoCertificateChain chain = atecc.ReadTrustGoCertificateChain();
+
+byte[] deviceCertificate = chain.DeviceCertificate;
+byte[] signerCertificate = chain.SignerCertificate;
+byte[] rootCertificate = chain.RootCertificate;
+```
+
+`DeviceTemplateId` reports whether the device uses legacy TNGTLS template 2 or current template 3. The helper detects the template from OTP, reads slots 10-12, and throws `NotSupportedException` for an unrecognized Trust&GO profile.
+
 There are two practical AWS IoT flows:
 
 1. **Use the factory identity.** Read and reconstruct the factory device certificate from slot 10, use its signer certificate chain from slots 11 and 12, register that certificate in AWS IoT, and attach the required policy/thing. The certificate is presented by the application or TLS stack; the private signing operation stays in slot 0.
@@ -337,9 +350,8 @@ When I/O protection is required, the first-boot flow is:
 
 `LockSlot(6)` is irreversible and should never be called by a discovery, identity-display, or general hardware-validation sample. The binding exposes the low-level write and lock operations, but the application still must provide secure host storage, rollback/error handling, and any MAC/attestation protocol required for production pairing.
 
-This binding currently exposes signing and raw data-zone access, but it does **not** implement:
+This binding exposes signing, raw data-zone access, and read-only reconstruction of the factory Trust&GO certificate chain. It does **not** implement:
 
-- reconstruction of Microchip compressed certificates from certificate definitions;
 - PKCS#10 certificate-request construction;
 - an AWS IoT/X.509 certificate store or cloud provisioning workflow;
 - key attestation required for remote provisioning of a generated secondary key;

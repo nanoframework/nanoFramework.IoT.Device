@@ -36,6 +36,7 @@ catch (InvalidOperationException ex)
     selfTestResult = $"not run: {ex.Message}";
 }
 
+Atecc608TrustGoCertificateChain certificateChain = atecc.ReadTrustGoCertificateChain();
 atecc.Sleep();
 Debug.WriteLine("ATECC608 device is now asleep.");
 
@@ -54,6 +55,10 @@ Debug.WriteLine($"Slot 0 key type: {slotConfig.KeyType}");
 Debug.WriteLine($"Public key X: {publicKeyX}");
 Debug.WriteLine($"Public key Y: {publicKeyY}");
 Debug.WriteLine($"Self-test: {selfTestResult}");
+Debug.WriteLine($"Trust&GO template: {certificateChain.DeviceTemplateId}");
+Debug.WriteLine($"Device certificate: {certificateChain.DeviceCertificate.Length} bytes");
+Debug.WriteLine($"Signer certificate: {certificateChain.SignerCertificate.Length} bytes");
+Debug.WriteLine($"Root certificate: {certificateChain.RootCertificate.Length} bytes");
 
 long lastMiddleButtonTicks = 0;
 bool publicKeyVisible = false;
