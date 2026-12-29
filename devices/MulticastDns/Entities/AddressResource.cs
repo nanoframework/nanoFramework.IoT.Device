@@ -32,6 +32,6 @@ namespace Iot.Device.MulticastDns.Entities
         /// Returns a <see cref="Span{T}"/> representation of this Resource.
         /// </summary>
         /// <returns>A <see cref="Span{T}"/> representation of this Resource.</returns>
-        protected override Span<byte> GetBytesInternal() => Address.GetAddressBytes();
+        protected override byte[] GetBytesInternal() => Address.GetAddressBytes();
     }
 }

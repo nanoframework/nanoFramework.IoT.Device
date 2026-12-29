@@ -301,7 +301,7 @@ namespace Iot.Device.Pn5180
         /// </remarks>
         public bool SetSensRes(byte byte0, byte byte1)
         {
-            SpanByte sensRes = new byte[2] { byte0, byte1 };
+            Span<byte> sensRes = new byte[2] { byte0, byte1 };
             return WriteEeprom(EepromAddress.SENS_RES, sensRes);
         }
 
@@ -343,7 +343,7 @@ namespace Iot.Device.Pn5180
         /// </remarks>
         public bool SetSelRes(byte selRes)
         {
-            SpanByte data = new byte[1] { selRes };
+            Span<byte> data = new byte[1] { selRes };
             return WriteEeprom(EepromAddress.SEL_RES, data);
         }
 
@@ -1973,7 +1973,7 @@ namespace Iot.Device.Pn5180
             //   Byte 0 = 0x0B (SWITCH_MODE)
             //   Byte 1 = 0x02 (Autocoll sub-mode)
             //   Byte 2 = technology flags from AutocollMode
-            SpanByte switchMode = new byte[3];
+            Span<byte> switchMode = new byte[3];
             switchMode[0] = (byte)Command.SWITCH_MODE;
             switchMode[1] = 0x02;
             switchMode[2] = (byte)mode;
@@ -2029,7 +2029,7 @@ namespace Iot.Device.Pn5180
 #if DEBUG
             _logger.LogDebug($"{nameof(WaitForActivation)}: waiting up to {timeoutMilliseconds} ms");
 #endif
-            SpanByte irqStatus = new byte[4];
+            Span<byte> irqStatus = new byte[4];
             DateTime dtTimeout = DateTime.UtcNow.AddMilliseconds(timeoutMilliseconds);
 
             try
@@ -2049,7 +2049,7 @@ namespace Iot.Device.Pn5180
                         // These 3 bits straddle byte[1] and byte[2]:
                         //   bit 14 = byte[1] bit 6,  bit 15 = byte[1] bit 7,
                         //   bit 16 = byte[2] bit 0.
-                        SpanByte rfStatus = new byte[4];
+                        Span<byte> rfStatus = new byte[4];
                         SpiReadRegister(Register.RF_STATUS, rfStatus);
                         int techBits = ((rfStatus[1] >> 6) & 0x03) | ((rfStatus[2] & 0x01) << 2);
 
@@ -2150,7 +2150,7 @@ namespace Iot.Device.Pn5180
         /// transmission.
         /// </para>
         /// </remarks>
-        public bool SendResponseToReader(SpanByte data)
+        public bool SendResponseToReader(Span<byte> data)
         {
 #if DEBUG
             _logger.LogDebug($"{nameof(SendResponseToReader)}: sending {data.Length} bytes");
@@ -2175,7 +2175,7 @@ namespace Iot.Device.Pn5180
             }
 
             // Poll IRQ_STATUS for TX_IRQ (bit 1) to confirm transmission
-            SpanByte irqStatus = new byte[4];
+            Span<byte> irqStatus = new byte[4];
             DateTime dtTimeout = DateTime.UtcNow.AddMilliseconds(TimeoutWaitingMilliseconds);
             try
             {
@@ -2233,7 +2233,7 @@ namespace Iot.Device.Pn5180
         /// the method returns -1.
         /// </para>
         /// </remarks>
-        public int ReceiveCommandFromReader(SpanByte buffer, int timeoutMilliseconds)
+        public int ReceiveCommandFromReader(Span<byte> buffer, int timeoutMilliseconds)
         {
 #if DEBUG
             _logger.LogDebug($"{nameof(ReceiveCommandFromReader)}: waiting up to {timeoutMilliseconds} ms");
@@ -2247,7 +2247,7 @@ namespace Iot.Device.Pn5180
             // Activate TRANSCEIVE routine (listen mode)
             SpiWriteRegister(Command.WRITE_REGISTER_OR_MASK, Register.SYSTEM_CONFIG, new byte[] { 0x03, 0x00, 0x00, 0x00 });
 
-            SpanByte irqStatus = new byte[4];
+            Span<byte> irqStatus = new byte[4];
             DateTime dtTimeout = DateTime.UtcNow.AddMilliseconds(timeoutMilliseconds);
 
             try
@@ -2328,7 +2328,7 @@ namespace Iot.Device.Pn5180
         /// <see cref="SendResponseToReader"/> followed by
         /// <see cref="ReceiveCommandFromReader"/>.
         /// </remarks>
-        public int TransceiveTargetMode(SpanByte response, SpanByte nextCommand, int timeoutMilliseconds)
+        public int TransceiveTargetMode(Span<byte> response, Span<byte> nextCommand, int timeoutMilliseconds)
         {
             var ret = SendResponseToReader(response);
             if (!ret)
@@ -2365,7 +2365,7 @@ namespace Iot.Device.Pn5180
             _logger.LogDebug($"{nameof(ExitCardEmulationMode)}: switching back to NormalMode");
 #endif
             // Send SWITCH_MODE to NormalMode (sub-mode 0x00)
-            SpanByte switchMode = new byte[3];
+            Span<byte> switchMode = new byte[3];
             switchMode[0] = (byte)Command.SWITCH_MODE;
             switchMode[1] = 0x00; // NormalMode
             switchMode[2] = 0x00;
@@ -2419,7 +2419,7 @@ namespace Iot.Device.Pn5180
         /// </remarks>
         public int WaitForIrq(int irqMask, int timeoutMilliseconds)
         {
-            SpanByte irqStatus = new byte[4];
+            Span<byte> irqStatus = new byte[4];
             DateTime dtTimeout = DateTime.UtcNow.AddMilliseconds(timeoutMilliseconds);
 
             do

@@ -689,7 +689,7 @@ void CardEmulation()
     //    framing here.  This example handles RATS → ATS and then
     //    echoes any subsequent command back to the reader.
     // ---------------------------------------------------------------
-    SpanByte rxBuffer = new byte[256];
+    Span<byte> rxBuffer = new byte[256];
     int rxLen;
 
     // Check if the initial data is a RATS command (0xE0)
@@ -701,7 +701,7 @@ void CardEmulation()
         // TA=80 (only 106 kbps), TB=80 (FWI/SFGI default), TC=00
         byte[] ats = new byte[] { 0x05, 0x70, 0x80, 0x80, 0x00 };
         Debug.WriteLine($"RATS received, sending ATS: {BitConverter.ToString(ats)}");
-        rxLen = pn5180.TransceiveTargetMode(new SpanByte(ats), rxBuffer, 5_000);
+        rxLen = pn5180.TransceiveTargetMode(new Span<byte>(ats), rxBuffer, 5_000);
     }
     else
     {

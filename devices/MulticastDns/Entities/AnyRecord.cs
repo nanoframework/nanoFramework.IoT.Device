@@ -23,7 +23,7 @@ namespace Iot.Device.MulticastDns.Entities
 
             try
             {
-                _data = packet.ReadBytes(length);
+                _data = packet.ReadBytes(length).ToArray();
             }
             catch (ArgumentException ex)
             {
