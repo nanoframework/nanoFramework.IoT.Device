@@ -1,5 +1,7 @@
 # AW88298 - I2S Class-D smart audio amplifier (speaker output)
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Aw88298.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Aw88298/)
+
 The [Awinic AW88298](https://www.awinic.com/) is a 16-bit I2S Class-D smart audio amplifier with an integrated boost converter and DSP. It drives a speaker directly from an I2S PCM stream and is used, for example, on the **M5Stack CoreS3** to drive the built-in 1W speaker.
 
 Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) and [I2S samples](https://docs.nanoframework.net/samplesdetails/I2S/README.html).

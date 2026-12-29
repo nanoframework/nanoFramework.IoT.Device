@@ -1,5 +1,7 @@
 ﻿# MAX30100 pulse oximeter and heart-rate sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Max30100.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Max30100/)
+
 The MAX30100 integrates red and infrared LEDs, a photodetector, optical elements, and low-noise electronics for pulse-oximetry and heart-rate signal acquisition. This binding configures the sensor and reads its raw red and infrared FIFO samples. The ESP32 sample processes those samples and displays the estimated heart rate and blood oxygen saturation (SpO₂).
 
 Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).

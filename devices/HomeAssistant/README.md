@@ -1,5 +1,7 @@
 # Home Assistant MQTT Integration
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.HomeAssistant.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.HomeAssistant/)
+
 This binding provides a Home Assistant MQTT integration for .NET nanoFramework. It implements the [Home Assistant MQTT Discovery protocol](https://www.home-assistant.io/integrations/mqtt/#mqtt-discovery), automatically registering device entities in Home Assistant and keeping their state in sync over MQTT.
 
 ## Features

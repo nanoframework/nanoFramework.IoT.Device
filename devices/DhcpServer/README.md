@@ -1,5 +1,7 @@
 # DHCP Server
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.DhcpServer.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.DhcpServer/)
+
 This binding offers simple and efficient DHCP capabilities. It is following the [RFC2131](https://www.rfc-editor.org/rfc/rfc2131.html#ref-19) and does implement the minimum set to offer decent DHCP capabilities.
 
 ## Reference

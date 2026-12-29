@@ -1,5 +1,7 @@
 # 4-Wire stepper motor & Drv8825 driver board
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Drv8825.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Drv8825/)
+
 A stepper motor is an electromechanical device which converts electrical pulses into discrete mechanical movements.
 The shaft or spindle of a stepper motor rotates in discrete step increments when electrical command pulses
 are applied to it in the proper sequence. The motors rotation has several direct relationships to these applied

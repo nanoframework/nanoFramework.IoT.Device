@@ -1,5 +1,7 @@
 ﻿# Sensirion SEN5x series module
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Sen5x.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Sen5x/)
+
 This is a library to interact with the Sensirion SEN5x Environmental Node.
 
 Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).

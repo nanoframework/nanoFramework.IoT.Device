@@ -1,6 +1,8 @@
 ﻿# AHT10/15/20/21 - Temperature and humidity sensor modules
 
-The AHT10/15, AHT20 and AHT21 sensors are calibrated temperature and relative humidity sensor modules with an I2C digital interface. For a combined AHT21 and ENS160 module, see the [ENS160 sample](../Ens160/README.md).
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Ahtxx.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Ahtxx/)
+
+The AHT10/15, AHT20 and AHT21 sensors are high-precision, calibrated temperature and relative humidity sensor modules with an I2C digital interface. For a combined AHT21 and ENS160 module, see the [ENS160 sample](../Ens160/README.md).
 
 Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
 

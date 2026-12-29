@@ -1,5 +1,7 @@
 # BMP180 - barometer, altitude and temperature sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Bmp180.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Bmp180/)
+
 BMP180 is a device that read barometric pressure, altitude and temperature. I2C can be used to communicate with the device.
 
 Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).

@@ -1,5 +1,7 @@
 # QMI8658 - Six-axis accelerometer and gyroscope
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Qmi8658.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Qmi8658/)
+
 The QST QMI8658 combines a three-axis accelerometer and a three-axis gyroscope.
 This I2C binding supports configurable ranges and normal-mode output data rates,
 raw-axis acceleration in **g**, angular rate in **degrees per second**, and internal

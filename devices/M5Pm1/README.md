@@ -1,5 +1,7 @@
 # M5PM1 - M5Stack power-management IC
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.M5Pm1.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.M5Pm1/)
+
 The M5PM1 is M5Stack's ESP32-S3-era power-management IC, used on boards such as the **M5StickS3**. It handles the battery and USB power paths, charging control and status, board power gates and external 5V switching.
 
 Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) and [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).

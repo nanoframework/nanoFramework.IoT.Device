@@ -1,5 +1,7 @@
 ﻿# Mcp25xxx/MCP2515/MCP2565 device family - CAN bus
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Mcp25xxx.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Mcp25xxx/)
+
 **This binding is currently not finished. Please consider contributing to help us finish it.**
 
 Learn about this binding's technologies in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html) and [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
