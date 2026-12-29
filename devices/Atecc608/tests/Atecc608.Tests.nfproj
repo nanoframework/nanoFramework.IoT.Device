@@ -30,8 +30,10 @@
     <Compile Include="..\Atecc608Status.cs"><Link>Atecc608Status.cs</Link></Compile>
     <Compile Include="..\Atecc608Zone.cs"><Link>Atecc608Zone.cs</Link></Compile>
     <Compile Include="Atecc608ProtocolTests.cs" />
+    <Compile Include="Atecc608HardwareTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <None Include="nano.runsettings" />
+    <None Include="nano.hardware.runsettings" />
     <None Include="packages.config" />
     <Content Include="packages.lock.json" />
   </ItemGroup>
@@ -42,11 +44,17 @@
     <Reference Include="nanoFramework.TestFramework">
       <HintPath>..\packages\nanoFramework.TestFramework.3.0.87\lib\nanoFramework.TestFramework.dll</HintPath>
     </Reference>
+    <Reference Include="nanoFramework.Hardware.Esp32">
+      <HintPath>..\packages\nanoFramework.Hardware.Esp32.1.6.37\lib\nanoFramework.Hardware.Esp32.dll</HintPath>
+    </Reference>
     <Reference Include="nanoFramework.UnitTestLauncher">
       <HintPath>..\packages\nanoFramework.TestFramework.3.0.87\lib\nanoFramework.UnitTestLauncher.exe</HintPath>
     </Reference>
     <Reference Include="System.Device.I2c">
       <HintPath>..\packages\nanoFramework.System.Device.I2c.1.1.29\lib\System.Device.I2c.dll</HintPath>
+    </Reference>
+    <Reference Include="nanoFramework.Runtime.Events">
+      <HintPath>..\packages\nanoFramework.Runtime.Events.1.11.32\lib\nanoFramework.Runtime.Events.dll</HintPath>
     </Reference>
   </ItemGroup>
   <Import Project="$(NanoFrameworkProjectSystemPath)NFProjectSystem.CSharp.targets" Condition="Exists('$(NanoFrameworkProjectSystemPath)NFProjectSystem.CSharp.targets')" />
