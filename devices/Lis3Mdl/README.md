@@ -2,6 +2,8 @@
 
 The LIS3MDL is a low-power, high-performance magnetic sensor with selectable full-scale ranges from plus or minus 4 gauss to plus or minus 16 gauss. It is included on boards such as the ST B-L475E-IOT01A Discovery kit.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 - [LIS3MDL datasheet](https://www.st.com/resource/en/datasheet/lis3mdl.pdf)

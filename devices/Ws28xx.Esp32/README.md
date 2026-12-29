@@ -2,6 +2,8 @@
 
 This binding allows you to update the RGB LEDs on Ws28xx, SK6812 and based strips and matrices.
 
+Learn about this binding's technologies in the .NET nanoFramework [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html) and [ESP32 RMT samples](https://docs.nanoframework.net/samplesdetails/Hardware.Esp32.Rmt/README.html).
+
 To see how to use the binding in code, see the [sample](samples/Program.cs).
 
 > Important: This implementation is for ESP32 boards only. Do not use with other boards. USe the [SPI implementation](../Ws28xx/README.md) instead.

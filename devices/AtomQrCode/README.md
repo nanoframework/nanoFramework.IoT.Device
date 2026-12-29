@@ -2,6 +2,8 @@
 
 This is a library to interact with the ATOM QR Code reader from M5Stack.
 
+Learn how to configure serial communication with this device in the .NET nanoFramework [UART guide](https://docs.nanoframework.net/content/getting-started-guides/uart-explained.html).
+
 ![atom-qr-reader.png](./atom-qr-reader.png)
 
 ## Documentation
