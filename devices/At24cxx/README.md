@@ -2,6 +2,8 @@
 
 The At24cxx is a family of Serial EEPROM utilizing an I2C (2-wire) serial interface.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 This implementation supports the following devices:

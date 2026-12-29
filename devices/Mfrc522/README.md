@@ -2,6 +2,8 @@
 
 MFRC522 is a very cheap RFID/NFC reader for Iso 14443 Type A cards. Part of those cars are the [Mifare](../Card/Mifare) and [Ultralight](../Card/Ultralight) family. This reader implement the proprietary Mifare cryptography protocol and can be used transparently.
 
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html), [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html), [UART guide](https://docs.nanoframework.net/content/getting-started-guides/uart-explained.html) and [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 ## Documentation
 
 - MFRC5222 [Datasheet](https://www.nxp.com/docs/en/data-sheet/MFRC522.pdf)

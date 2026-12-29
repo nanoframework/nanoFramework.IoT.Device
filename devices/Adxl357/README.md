@@ -4,6 +4,8 @@ ADXL357 is a 3-Axis digital accelerometer 40g with 20-bit resolution measurement
 Sensitivity is configurable (±10g, ±20g, ±40g).
 Has a built in temperature sensor.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 Product documentation can be found [here](https://www.analog.com/en/products/adxl357.html)

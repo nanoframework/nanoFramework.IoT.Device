@@ -2,6 +2,8 @@
 
 The CHSC6540 is the touch screen controllers of the M5Stack [Tough](https://docs.m5stack.com/en/core/tough).
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 
 - [More information](https://github.com/m5stack/M5Tough/blob/master/src/M5Touch.cpp) on the touch controller, unfortunately, the datasheet isn't available from the manufacturer. Only an incomplete shadow copy from a content provider [here](https://szzxv.com/static/upload/file/20220301/1646141990530969.pdf).
