@@ -3,6 +3,8 @@
 
 # This PS checks what binding need to be build in a PR or regular commit and takes care of performing the various checks and build the solution
 
+. "$PSScriptRoot\Update-PackageReadme.ps1"
+
 # setup msbuild
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -property installationPath
@@ -387,6 +389,12 @@ foreach ($folder in $deviceFolders)
                 write-host "##[command] Running nuget pack for '$($packageNuspec.FullName)'."
                 nuget pack $packageNuspec.FullName -Version $MyNuGetVersion -Symbols -SymbolPackageFormat snupkg -properties commit="$Build_SourceVersion" -OutputDirectory $env:Agent_TempDirectory
                 if (-not $?) { throw "Error packaging '$packageNuspec'" }
+
+                [xml]$packageMetadata = [System.IO.File]::ReadAllText($packageNuspec.FullName)
+                $packagePath = Join-Path $env:Agent_TempDirectory "$($packageMetadata.package.metadata.id).$MyNuGetVersion.nupkg"
+                # Rewrite the packaged copy before signing, pinned to the build commit.
+                Update-PackageReadme -PackagePath $packagePath -NuspecPath $packageNuspec.FullName `
+                    -RepositoryRoot "$env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device" -Revision $env:Build_SourceVersion
             }
         }
         else
