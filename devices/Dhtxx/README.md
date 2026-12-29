@@ -1,5 +1,7 @@
 # DHT10/DHT11/DHT12/DHT21/DHT22 - Digital-Output Relative Humidity & Temperature Sensor Module
 
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) and [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 > **IMPORTANT** This sensor is very time sensitive. This implementation will only work on few boards. Do not use with ESP32.
 > If you are working with an ESP32, to use any of the DHT with 1 wire protocol, please use the [Dhtxx.Esp32](../Dhtxx.Esp32/README.md) version.
 

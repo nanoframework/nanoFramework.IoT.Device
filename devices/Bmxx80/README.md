@@ -2,6 +2,8 @@
 
 BMxx80 is a device family that senses temperature, barometric pressure, altitude, humidity and VOC gas.
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 SPI and I2C can be used to communicate with the device (only I2C implemented so far).
 
 ## Documentation

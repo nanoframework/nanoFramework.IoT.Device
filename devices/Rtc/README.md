@@ -1,6 +1,8 @@
 # Realtime Clock
 The RTC devices supported by the project include DS1307, DS3231, PCF8563 (or compatible BM8563).
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 ## Documentation
 - DS1307 [datasheet](https://cdn.datasheetspdf.com/pdf-down/D/S/1/DS1307-Maxim.pdf)
 - DS3231 [datasheet](https://datasheets.maximintegrated.com/en/ds/DS3231.pdf)

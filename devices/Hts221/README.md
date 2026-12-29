@@ -2,6 +2,8 @@
 
 Some of the applications mentioned by the datasheet:
 
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
 - Air conditioning, heating and ventilation
 - Air humidifiers
 - Refrigerators

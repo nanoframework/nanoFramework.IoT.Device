@@ -2,6 +2,8 @@
 
 Device bindings for the HC-SR04 sonar distance sensor. Calculates the distance from an object by using the HC-SR04 distance sensor. Specific implementation with ESP32 using RMT. This implementation is more precise than the other generic Hcsr04.
 
+Learn about this binding's technologies in the .NET nanoFramework [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html) and [ESP32 RMT samples](https://docs.nanoframework.net/samplesdetails/Hardware.Esp32.Rmt/README.html).
+
 ## Documentation
 
 * [HC-SR04 data sheet](https://components101.com/sites/default/files/component_datasheet/HCSR04%20Datasheet.pdf)

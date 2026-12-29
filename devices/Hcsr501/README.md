@@ -2,6 +2,8 @@
 
 HC-SR501 is used to detect motion based on the infrared heat in the surrounding area.
 
+Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 ## Documentation
 
 - In [Chinese](http://wenku.baidu.com/view/26ef5a9c49649b6648d747b2.html)

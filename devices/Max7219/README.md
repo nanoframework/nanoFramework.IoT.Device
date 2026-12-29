@@ -1,5 +1,7 @@
 # Max7219 (LED Matrix driver)
 
+Learn how to connect and exchange data with this device in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html).
+
  You can use [Max7219.cs](Max7219.cs) in your project to drive a Max7219 based Dot Matrix Module. Write to a 8x8 Dot Matrix Module demonstrates a concrete example using this class.
 
  The following fritzing diagram illustrates one way to wire up the Max7219, with a MCU like ESP32.

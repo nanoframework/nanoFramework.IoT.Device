@@ -3,6 +3,8 @@
 This library supports DAC63004 and DAC63004W devices.
 Currently the implementation allows I2C connection to the device. SPI will be added in the future.
 
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) and [DAC guide](https://docs.nanoframework.net/content/getting-started-guides/dac-explained.html).
+
 ## Documentation
 
 - DAC63004 [datasheet](https://www.ti.com/lit/gpn/dac63004)

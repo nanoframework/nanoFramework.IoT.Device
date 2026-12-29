@@ -5,6 +5,8 @@ calculating the time delay between signal transmission and reception of the sign
 off the subject. Unlike the popular sonar-based HC-SR04, this device uses a low-power laser. The
 advantage is longer distances (up to 40m) but more prone to errors when the subject is reflective.
 
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) and [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
+
 ## Documentation
 
 [Official Manual and Technical Spec](http://static.garmin.com/pumac/LIDAR_Lite_v3_Operation_Manual_and_Technical_Specifications.pdf)
