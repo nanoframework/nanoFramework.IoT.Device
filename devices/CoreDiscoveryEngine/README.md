@@ -6,7 +6,7 @@ the device interface. Readable telemetry and properties are MCP resource
 candidates; commands and writable properties are MCP tool candidates.
 
 The implementation is designed for .NET nanoFramework constraints: it uses
-`ArrayList` and arrays, performs no asynchronous work, and does not depend on
+`List<T>` and arrays, performs no asynchronous work, and does not depend on
 `PropertyInfo`. Property metadata can be applied to the generated
 `get_` or `set_` accessor for individual selection or on the main property name:
 

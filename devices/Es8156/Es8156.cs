@@ -183,7 +183,7 @@ namespace Iot.Device.Es8156
 
         private void WriteRegister(byte register, byte value)
         {
-            SpanByte writeBuffer = new byte[2];
+            Span<byte> writeBuffer = new byte[2];
             writeBuffer[0] = register;
             writeBuffer[1] = value;
             _i2cDevice.Write(writeBuffer);
@@ -191,9 +191,9 @@ namespace Iot.Device.Es8156
 
         private byte ReadRegister(byte register)
         {
-            SpanByte writeBuffer = new byte[1];
+            Span<byte> writeBuffer = new byte[1];
             writeBuffer[0] = register;
-            SpanByte readBuffer = new byte[1];
+            Span<byte> readBuffer = new byte[1];
             _i2cDevice.WriteRead(writeBuffer, readBuffer);
             return readBuffer[0];
         }

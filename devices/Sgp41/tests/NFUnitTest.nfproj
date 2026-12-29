@@ -35,13 +35,13 @@
     <Content Include="packages.lock.json" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="mscorlib"><HintPath>..\packages\nanoFramework.CoreLibrary.1.17.11\lib\mscorlib.dll</HintPath></Reference>
-    <Reference Include="nanoFramework.Runtime.Events"><HintPath>..\packages\nanoFramework.Runtime.Events.1.11.39\lib\nanoFramework.Runtime.Events.dll</HintPath></Reference>
-    <Reference Include="System.Math"><HintPath>..\packages\nanoFramework.System.Math.1.5.116\lib\System.Math.dll</HintPath></Reference>
-    <Reference Include="nanoFramework.TestFramework"><HintPath>..\packages\nanoFramework.TestFramework.3.0.87\lib\nanoFramework.TestFramework.dll</HintPath></Reference>
-    <Reference Include="nanoFramework.UnitTestLauncher"><HintPath>..\packages\nanoFramework.TestFramework.3.0.87\lib\nanoFramework.UnitTestLauncher.exe</HintPath></Reference>
-    <Reference Include="nanoFramework.UnitsNet.RelativeHumidity"><HintPath>..\packages\nanoFramework.UnitsNet.RelativeHumidity.5.76.15\lib\netnano1.0\nanoFramework.UnitsNet.RelativeHumidity.dll</HintPath></Reference>
-    <Reference Include="nanoFramework.UnitsNet.Temperature"><HintPath>..\packages\nanoFramework.UnitsNet.Temperature.5.76.15\lib\netnano1.0\nanoFramework.UnitsNet.Temperature.dll</HintPath></Reference>
+    <Reference Include="mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>..\packages\nanoFramework.CoreLibrary.2.0.0-preview.149\lib\netnano1.0\mscorlib.dll</HintPath></Reference>
+    <Reference Include="nanoFramework.Runtime.Events, Version=2.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>..\packages\nanoFramework.Runtime.Events.2.0.0-preview.26\lib\netnano1.0\nanoFramework.Runtime.Events.dll</HintPath></Reference>
+    <Reference Include="System.Math, Version=2.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>..\packages\nanoFramework.System.Math.2.0.0-preview.49\lib\netnano1.0\System.Math.dll</HintPath></Reference>
+    <Reference Include="nanoFramework.TestFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>..\packages\nanoFramework.TestFramework.4.0.0-preview.64\lib\netnano1.0\nanoFramework.TestFramework.dll</HintPath></Reference>
+    <Reference Include="nanoFramework.UnitTestLauncher, Version=0.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>..\packages\nanoFramework.TestFramework.4.0.0-preview.64\lib\netnano1.0\nanoFramework.UnitTestLauncher.exe</HintPath></Reference>
+    <Reference Include="nanoFramework.UnitsNet.RelativeHumidity, Version=5.77.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>..\packages\nanoFramework.UnitsNet.RelativeHumidity.5.77.0-preview.29\lib\netnano1.0\nanoFramework.UnitsNet.RelativeHumidity.dll</HintPath></Reference>
+    <Reference Include="nanoFramework.UnitsNet.Temperature, Version=5.77.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>..\packages\nanoFramework.UnitsNet.Temperature.5.77.0-preview.29\lib\netnano1.0\nanoFramework.UnitsNet.Temperature.dll</HintPath></Reference>
   </ItemGroup>
   <Import Project="$(NanoFrameworkProjectSystemPath)NFProjectSystem.CSharp.targets" Condition="Exists('$(NanoFrameworkProjectSystemPath)NFProjectSystem.CSharp.targets')" />
   <ProjectExtensions><ProjectCapabilities><ProjectConfigurationsDeclaredAsItems /></ProjectCapabilities></ProjectExtensions>

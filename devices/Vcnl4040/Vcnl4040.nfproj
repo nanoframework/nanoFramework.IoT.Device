@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="packages\Nerdbank.GitVersioning.3.10.94\build\Nerdbank.GitVersioning.props" Condition="Exists('packages\Nerdbank.GitVersioning.3.10.94\build\Nerdbank.GitVersioning.props')" />
+  <Import Project="packages\Microsoft.Build.Tasks.Git.10.0.402\build\Microsoft.Build.Tasks.Git.props" Condition="Exists('packages\Microsoft.Build.Tasks.Git.10.0.402\build\Microsoft.Build.Tasks.Git.props')" />
+  <Import Project="packages\Microsoft.SourceLink.GitHub.10.0.402\build\Microsoft.SourceLink.GitHub.props" Condition="Exists('packages\Microsoft.SourceLink.GitHub.10.0.402\build\Microsoft.SourceLink.GitHub.props')" />
+  <Import Project="packages\Microsoft.SourceLink.Common.10.0.402\build\Microsoft.SourceLink.Common.props" Condition="Exists('packages\Microsoft.SourceLink.Common.10.0.402\build\Microsoft.SourceLink.Common.props')" />
   <PropertyGroup Label="Globals"><NanoFrameworkProjectSystemPath>$(MSBuildExtensionsPath)\nanoFramework\v1.0\</NanoFrameworkProjectSystemPath></PropertyGroup>
   <Import Project="$(NanoFrameworkProjectSystemPath)NFProjectSystem.Default.props" Condition="Exists('$(NanoFrameworkProjectSystemPath)NFProjectSystem.Default.props')" />
   <PropertyGroup>
@@ -10,13 +13,22 @@
     <RootNamespace>Iot.Device.Vcnl4040</RootNamespace><AssemblyName>Iot.Device.Vcnl4040</AssemblyName><TargetFrameworkVersion>v1.0</TargetFrameworkVersion>
     <DocumentationFile>bin\$(Configuration)\Iot.Device.Vcnl4040.xml</DocumentationFile><LangVersion>9.0</LangVersion><StyleCopTreatErrorsAsWarnings>false</StyleCopTreatErrorsAsWarnings>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile><RestoreLockedMode Condition="'$(TF_BUILD)' == 'True' or '$(ContinuousIntegrationBuild)' == 'True'">true</RestoreLockedMode>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>portable</DebugType>
+    <Deterministic>true</Deterministic>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <ContinuousIntegrationBuild Condition="'$(TF_BUILD)' == 'true'">True</ContinuousIntegrationBuild>
+    <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
   </PropertyGroup>
   <PropertyGroup><SignAssembly>true</SignAssembly><AssemblyOriginatorKeyFile>..\key.snk</AssemblyOriginatorKeyFile><DelaySign>false</DelaySign></PropertyGroup>
   <Import Project="$(NanoFrameworkProjectSystemPath)NFProjectSystem.props" Condition="Exists('$(NanoFrameworkProjectSystemPath)NFProjectSystem.props')" />
   <ItemGroup>
-    <Reference Include="mscorlib, Version=1.17.11.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>packages\nanoFramework.CoreLibrary.1.17.11\lib\mscorlib.dll</HintPath></Reference>
-    <Reference Include="System.Device.I2c, Version=1.1.29.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>packages\nanoFramework.System.Device.I2c.1.1.29\lib\System.Device.I2c.dll</HintPath></Reference>
-    <Reference Include="nanoFramework.UnitsNet.Illuminance, Version=5.76.15.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>packages\nanoFramework.UnitsNet.Illuminance.5.76.15\lib\netnano1.0\nanoFramework.UnitsNet.Illuminance.dll</HintPath></Reference>
+    <Reference Include="mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>packages\nanoFramework.CoreLibrary.2.0.0-preview.149\lib\netnano1.0\mscorlib.dll</HintPath></Reference>
+    <Reference Include="System.Device.I2c, Version=2.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>packages\nanoFramework.System.Device.I2c.2.0.0-preview.23\lib\netnano1.0\System.Device.I2c.dll</HintPath></Reference>
+    <Reference Include="nanoFramework.UnitsNet.Illuminance, Version=5.77.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>packages\nanoFramework.UnitsNet.Illuminance.5.77.0-preview.29\lib\netnano1.0\nanoFramework.UnitsNet.Illuminance.dll</HintPath></Reference>
   </ItemGroup>
   <ItemGroup><None Include="packages.config" /><Compile Include="*.cs" /><Compile Include="Definitions\*.cs" /><Compile Include="Internal\*.cs" /></ItemGroup>
   <ItemGroup><Compile Include="Properties\AssemblyInfo.cs" /><None Include="*.md" /><None Include="version.json" /></ItemGroup>
@@ -29,4 +41,7 @@
     <Error Condition="!Exists('packages\Nerdbank.GitVersioning.3.10.94\build\Nerdbank.GitVersioning.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Nerdbank.GitVersioning.3.10.94\build\Nerdbank.GitVersioning.targets'))" />
   </Target>
   <Import Project="packages\Nerdbank.GitVersioning.3.10.94\build\Nerdbank.GitVersioning.targets" Condition="Exists('packages\Nerdbank.GitVersioning.3.10.94\build\Nerdbank.GitVersioning.targets')" />
+  <Import Project="packages\Microsoft.Build.Tasks.Git.10.0.402\build\Microsoft.Build.Tasks.Git.targets" Condition="Exists('packages\Microsoft.Build.Tasks.Git.10.0.402\build\Microsoft.Build.Tasks.Git.targets')" />
+  <Import Project="packages\Microsoft.SourceLink.Common.10.0.402\build\Microsoft.SourceLink.Common.targets" Condition="Exists('packages\Microsoft.SourceLink.Common.10.0.402\build\Microsoft.SourceLink.Common.targets')" />
+  <Import Project="packages\Microsoft.SourceLink.GitHub.10.0.402\build\Microsoft.SourceLink.GitHub.targets" Condition="Exists('packages\Microsoft.SourceLink.GitHub.10.0.402\build\Microsoft.SourceLink.GitHub.targets')" />
 </Project>

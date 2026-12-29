@@ -173,7 +173,7 @@ namespace Iot.Device.Lis3Mdl
         {
             get
             {
-                SpanByte data = new byte[6];
+                Span<byte> data = new byte[6];
                 Read(Register.OutputXLow, data);
                 float milligaussPerLsb = 1000.0f / GetSensitivity();
 
@@ -192,7 +192,7 @@ namespace Iot.Device.Lis3Mdl
         {
             get
             {
-                SpanByte data = new byte[2];
+                Span<byte> data = new byte[2];
                 Read(Register.TemperatureLow, data);
                 short rawTemperature = BinaryPrimitives.ReadInt16LittleEndian(data);
                 return Temperature.FromDegreesCelsius(25.0f + (rawTemperature / 8.0f));
@@ -231,7 +231,7 @@ namespace Iot.Device.Lis3Mdl
 
         private void WriteByte(Register register, byte value)
         {
-            SpanByte data = new byte[] { (byte)register, value };
+            Span<byte> data = new byte[] { (byte)register, value };
             _i2c.Write(data);
         }
 
@@ -241,7 +241,7 @@ namespace Iot.Device.Lis3Mdl
             return _i2c.ReadByte();
         }
 
-        private void Read(Register register, SpanByte data)
+        private void Read(Register register, Span<byte> data)
         {
             _i2c.WriteByte((byte)((byte)register | 0x80));
             _i2c.Read(data);

@@ -19,18 +19,20 @@
     <summary>Iot.Device.M5Pm1 assembly for .NET nanoFramework C# projects</summary>
     <tags>nanoFramework C# csharp netmf netnf Iot.Device.M5Pm1 M5PM1 M5Stack power PMIC battery charging</tags>
     <dependencies>
-      <dependency id="nanoFramework.CoreLibrary" version="1.17.11" />
-      <dependency id="nanoFramework.System.Device.Gpio" version="1.1.64" />
-      <dependency id="nanoFramework.System.Device.I2c" version="1.1.29" />
-      <dependency id="nanoFramework.UnitsNet.ElectricPotential" version="5.76.15" />
+      <group targetFramework=".NETnanoFramework1.0">
+        <dependency id="nanoFramework.CoreLibrary" version="2.0.0-preview.149" />
+        <dependency id="nanoFramework.System.Device.Gpio" version="2.0.0-preview.35" />
+        <dependency id="nanoFramework.System.Device.I2c" version="2.0.0-preview.23" />
+        <dependency id="nanoFramework.UnitsNet.ElectricPotential" version="5.77.0-preview.29" />
+      </group>
     </dependencies>
   </metadata>
   <files>
-    <file src="bin\Release\Iot.Device.M5Pm1.dll" target="lib\Iot.Device.M5Pm1.dll" />
-    <file src="bin\Release\Iot.Device.M5Pm1.pdb" target="lib\Iot.Device.M5Pm1.pdb" />
-    <file src="bin\Release\Iot.Device.M5Pm1.pdbx" target="lib\Iot.Device.M5Pm1.pdbx" />
-    <file src="bin\Release\Iot.Device.M5Pm1.pe" target="lib\Iot.Device.M5Pm1.pe" />
-    <file src="bin\Release\Iot.Device.M5Pm1.xml" target="lib\Iot.Device.M5Pm1.xml" />
+    <file src="bin\Release\Iot.Device.M5Pm1.dll" target="lib\netnano1.0\Iot.Device.M5Pm1.dll" />
+    <file src="bin\Release\Iot.Device.M5Pm1.pdb" target="lib\netnano1.0\Iot.Device.M5Pm1.pdb" />
+    <file src="bin\Release\Iot.Device.M5Pm1.pdbx" target="lib\netnano1.0\Iot.Device.M5Pm1.pdbx" />
+    <file src="bin\Release\Iot.Device.M5Pm1.pe" target="lib\netnano1.0\Iot.Device.M5Pm1.pe" />
+    <file src="bin\Release\Iot.Device.M5Pm1.xml" target="lib\netnano1.0\Iot.Device.M5Pm1.xml" />
     <file src="README.md" target="docs\" />
     <file src="..\..\assets\nf-logo.png" target="images" />
     <file src="..\..\LICENSE.md" target="" />

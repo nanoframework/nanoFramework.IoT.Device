@@ -217,8 +217,8 @@ namespace Iot.Device.M5Pm1
         // reliability init (disable the I2C idle-sleep and the watchdog) so it stays responsive.
         private bool WakeUp()
         {
-            SpanByte writeBuffer = new byte[] { RegDeviceId };
-            SpanByte readBuffer = new byte[2];
+            Span<byte> writeBuffer = new byte[] { RegDeviceId };
+            Span<byte> readBuffer = new byte[2];
             for (int attempt = 0; attempt < WakeUpAttempts; attempt++)
             {
                 I2cTransferResult result = _i2cDevice.WriteRead(writeBuffer, readBuffer);
@@ -244,7 +244,7 @@ namespace Iot.Device.M5Pm1
 
         private void WriteRegister(byte register, byte value)
         {
-            SpanByte writeBuffer = new byte[2];
+            Span<byte> writeBuffer = new byte[2];
             writeBuffer[0] = register;
             writeBuffer[1] = value;
             _i2cDevice.Write(writeBuffer);
@@ -252,9 +252,9 @@ namespace Iot.Device.M5Pm1
 
         private byte ReadRegister(byte register)
         {
-            SpanByte writeBuffer = new byte[1];
+            Span<byte> writeBuffer = new byte[1];
             writeBuffer[0] = register;
-            SpanByte readBuffer = new byte[1];
+            Span<byte> readBuffer = new byte[1];
             _i2cDevice.WriteRead(writeBuffer, readBuffer);
             return readBuffer[0];
         }
@@ -262,9 +262,9 @@ namespace Iot.Device.M5Pm1
         // Reads a little-endian 16-bit value (low byte at 'register', high byte at 'register' + 1).
         private int ReadRegister16(byte register)
         {
-            SpanByte writeBuffer = new byte[1];
+            Span<byte> writeBuffer = new byte[1];
             writeBuffer[0] = register;
-            SpanByte readBuffer = new byte[2];
+            Span<byte> readBuffer = new byte[2];
             _i2cDevice.WriteRead(writeBuffer, readBuffer);
             return (readBuffer[1] << 8) | readBuffer[0];
         }

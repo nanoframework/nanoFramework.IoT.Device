@@ -127,7 +127,7 @@ namespace Iot.Device.Vcnl4040
 
         private void WriteRegister(CommandCode commandCode, byte dataLow, byte dataHigh)
         {
-            SpanByte data = new byte[] { (byte)commandCode, dataLow, dataHigh };
+            Span<byte> data = new byte[] { (byte)commandCode, dataLow, dataHigh };
             I2cTransferResult result = _i2cDevice.Write(data);
             if (result.Status != I2cTransferStatus.FullTransfer)
             {

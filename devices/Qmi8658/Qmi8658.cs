@@ -209,8 +209,8 @@ namespace Iot.Device.Qmi8658
         public Vector3 GetAccelerometer()
         {
             EnsureConfigured();
-            Read(Register.AccelerometerXLow, new SpanByte(_dataBuffer, 0, 6));
-            return DecodeVector(new SpanByte(_dataBuffer, 0, 6), GetAccelerometerResolution(_accelerometerRange));
+            Read(Register.AccelerometerXLow, new Span<byte>(_dataBuffer, 0, 6));
+            return DecodeVector(new Span<byte>(_dataBuffer, 0, 6), GetAccelerometerResolution(_accelerometerRange));
         }
 
         /// <summary>
@@ -224,8 +224,8 @@ namespace Iot.Device.Qmi8658
         public Vector3 GetGyroscope()
         {
             EnsureConfigured();
-            Read(Register.GyroscopeXLow, new SpanByte(_dataBuffer, 0, 6));
-            return DecodeVector(new SpanByte(_dataBuffer, 0, 6), GetGyroscopeResolution(_gyroscopeRange));
+            Read(Register.GyroscopeXLow, new Span<byte>(_dataBuffer, 0, 6));
+            return DecodeVector(new Span<byte>(_dataBuffer, 0, 6), GetGyroscopeResolution(_gyroscopeRange));
         }
 
         /// <summary>
@@ -241,8 +241,8 @@ namespace Iot.Device.Qmi8658
         {
             EnsureConfigured();
             Read(Register.AccelerometerXLow, _dataBuffer);
-            acceleration = DecodeVector(new SpanByte(_dataBuffer, 0, 6), GetAccelerometerResolution(_accelerometerRange));
-            angularRate = DecodeVector(new SpanByte(_dataBuffer, 6, 6), GetGyroscopeResolution(_gyroscopeRange));
+            acceleration = DecodeVector(new Span<byte>(_dataBuffer, 0, 6), GetAccelerometerResolution(_accelerometerRange));
+            angularRate = DecodeVector(new Span<byte>(_dataBuffer, 6, 6), GetGyroscopeResolution(_gyroscopeRange));
         }
 
         /// <summary>
@@ -256,8 +256,8 @@ namespace Iot.Device.Qmi8658
         public Temperature GetInternalTemperature()
         {
             EnsureConfigured();
-            Read(Register.TemperatureLow, new SpanByte(_dataBuffer, 0, 2));
-            return DecodeTemperature(new SpanByte(_dataBuffer, 0, 2));
+            Read(Register.TemperatureLow, new Span<byte>(_dataBuffer, 0, 2));
+            return DecodeTemperature(new Span<byte>(_dataBuffer, 0, 2));
         }
 
         /// <summary>
@@ -311,7 +311,7 @@ namespace Iot.Device.Qmi8658
             return (16 << (int)range) / 32768.0;
         }
 
-        internal static Vector3 DecodeVector(SpanByte data, double resolution)
+        internal static Vector3 DecodeVector(Span<byte> data, double resolution)
         {
             return new Vector3(
                 BinaryPrimitives.ReadInt16LittleEndian(data.Slice(0, 2)) * resolution,
@@ -319,7 +319,7 @@ namespace Iot.Device.Qmi8658
                 BinaryPrimitives.ReadInt16LittleEndian(data.Slice(4, 2)) * resolution);
         }
 
-        internal static Temperature DecodeTemperature(SpanByte data)
+        internal static Temperature DecodeTemperature(Span<byte> data)
         {
             // TEMP is signed fixed-point Celsius at 256 LSB per degree, with no offset.
             return Temperature.FromDegreesCelsius(BinaryPrimitives.ReadInt16LittleEndian(data) / 256.0);
@@ -348,7 +348,7 @@ namespace Iot.Device.Qmi8658
             return _byteBuffer[0];
         }
 
-        private void Read(Register register, SpanByte data)
+        private void Read(Register register, Span<byte> data)
         {
             ThrowIfDisposed();
             _registerBuffer[0] = (byte)register;

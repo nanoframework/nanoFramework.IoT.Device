@@ -18,10 +18,10 @@
   </PropertyGroup>
   <Import Project="$(NanoFrameworkProjectSystemPath)NFProjectSystem.props" Condition="Exists('$(NanoFrameworkProjectSystemPath)NFProjectSystem.props')" />
   <ItemGroup>
-    <Reference Include="mscorlib"><HintPath>..\packages\nanoFramework.CoreLibrary.1.17.11\lib\mscorlib.dll</HintPath></Reference>
-    <Reference Include="System.Device.I2c"><HintPath>..\packages\nanoFramework.System.Device.I2c.1.1.29\lib\System.Device.I2c.dll</HintPath></Reference>
-    <Reference Include="nanoFramework.Hardware.Esp32"><HintPath>..\packages\nanoFramework.Hardware.Esp32.1.6.42\lib\nanoFramework.Hardware.Esp32.dll</HintPath></Reference>
-    <Reference Include="nanoFramework.Runtime.Events"><HintPath>..\packages\nanoFramework.Runtime.Events.1.11.39\lib\nanoFramework.Runtime.Events.dll</HintPath></Reference>
+    <Reference Include="mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>..\packages\nanoFramework.CoreLibrary.2.0.0-preview.149\lib\netnano1.0\mscorlib.dll</HintPath></Reference>
+    <Reference Include="System.Device.I2c, Version=2.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>..\packages\nanoFramework.System.Device.I2c.2.0.0-preview.23\lib\netnano1.0\System.Device.I2c.dll</HintPath></Reference>
+    <Reference Include="nanoFramework.Hardware.Esp32, Version=2.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>..\packages\nanoFramework.Hardware.Esp32.2.0.0-preview.25\lib\netnano1.0\nanoFramework.Hardware.Esp32.dll</HintPath></Reference>
+    <Reference Include="nanoFramework.Runtime.Events, Version=2.0.0.0, Culture=neutral, PublicKeyToken=c07d481e9758c731"><HintPath>..\packages\nanoFramework.Runtime.Events.2.0.0-preview.26\lib\netnano1.0\nanoFramework.Runtime.Events.dll</HintPath></Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />

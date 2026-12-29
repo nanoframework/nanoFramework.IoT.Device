@@ -2,7 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using System;
-using System.Collections;
+using System.Collections.Generic;
 using System.Text;
 
 namespace nanoFramework.HomeAssistant
@@ -438,7 +438,7 @@ namespace nanoFramework.HomeAssistant
         /// <returns>Array of command topics for subscription and routing.</returns>
         public string[] GetCommandTopics()
         {
-            var topics = new ArrayList();
+            var topics = new List<string>();
 
             AddTopicIfMissing(topics, CommandTopic);
 
@@ -468,7 +468,7 @@ namespace nanoFramework.HomeAssistant
             string[] output = new string[topics.Count];
             for (int i = 0; i < topics.Count; i++)
             {
-                output[i] = (string)topics[i];
+                output[i] = topics[i];
             }
 
             return output;
@@ -608,7 +608,7 @@ namespace nanoFramework.HomeAssistant
             }
         }
 
-        private void AddTopicIfMissing(ArrayList topics, string topic)
+        private void AddTopicIfMissing(List<string> topics, string topic)
         {
             if (string.IsNullOrEmpty(topic))
             {
@@ -617,7 +617,7 @@ namespace nanoFramework.HomeAssistant
 
             for (int i = 0; i < topics.Count; i++)
             {
-                if ((string)topics[i] == topic)
+                if (topics[i] == topic)
                 {
                     return;
                 }

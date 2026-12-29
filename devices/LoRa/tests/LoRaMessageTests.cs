@@ -21,7 +21,7 @@ namespace Iot.Device.LoRa.LoraTests
         [TestMethod]
         public void Constructor_NullPayload_ThrowsArgumentNullException()
         {
-            Assert.Throws(typeof(ArgumentNullException), () => new LoRaMessage(null, 0, 0f));
+            Assert.ThrowsException(typeof(ArgumentNullException), () => new LoRaMessage(null, 0, 0f));
         }
 
         /// <summary>
@@ -35,9 +35,9 @@ namespace Iot.Device.LoRa.LoraTests
 
             source[0] = 0xFF;
 
-            Assert.Equal((byte)0x01, message.Payload[0]);
-            Assert.Equal((byte)0x02, message.Payload[1]);
-            Assert.Equal((byte)0x03, message.Payload[2]);
+            Assert.AreEqual((byte)0x01, message.Payload[0]);
+            Assert.AreEqual((byte)0x02, message.Payload[1]);
+            Assert.AreEqual((byte)0x03, message.Payload[2]);
         }
 
         /// <summary>
@@ -48,7 +48,7 @@ namespace Iot.Device.LoRa.LoraTests
         {
             LoRaMessage message = new LoRaMessage(new byte[0], -100, 0f);
 
-            Assert.Equal(0, message.Payload.Length);
+            Assert.AreEqual(0, message.Payload.Length);
         }
 
         /// <summary>
@@ -59,8 +59,8 @@ namespace Iot.Device.LoRa.LoraTests
         {
             LoRaMessage message = new LoRaMessage(new byte[] { 0x00 }, -72, 3.5f);
 
-            Assert.Equal(-72, message.Rssi);
-            Assert.True(message.Snr > 3.49f && message.Snr < 3.51f);
+            Assert.AreEqual(-72, message.Rssi);
+            Assert.IsTrue(message.Snr > 3.49f && message.Snr < 3.51f);
         }
     }
 }

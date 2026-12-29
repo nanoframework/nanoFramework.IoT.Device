@@ -238,7 +238,7 @@ namespace Iot.Device.Bmi270
         [Telemetry]
         public Temperature GetInternalTemperature()
         {
-            SpanByte data = new byte[2];
+            Span<byte> data = new byte[2];
             ReadRegister(Register.TemperatureLsb, data);
             short raw = BinaryPrimitives.ReadInt16LittleEndian(data);
 
@@ -295,7 +295,7 @@ namespace Iot.Device.Bmi270
             short offY = (short)offset.Y;
             short offZ = (short)offset.Z;
 
-            SpanByte regData = new byte[5];
+            Span<byte> regData = new byte[5];
             regData[0] = (byte)Register.GyroscopeOffsetX;
             regData[1] = (byte)(offX & 0xFF);
             regData[2] = (byte)(offY & 0xFF);
@@ -416,7 +416,7 @@ namespace Iot.Device.Bmi270
             WriteByte(Register.FeaturePage, 0x00);
             Thread.Sleep(1);
 
-            SpanByte pageData = new byte[16];
+            Span<byte> pageData = new byte[16];
             ReadRegister((Register)0x30, pageData);
 
             byte enableByte = pageData[10];
@@ -430,7 +430,7 @@ namespace Iot.Device.Bmi270
             pageData[10] = enableByte;
 
             // Write the full page back
-            SpanByte writeData = new byte[17];
+            Span<byte> writeData = new byte[17];
             writeData[0] = 0x30;
             for (int i = 0; i < 16; i++)
             {
@@ -449,13 +449,13 @@ namespace Iot.Device.Bmi270
             WriteByte(Register.FeaturePage, 0x00);
             Thread.Sleep(1);
 
-            SpanByte pageData = new byte[16];
+            Span<byte> pageData = new byte[16];
             ReadRegister((Register)0x30, pageData);
 
             // Clear step counter enable (bit 0), step detector (bit 1), and activity enable (bit 3)
             pageData[10] &= 0xF4;
 
-            SpanByte writeData = new byte[17];
+            Span<byte> writeData = new byte[17];
             writeData[0] = 0x30;
             for (int i = 0; i < 16; i++)
             {
@@ -474,7 +474,7 @@ namespace Iot.Device.Bmi270
         [Telemetry]
         public int GetStepCount()
         {
-            SpanByte data = new byte[2];
+            Span<byte> data = new byte[2];
             ReadRegister(Register.StepCounterOutput0, data);
             return BinaryPrimitives.ReadUInt16LittleEndian(data);
         }
@@ -489,13 +489,13 @@ namespace Iot.Device.Bmi270
             WriteByte(Register.FeaturePage, 0x00);
             Thread.Sleep(1);
 
-            SpanByte pageData = new byte[16];
+            Span<byte> pageData = new byte[16];
             ReadRegister((Register)0x30, pageData);
 
             // Set reset bit (bit 2 at byte offset 8)
             pageData[8] |= 0x04;
 
-            SpanByte writeData = new byte[17];
+            Span<byte> writeData = new byte[17];
             writeData[0] = 0x30;
             for (int i = 0; i < 16; i++)
             {
@@ -718,7 +718,7 @@ namespace Iot.Device.Bmi270
         /// <returns>Number of bytes available in the FIFO.</returns>
         public int GetFifoByteCount()
         {
-            SpanByte data = new byte[2];
+            Span<byte> data = new byte[2];
             ReadRegister(Register.FifoLength0, data);
             return BinaryPrimitives.ReadUInt16LittleEndian(data) & 0x1FFF;
         }
@@ -733,7 +733,7 @@ namespace Iot.Device.Bmi270
         /// 6 bytes accelerometer (X,Y,Z as 16-bit little-endian) followed by
         /// 6 bytes gyroscope (X,Y,Z as 16-bit little-endian).
         /// </remarks>
-        public int ReadFifo(SpanByte buffer)
+        public int ReadFifo(Span<byte> buffer)
         {
             int available = GetFifoByteCount();
             int toRead = buffer.Length;
@@ -773,7 +773,7 @@ namespace Iot.Device.Bmi270
 
         private Vector3 ReadAccelerometerRaw()
         {
-            SpanByte data = new byte[6];
+            Span<byte> data = new byte[6];
             ReadRegister(Register.AccelerometerXLsb, data);
 
             short x = BinaryPrimitives.ReadInt16LittleEndian(data.Slice(0, 2));
@@ -785,7 +785,7 @@ namespace Iot.Device.Bmi270
 
         private Vector3 ReadGyroscopeRaw()
         {
-            SpanByte data = new byte[6];
+            Span<byte> data = new byte[6];
             ReadRegister(Register.GyroscopeXLsb, data);
 
             short x = BinaryPrimitives.ReadInt16LittleEndian(data.Slice(0, 2));
@@ -858,7 +858,7 @@ namespace Iot.Device.Bmi270
                 WriteByte(Register.InitAddress1, (byte)((wordAddress >> 4) & 0xFF));
 
                 // Write burst: register address + data
-                SpanByte burst = new byte[burstLength + 1];
+                Span<byte> burst = new byte[burstLength + 1];
                 burst[0] = (byte)Register.InitData;
                 for (int i = 0; i < burstLength; i++)
                 {
@@ -915,7 +915,7 @@ namespace Iot.Device.Bmi270
 
         private void WriteByte(Register register, byte data)
         {
-            SpanByte buff = new byte[2]
+            Span<byte> buff = new byte[2]
             {
                 (byte)register,
                 data
@@ -930,7 +930,7 @@ namespace Iot.Device.Bmi270
             return _i2c.ReadByte();
         }
 
-        private void ReadRegister(Register register, SpanByte buffer)
+        private void ReadRegister(Register register, Span<byte> buffer)
         {
             _i2c.WriteByte((byte)register);
             _i2c.Read(buffer);

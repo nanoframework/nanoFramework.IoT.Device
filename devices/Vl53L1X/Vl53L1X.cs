@@ -117,7 +117,7 @@ namespace Iot.Device.Vl53L1X
                 throw new ArgumentException("Value can't exceed 0x7F", nameof(newAddress));
             }
 
-            SpanByte writeArray = new byte[3];
+            Span<byte> writeArray = new byte[3];
             ushort register = (ushort)Registers.VL53L1X_I2C_SLAVE__DEVICE_ADDRESS;
             BinaryPrimitives.WriteUInt16BigEndian(writeArray, register);
             writeArray[2] = newAddress;
@@ -942,7 +942,7 @@ namespace Iot.Device.Vl53L1X
 
         private void WriteRegister(ushort reg, byte param)
         {
-            SpanByte writeArray = new byte[3];
+            Span<byte> writeArray = new byte[3];
             BinaryPrimitives.WriteUInt16BigEndian(writeArray, reg);
             writeArray[2] = param;
             ValidateTransfer(_i2CDevice.Write(writeArray), reg, true);
@@ -950,8 +950,8 @@ namespace Iot.Device.Vl53L1X
 
         private byte ReadByte(ushort reg)
         {
-            SpanByte writeArray = new byte[2];
-            SpanByte readArray = new byte[1];
+            Span<byte> writeArray = new byte[2];
+            Span<byte> readArray = new byte[1];
             BinaryPrimitives.WriteUInt16BigEndian(writeArray, reg);
             ValidateTransfer(_i2CDevice.Write(writeArray), reg, true);
             ValidateTransfer(_i2CDevice.Read(readArray), reg, false);
@@ -960,8 +960,8 @@ namespace Iot.Device.Vl53L1X
 
         private short ReadInt16(ushort reg)
         {
-            SpanByte readArray = new byte[2];
-            SpanByte writeArray = new byte[2];
+            Span<byte> readArray = new byte[2];
+            Span<byte> writeArray = new byte[2];
             BinaryPrimitives.WriteUInt16BigEndian(writeArray, reg);
             ValidateTransfer(_i2CDevice.Write(writeArray), reg, true);
             ValidateTransfer(_i2CDevice.Read(readArray), reg, false);
@@ -970,8 +970,8 @@ namespace Iot.Device.Vl53L1X
 
         private ushort ReadUInt16(ushort reg)
         {
-            SpanByte readArray = new byte[2];
-            SpanByte writeArray = new byte[2];
+            Span<byte> readArray = new byte[2];
+            Span<byte> writeArray = new byte[2];
             BinaryPrimitives.WriteUInt16BigEndian(writeArray, reg);
             ValidateTransfer(_i2CDevice.Write(writeArray), reg, true);
             ValidateTransfer(_i2CDevice.Read(readArray), reg, false);
@@ -980,8 +980,8 @@ namespace Iot.Device.Vl53L1X
 
         private uint ReadUInt32(ushort reg)
         {
-            SpanByte readArray = new byte[4];
-            SpanByte writeArray = new byte[2];
+            Span<byte> readArray = new byte[4];
+            Span<byte> writeArray = new byte[2];
             BinaryPrimitives.WriteUInt16BigEndian(writeArray, reg);
             ValidateTransfer(_i2CDevice.Write(writeArray), reg, true);
             ValidateTransfer(_i2CDevice.Read(readArray), reg, false);
@@ -990,7 +990,7 @@ namespace Iot.Device.Vl53L1X
 
         private void WriteInt16(ushort reg, short data)
         {
-            SpanByte writeArray = new byte[4];
+            Span<byte> writeArray = new byte[4];
             BinaryPrimitives.WriteUInt16BigEndian(writeArray, reg);
             BinaryPrimitives.WriteInt16BigEndian(writeArray.Slice(2), data);
             ValidateTransfer(_i2CDevice.Write(writeArray), reg, true);
@@ -998,7 +998,7 @@ namespace Iot.Device.Vl53L1X
 
         private void WriteUInt16(ushort reg, ushort data)
         {
-            SpanByte writeArray = new byte[4];
+            Span<byte> writeArray = new byte[4];
             BinaryPrimitives.WriteUInt16BigEndian(writeArray, reg);
             BinaryPrimitives.WriteUInt16BigEndian(writeArray.Slice(2), data);
             ValidateTransfer(_i2CDevice.Write(writeArray), reg, true);
@@ -1006,7 +1006,7 @@ namespace Iot.Device.Vl53L1X
 
         private void WriteInt32(ushort reg, int data)
         {
-            SpanByte writeArray = new byte[6];
+            Span<byte> writeArray = new byte[6];
             BinaryPrimitives.WriteUInt16BigEndian(writeArray, reg);
             BinaryPrimitives.WriteInt32BigEndian(writeArray.Slice(2), data);
             ValidateTransfer(_i2CDevice.Write(writeArray), reg, true);
@@ -1014,7 +1014,7 @@ namespace Iot.Device.Vl53L1X
 
         private void WriteUInt32(ushort reg, uint data)
         {
-            SpanByte writeArray = new byte[6];
+            Span<byte> writeArray = new byte[6];
             BinaryPrimitives.WriteUInt16BigEndian(writeArray, reg);
             BinaryPrimitives.WriteUInt32BigEndian(writeArray.Slice(2), data);
             ValidateTransfer(_i2CDevice.Write(writeArray), reg, true);

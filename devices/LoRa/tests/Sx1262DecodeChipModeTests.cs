@@ -20,7 +20,7 @@ namespace Iot.Device.LoRa.LoraTests
         public void DecodeChipMode_StandbyRc_ReturnsStdbyRc()
         {
             byte status = (byte)(0x02 << 4);
-            Assert.Equal("STDBY_RC", Sx1262.DecodeChipMode(status));
+            Assert.AreEqual("STDBY_RC", Sx1262.DecodeChipMode(status));
         }
 
         /// <summary>
@@ -30,7 +30,7 @@ namespace Iot.Device.LoRa.LoraTests
         public void DecodeChipMode_StandbyXosc_ReturnsStdbyXosc()
         {
             byte status = (byte)(0x03 << 4);
-            Assert.Equal("STDBY_XOSC", Sx1262.DecodeChipMode(status));
+            Assert.AreEqual("STDBY_XOSC", Sx1262.DecodeChipMode(status));
         }
 
         /// <summary>
@@ -40,7 +40,7 @@ namespace Iot.Device.LoRa.LoraTests
         public void DecodeChipMode_Fs_ReturnsFs()
         {
             byte status = (byte)(0x04 << 4);
-            Assert.Equal("FS", Sx1262.DecodeChipMode(status));
+            Assert.AreEqual("FS", Sx1262.DecodeChipMode(status));
         }
 
         /// <summary>
@@ -50,7 +50,7 @@ namespace Iot.Device.LoRa.LoraTests
         public void DecodeChipMode_Rx_ReturnsRx()
         {
             byte status = (byte)(0x05 << 4);
-            Assert.Equal("RX", Sx1262.DecodeChipMode(status));
+            Assert.AreEqual("RX", Sx1262.DecodeChipMode(status));
         }
 
         /// <summary>
@@ -60,7 +60,7 @@ namespace Iot.Device.LoRa.LoraTests
         public void DecodeChipMode_Tx_ReturnsTx()
         {
             byte status = (byte)(0x06 << 4);
-            Assert.Equal("TX", Sx1262.DecodeChipMode(status));
+            Assert.AreEqual("TX", Sx1262.DecodeChipMode(status));
         }
 
         /// <summary>
@@ -70,7 +70,7 @@ namespace Iot.Device.LoRa.LoraTests
         public void DecodeChipMode_Mode0_ReturnsUnknown()
         {
             byte status = (byte)(0x00 << 4);
-            Assert.Equal("UNKNOWN", Sx1262.DecodeChipMode(status));
+            Assert.AreEqual("UNKNOWN", Sx1262.DecodeChipMode(status));
         }
 
         /// <summary>
@@ -80,7 +80,7 @@ namespace Iot.Device.LoRa.LoraTests
         public void DecodeChipMode_Mode7_ReturnsUnknown()
         {
             byte status = (byte)(0x07 << 4);
-            Assert.Equal("UNKNOWN", Sx1262.DecodeChipMode(status));
+            Assert.AreEqual("UNKNOWN", Sx1262.DecodeChipMode(status));
         }
 
         /// <summary>
@@ -90,7 +90,7 @@ namespace Iot.Device.LoRa.LoraTests
         public void DecodeChipMode_Unknown_ReturnsUnknown()
         {
             byte status = (byte)(0x01 << 4);
-            Assert.Equal("UNKNOWN", Sx1262.DecodeChipMode(status));
+            Assert.AreEqual("UNKNOWN", Sx1262.DecodeChipMode(status));
         }
     }
 }

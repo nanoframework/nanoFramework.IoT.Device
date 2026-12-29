@@ -21,7 +21,7 @@ namespace Iot.Device.LoRa.LoraTests
         [TestMethod]
         public void Constructor_NullSpiDevice_ThrowsArgumentNullException()
         {
-            Assert.Throws(
+            Assert.ThrowsException(
                 typeof(ArgumentNullException),
                 () => new Sx1262(null, resetPin: 0, busyPin: 1, dio1Pin: 2));
         }

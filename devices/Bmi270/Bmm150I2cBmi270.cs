@@ -51,7 +51,7 @@ namespace Iot.Device.Bmi270
             // 1. Write data to AUX_WR_DATA (0x4F)
             // 2. Wait until AUX is not busy
             // 3. Write register address to AUX_WR_ADDR (0x4E) to trigger the aux write.
-            SpanByte buff = new byte[2];
+            Span<byte> buff = new byte[2];
 
             buff[0] = (byte)Register.AuxWriteData;
             buff[1] = data;
@@ -70,20 +70,20 @@ namespace Iot.Device.Bmi270
         /// <inheritdoc/>
         public override byte ReadByte(I2cDevice i2cDevice, byte reg)
         {
-            SpanByte result = new byte[1];
+            Span<byte> result = new byte[1];
             ReadBytes(i2cDevice, reg, result);
             return result[0];
         }
 
         /// <inheritdoc/>
-        public override void ReadBytes(I2cDevice i2cDevice, byte reg, SpanByte readBytes)
+        public override void ReadBytes(I2cDevice i2cDevice, byte reg, Span<byte> readBytes)
         {
             if (readBytes.Length > (0x100 - reg))
             {
                 throw new ArgumentOutOfRangeException(nameof(readBytes));
             }
 
-            SpanByte buff = new byte[2];
+            Span<byte> buff = new byte[2];
             buff[0] = (byte)Register.AuxReadAddress;
 
             // BMI270 manual-access read sequence:

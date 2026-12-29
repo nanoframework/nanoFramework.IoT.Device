@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/dotnet/Nerdbank.GitVersioning/master/src/NerdBank.GitVersioning/version.schema.json",
-  "version": "1.0",
+  "version": "2.0-preview.{height}",
   "semVer1NumericIdentifierPadding": 3,
   "nuGetPackageVersion": {
     "semVer": 2.0
@@ -8,11 +8,9 @@
   "publicReleaseRefSpec": [
     "^refs/heads/develop$",
     "^refs/heads/main$",
-    "^refs/tags/v\\d+(?:\\.\\d+){2}(?:\\-.*)?$"
+    "^refs/heads/v\\d+(?:\\.\\d+)?$"
   ],
   "cloudBuild": {
-    "buildNumber": {
-      "enabled": true
-    }
+    "setAllVariables": true
   }
 }

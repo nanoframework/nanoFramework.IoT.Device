@@ -196,7 +196,7 @@ namespace Iot.Device.Ltr553AlsWa
         /// <returns>Raw proximity sensor value.</returns>
         public ushort GetProximity()
         {
-            SpanByte buffer = new byte[2];
+            Span<byte> buffer = new byte[2];
             ReadRegisterBlock(Register.PsDataLow, buffer);
             return (ushort)((buffer[0] & 0xFF) | ((buffer[1] & 0x07) << 8));
         }
@@ -209,7 +209,7 @@ namespace Iot.Device.Ltr553AlsWa
         /// <returns>Raw proximity sensor value (0–2047).</returns>
         public ushort GetProximity(out bool saturated)
         {
-            SpanByte buffer = new byte[2];
+            Span<byte> buffer = new byte[2];
             ReadRegisterBlock(Register.PsDataLow, buffer);
             saturated = (buffer[1] & 0x80) != 0;
             return (ushort)((buffer[0] & 0xFF) | ((buffer[1] & 0x07) << 8));
@@ -221,7 +221,7 @@ namespace Iot.Device.Ltr553AlsWa
         /// <returns>Raw ALS channel 0 value.</returns>
         public ushort GetAlsChannel0()
         {
-            SpanByte buffer = new byte[2];
+            Span<byte> buffer = new byte[2];
             ReadRegisterBlock(Register.AlsDataCh0Low, buffer);
             return (ushort)(buffer[0] | (buffer[1] << 8));
         }
@@ -232,7 +232,7 @@ namespace Iot.Device.Ltr553AlsWa
         /// <returns>Raw ALS channel 1 value.</returns>
         public ushort GetAlsChannel1()
         {
-            SpanByte buffer = new byte[2];
+            Span<byte> buffer = new byte[2];
             ReadRegisterBlock(Register.AlsDataCh1Low, buffer);
             return (ushort)(buffer[0] | (buffer[1] << 8));
         }
@@ -245,7 +245,7 @@ namespace Iot.Device.Ltr553AlsWa
         /// <param name="channel1">The ALS channel 1 value (IR only).</param>
         public void GetAlsData(out ushort channel0, out ushort channel1)
         {
-            SpanByte buffer = new byte[4];
+            Span<byte> buffer = new byte[4];
             ReadRegisterBlock(Register.AlsDataCh1Low, buffer);
             channel1 = (ushort)(buffer[0] | (buffer[1] << 8));
             channel0 = (ushort)(buffer[2] | (buffer[3] << 8));
@@ -460,8 +460,8 @@ namespace Iot.Device.Ltr553AlsWa
 
         private byte ReadRegister(Register register)
         {
-            SpanByte writeBuffer = new byte[1];
-            SpanByte readBuffer = new byte[1];
+            Span<byte> writeBuffer = new byte[1];
+            Span<byte> readBuffer = new byte[1];
             writeBuffer[0] = (byte)register;
             var result = _i2cDevice.WriteRead(writeBuffer, readBuffer);
             if (result.Status != I2cTransferStatus.FullTransfer)
@@ -474,7 +474,7 @@ namespace Iot.Device.Ltr553AlsWa
 
         private void WriteRegister(Register register, byte value)
         {
-            SpanByte buffer = new byte[2];
+            Span<byte> buffer = new byte[2];
             buffer[0] = (byte)register;
             buffer[1] = value;
             var result = _i2cDevice.Write(buffer);
@@ -484,9 +484,9 @@ namespace Iot.Device.Ltr553AlsWa
             }
         }
 
-        private void ReadRegisterBlock(Register startRegister, SpanByte buffer)
+        private void ReadRegisterBlock(Register startRegister, Span<byte> buffer)
         {
-            SpanByte writeBuffer = new byte[1];
+            Span<byte> writeBuffer = new byte[1];
             writeBuffer[0] = (byte)startRegister;
             var result = _i2cDevice.WriteRead(writeBuffer, buffer);
             if (result.Status != I2cTransferStatus.FullTransfer)

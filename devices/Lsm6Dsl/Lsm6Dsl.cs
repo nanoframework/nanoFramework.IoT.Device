@@ -162,7 +162,7 @@ namespace Iot.Device.Lsm6Dsl
         {
             get
             {
-                SpanByte data = new byte[2];
+                Span<byte> data = new byte[2];
                 Read(Register.TemperatureLow, data);
                 short rawTemperature = BinaryPrimitives.ReadInt16LittleEndian(data);
                 return Temperature.FromDegreesCelsius(25.0 + (rawTemperature / 256.0));
@@ -178,7 +178,7 @@ namespace Iot.Device.Lsm6Dsl
 
         private Vector3 ReadVector(Register register, double multiplier)
         {
-            SpanByte data = new byte[6];
+            Span<byte> data = new byte[6];
             Read(register, data);
 
             return new Vector3(
@@ -231,7 +231,7 @@ namespace Iot.Device.Lsm6Dsl
 
         private void WriteByte(Register register, byte value)
         {
-            SpanByte data = new byte[] { (byte)register, value };
+            Span<byte> data = new byte[] { (byte)register, value };
             _i2c.Write(data);
         }
 
@@ -241,7 +241,7 @@ namespace Iot.Device.Lsm6Dsl
             return _i2c.ReadByte();
         }
 
-        private void Read(Register register, SpanByte data)
+        private void Read(Register register, Span<byte> data)
         {
             _i2c.WriteByte((byte)register);
             _i2c.Read(data);

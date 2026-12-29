@@ -2,7 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using System;
-using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using nanoFramework.M2Mqtt;
@@ -38,8 +38,8 @@ namespace nanoFramework.HomeAssistant
         private readonly string _mqttPassword;
         private readonly string _mqttClientIdPrefix;
         private readonly string _deviceTopicRoot;
-        private readonly ArrayList _discoveryEntities;
-        private readonly ArrayList _runtimeEntities;
+        private readonly List<HomeAssistantDiscoveryEntity> _discoveryEntities;
+        private readonly List<HomeAssistantRuntimeEntity> _runtimeEntities;
         private string _availabilityTopic;
         private MqttClient _mqttClient;
         private object _mqttLock = new object();
@@ -110,8 +110,8 @@ namespace nanoFramework.HomeAssistant
             _mqttPassword = mqttPassword;
             _deviceTopicRoot = GenerateDeviceTopicRoot(_device.Id);
             _availabilityTopic = GenerateAvailabilityTopic();
-            _discoveryEntities = new ArrayList();
-            _runtimeEntities = new ArrayList();
+            _discoveryEntities = new List<HomeAssistantDiscoveryEntity>();
+            _runtimeEntities = new List<HomeAssistantRuntimeEntity>();
 
             // Wire up event handlers if provided
             if (onMqttMessageReceived != null)
@@ -1084,13 +1084,13 @@ namespace nanoFramework.HomeAssistant
                 return;
             }
 
-            var topics = new ArrayList();
-            var qosLevels = new ArrayList();
+            var topics = new List<string>();
+            var qosLevels = new List<MqttQoSLevel>();
 
             // Collect all entity command topics plus Home Assistant status topic
             for (int i = 0; i < _runtimeEntities.Count; i++)
             {
-                HomeAssistantRuntimeEntity entity = (HomeAssistantRuntimeEntity)_runtimeEntities[i];
+                HomeAssistantRuntimeEntity entity = _runtimeEntities[i];
                 string[] commandTopics = entity.Discovery.GetCommandTopics();
                 for (int j = 0; j < commandTopics.Length; j++)
                 {
@@ -1103,7 +1103,7 @@ namespace nanoFramework.HomeAssistant
                     bool exists = false;
                     for (int k = 0; k < topics.Count; k++)
                     {
-                        if ((string)topics[k] == commandTopic)
+                        if (topics[k] == commandTopic)
                         {
                             exists = true;
                             break;
@@ -1131,8 +1131,8 @@ namespace nanoFramework.HomeAssistant
                     MqttQoSLevel[] qosArray = new MqttQoSLevel[qosLevels.Count];
                     for (int i = 0; i < topics.Count; i++)
                     {
-                        topicsArray[i] = (string)topics[i];
-                        qosArray[i] = (MqttQoSLevel)qosLevels[i];
+                        topicsArray[i] = topics[i];
+                        qosArray[i] = qosLevels[i];
                     }
 
                     _mqttClient.Subscribe(topicsArray, qosArray);
@@ -1185,7 +1185,7 @@ namespace nanoFramework.HomeAssistant
 
                 for (int i = 0; i < _discoveryEntities.Count; i++)
                 {
-                    HomeAssistantDiscoveryEntity entity = (HomeAssistantDiscoveryEntity)_discoveryEntities[i];
+                    HomeAssistantDiscoveryEntity entity = _discoveryEntities[i];
                     if (entity == null)
                     {
                         continue;
@@ -1251,7 +1251,7 @@ namespace nanoFramework.HomeAssistant
 
             for (int i = 0; i < _runtimeEntities.Count; i++)
             {
-                HomeAssistantRuntimeEntity entity = (HomeAssistantRuntimeEntity)_runtimeEntities[i];
+                HomeAssistantRuntimeEntity entity = _runtimeEntities[i];
                 string[] commandTopics = entity.Discovery.GetCommandTopics();
                 for (int j = 0; j < commandTopics.Length; j++)
                 {
@@ -1321,7 +1321,7 @@ namespace nanoFramework.HomeAssistant
             {
                 for (int i = 0; i < _runtimeEntities.Count; i++)
                 {
-                    HomeAssistantRuntimeEntity entity = (HomeAssistantRuntimeEntity)_runtimeEntities[i];
+                    HomeAssistantRuntimeEntity entity = _runtimeEntities[i];
                     string[] commandTopics = entity.Discovery.GetCommandTopics();
                     bool matched = false;
                     for (int j = 0; j < commandTopics.Length; j++)
@@ -1444,7 +1444,7 @@ namespace nanoFramework.HomeAssistant
                 return;
             }
 
-            var filteredTopics = new ArrayList();
+            var filteredTopics = new List<string>();
             for (int i = 0; i < commandTopics.Length; i++)
             {
                 string commandTopic = commandTopics[i];
@@ -1456,7 +1456,7 @@ namespace nanoFramework.HomeAssistant
                 bool exists = false;
                 for (int j = 0; j < filteredTopics.Count; j++)
                 {
-                    if ((string)filteredTopics[j] == commandTopic)
+                    if (filteredTopics[j] == commandTopic)
                     {
                         exists = true;
                         break;
@@ -1478,7 +1478,7 @@ namespace nanoFramework.HomeAssistant
             MqttQoSLevel[] qos = new MqttQoSLevel[filteredTopics.Count];
             for (int i = 0; i < filteredTopics.Count; i++)
             {
-                topics[i] = (string)filteredTopics[i];
+                topics[i] = filteredTopics[i];
                 qos[i] = MqttQoSLevel.AtLeastOnce;
             }
 

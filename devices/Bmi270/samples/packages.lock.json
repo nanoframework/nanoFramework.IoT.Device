@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "dependencies": {
+    ".NETnanoFramework,Version=v1.0": {
+      "nanoFramework.CoreLibrary": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.149, 2.0.0-preview.149]",
+        "resolved": "2.0.0-preview.149",
+        "contentHash": "pcXcvNJiWW5Qlu4stFC3rqU2rLE8PMOZHTMBuWVEsURhNYZabSzv8Tf4iIa0wY/Mvs6/pPMWB4aX+C0IhhGHuQ=="
+      },
+      "nanoFramework.Hardware.Esp32": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.25, 2.0.0-preview.25]",
+        "resolved": "2.0.0-preview.25",
+        "contentHash": "Jlj4teZdagbnjBZtb/ADZJwgiWvo2tOxedXBzm4z3clCOYpQcJ2aVuYd9WWiw9mOZpoETr+3YSz0TGa+pAPUlw=="
+      },
+      "nanoFramework.Iot.Device.Axp2101": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.126, 2.0.0-preview.126]",
+        "resolved": "2.0.0-preview.126",
+        "contentHash": "IrFqIYYjeO79uk5CwiVT41IOr6LDrQpoVETLJK6LUiJOvffIlQt3yfEKfVTIJwhn8ZuYvRX2EUwh1bvv9HPT7w=="
+      },
+      "nanoFramework.Iot.Device.Bmm150": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.150, 2.0.0-preview.150]",
+        "resolved": "2.0.0-preview.150",
+        "contentHash": "+Jf+NajlmnMJGnEfFp6BNlJL+VGWNPnpOrkc9Dd1JXqx9EBb6k8AX+Vmp+zfLg4j+kK+nZEqGczJyiWi+onC9A=="
+      },
+      "nanoFramework.Runtime.Events": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.26, 2.0.0-preview.26]",
+        "resolved": "2.0.0-preview.26",
+        "contentHash": "OW7XE7NPVNEm2ocMPgvGlMwYQpm4YsLLJN2GaI3xzpzrTHMJKIxgwCvnWVx2oh/WQ+MR93auIKXCy4ChkJgIKA=="
+      },
+      "nanoFramework.System.Buffers.Binary.BinaryPrimitives": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.147, 2.0.0-preview.147]",
+        "resolved": "2.0.0-preview.147",
+        "contentHash": "JQMT+xVCV58v7AdSMM756aW5jVKBRP49bHv01t89eOdfz9GZFK4aoUNfyD/5ZVh9y1FQhrT9tYj7GfjZvQktuw=="
+      },
+      "nanoFramework.System.Device.Gpio": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.35, 2.0.0-preview.35]",
+        "resolved": "2.0.0-preview.35",
+        "contentHash": "n2MPYBvngmKX+Kw76tw4bl2SfcltDWfOJv9OWwI1t5KPG1IOSEP0zOrrNjkxhS7ZU/Xtdv5afzexuXwIU/FMGw=="
+      },
+      "nanoFramework.System.Device.I2c": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.23, 2.0.0-preview.23]",
+        "resolved": "2.0.0-preview.23",
+        "contentHash": "kaLOKwLawaVBXUJDSBIKWQrWcFOaFGxMcove1FwYZS1Xb+ygURZdTqH5F+2KT/zAAPYDPDDBwWFoFTI/1CbTbw=="
+      },
+      "nanoFramework.System.Device.Model": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.147, 2.0.0-preview.147]",
+        "resolved": "2.0.0-preview.147",
+        "contentHash": "IIzCw0bBajsDxH8Hpx9dGgfMNbhmsa23tH6r+oZeuP8yP4VSw2Jv97fNfNZ4+7ZrGETNv21fBmgz4zTt8iGwPA=="
+      },
+      "nanoFramework.System.Math": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.49, 2.0.0-preview.49]",
+        "resolved": "2.0.0-preview.49",
+        "contentHash": "ddMfkHv0FkfrMpFnxs0/j43wAHmBQjEFlYTW0aQKS9dlmbgpuqJQGnixpQUwdvYv847OCGmUUyxcBNrClce1rg=="
+      },
+      "nanoFramework.System.Numerics": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.147, 2.0.0-preview.147]",
+        "resolved": "2.0.0-preview.147",
+        "contentHash": "yBvsOBQjR45FxqJHduIduOamilL4zfrXIonSGNCP5YeS/08T+JuDZpT0J2KHu45OKZGgW/7qgjxYB23me6nmdA=="
+      },
+      "nanoFramework.UnitsNet.ElectricCurrent": {
+        "type": "Direct",
+        "requested": "[5.77.0-preview.29, 5.77.0-preview.29]",
+        "resolved": "5.77.0-preview.29",
+        "contentHash": "a5x7Xe/RDSej15NHyLEMYuT39+HywxzO6rTIaCPUB1TVBDUdSwqHMwyD62IQzf+0HPy+44nArQbqE8FsOusu0Q=="
+      },
+      "nanoFramework.UnitsNet.ElectricPotential": {
+        "type": "Direct",
+        "requested": "[5.77.0-preview.29, 5.77.0-preview.29]",
+        "resolved": "5.77.0-preview.29",
+        "contentHash": "yc1fws0qSr2TBSPsTLqhAc7f+10VA6VD0LIci8bPMj0ovWGVlOXS09/jso3yvSz53DWmksQ7Pp25FmWN2GibZA=="
+      },
+      "nanoFramework.UnitsNet.Power": {
+        "type": "Direct",
+        "requested": "[5.77.0-preview.29, 5.77.0-preview.29]",
+        "resolved": "5.77.0-preview.29",
+        "contentHash": "mUT+XkHjGb73Ubca675WgRyEU+bXMK5iFplTTH/TH0x8jYksdvlIVlWg3ht4gPUvf/IWnxcLxiBP3Qrh3Z69Fg=="
+      },
+      "nanoFramework.UnitsNet.Temperature": {
+        "type": "Direct",
+        "requested": "[5.77.0-preview.29, 5.77.0-preview.29]",
+        "resolved": "5.77.0-preview.29",
+        "contentHash": "D+2t0WkkxX3lLLA/LwB+Rns0xMnOTx4l14A/ilp51O+j72qjHGmV6iP8fPg7iI2G3PpinoldBNH1at5Z2pxS8w=="
+      }
+    }
+  }
+}

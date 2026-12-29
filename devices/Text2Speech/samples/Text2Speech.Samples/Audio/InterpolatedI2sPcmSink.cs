@@ -445,7 +445,7 @@ namespace Iot.Device.Text2Speech.Samples
                 return;
             }
 
-            SpanByte outputSpan = new SpanByte(_output);
+            Span<byte> outputSpan = new Span<byte>(_output);
             if (!_diagnosticsEnabled)
             {
                 _i2sDevice.Write(

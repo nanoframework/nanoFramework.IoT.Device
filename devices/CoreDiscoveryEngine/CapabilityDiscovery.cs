@@ -2,7 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using System;
-using System.Collections;
+using System.Collections.Generic;
 using System.Device.Model;
 using System.Reflection;
 
@@ -46,10 +46,10 @@ namespace Iot.Device.CoreDiscoveryEngine
                 throw new ArgumentNullException();
             }
 
-            return DiscoverInterface(deviceType, string.Empty, new ArrayList());
+            return DiscoverInterface(deviceType, string.Empty, new List<Type>());
         }
 
-        private static DeviceInterface DiscoverInterface(Type deviceType, string path, ArrayList stack)
+        private static DeviceInterface DiscoverInterface(Type deviceType, string path, List<Type> stack)
         {
             if (stack.Contains(deviceType))
             {
@@ -60,8 +60,8 @@ namespace Iot.Device.CoreDiscoveryEngine
             string interfaceName = interfaceAttribute == null || string.IsNullOrEmpty(interfaceAttribute.DisplayName) ? deviceType.Name : interfaceAttribute.DisplayName;
 
             stack.Add(deviceType);
-            ArrayList capabilities = new ArrayList();
-            ArrayList components = new ArrayList();
+            List<Capability> capabilities = new List<Capability>();
+            List<DeviceInterface> components = new List<DeviceInterface>();
             MethodInfo[] methods = deviceType.GetMethods();
             for (int index = 0; index < methods.Length; index++)
             {
@@ -69,13 +69,13 @@ namespace Iot.Device.CoreDiscoveryEngine
             }
 
             stack.Remove(deviceType);
-            Capability[] capabilityArray = ToCapabilityArray(capabilities);
-            DeviceInterface[] componentArray = ToDeviceInterfaceArray(components);
+            Capability[] capabilityArray = capabilities.ToArray();
+            DeviceInterface[] componentArray = components.ToArray();
 
             return new DeviceInterface(interfaceName, deviceType, path, capabilityArray, componentArray);
         }
 
-        private static void DiscoverMethod(MethodInfo method, string path, ArrayList capabilities, ArrayList components, ArrayList stack)
+        private static void DiscoverMethod(MethodInfo method, string path, List<Capability> capabilities, List<DeviceInterface> components, List<Type> stack)
         {
             TelemetryAttribute telemetry = (TelemetryAttribute)GetAttribute(method, typeof(TelemetryAttribute));
             PropertyAttribute property = (PropertyAttribute)GetAttribute(method, typeof(PropertyAttribute));
@@ -112,7 +112,7 @@ namespace Iot.Device.CoreDiscoveryEngine
             }
         }
 
-        private static void AddTelemetry(ArrayList capabilities, MethodInfo method, TelemetryAttribute attribute, string memberName, string path)
+        private static void AddTelemetry(List<Capability> capabilities, MethodInfo method, TelemetryAttribute attribute, string memberName, string path)
         {
             ParameterInfo[] parameters = method.GetParameters();
             Type valueType;
@@ -140,7 +140,7 @@ namespace Iot.Device.CoreDiscoveryEngine
             AddCapability(capabilities, capability, method);
         }
 
-        private static void AddProperty(ArrayList capabilities, MethodInfo method, PropertyAttribute attribute, string memberName, string path)
+        private static void AddProperty(List<Capability> capabilities, MethodInfo method, PropertyAttribute attribute, string memberName, string path)
         {
             ParameterInfo[] parameters = method.GetParameters();
             bool isGetter = method.Name.StartsWith("get_") && method.ReturnType != typeof(void) && parameters.Length == 0;
@@ -171,7 +171,7 @@ namespace Iot.Device.CoreDiscoveryEngine
             AddCapability(capabilities, capability, method);
         }
 
-        private static void AddCommand(ArrayList capabilities, MethodInfo method, CommandAttribute attribute, string memberName, string path)
+        private static void AddCommand(List<Capability> capabilities, MethodInfo method, CommandAttribute attribute, string memberName, string path)
         {
             ParameterInfo[] parameters = method.GetParameters();
             CapabilityParameter[] capabilityParameters = new CapabilityParameter[parameters.Length];
@@ -195,7 +195,7 @@ namespace Iot.Device.CoreDiscoveryEngine
             AddCapability(capabilities, capability, method);
         }
 
-        private static void AddComponent(ArrayList components, MethodInfo method, ComponentAttribute attribute, string memberName, string path, ArrayList stack)
+        private static void AddComponent(List<DeviceInterface> components, MethodInfo method, ComponentAttribute attribute, string memberName, string path, List<Type> stack)
         {
             if (!method.Name.StartsWith("get_") || method.ReturnType == typeof(void) || method.GetParameters().Length != 0)
             {
@@ -206,11 +206,11 @@ namespace Iot.Device.CoreDiscoveryEngine
             components.Add(DiscoverInterface(method.ReturnType, JoinPath(path, name), stack));
         }
 
-        private static void AddCapability(ArrayList capabilities, Capability capability, MethodInfo method)
+        private static void AddCapability(List<Capability> capabilities, Capability capability, MethodInfo method)
         {
             for (int index = 0; index < capabilities.Count; index++)
             {
-                Capability existing = (Capability)capabilities[index];
+                Capability existing = capabilities[index];
                 if (existing.Name != capability.Name)
                 {
                     continue;
@@ -296,20 +296,6 @@ namespace Iot.Device.CoreDiscoveryEngine
         private static string JoinPath(string parent, string name)
         {
             return string.IsNullOrEmpty(parent) ? name : parent + "." + name;
-        }
-
-        private static Capability[] ToCapabilityArray(ArrayList values)
-        {
-            Capability[] result = new Capability[values.Count];
-            values.CopyTo(result);
-            return result;
-        }
-
-        private static DeviceInterface[] ToDeviceInterfaceArray(ArrayList values)
-        {
-            DeviceInterface[] result = new DeviceInterface[values.Count];
-            values.CopyTo(result);
-            return result;
         }
     }
 }

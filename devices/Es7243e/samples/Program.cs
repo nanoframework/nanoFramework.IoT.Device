@@ -30,8 +30,8 @@ Es7243e adc = new Es7243e(i2cDevice);
 // If this is not "OK", the codec is not answering - try the alternate address (0x11) or
 // double-check the SDA/SCL wiring. A codec that never gets configured only ever produces
 // silence (peak amplitude = 0).
-SpanByte probeWrite = new byte[] { 0x00 };
-SpanByte probeRead = new byte[1];
+Span<byte> probeWrite = new byte[] { 0x00 };
+Span<byte> probeRead = new byte[1];
 I2cTransferResult probe = i2cDevice.WriteRead(probeWrite, probeRead);
 bool codecPresent = probe.Status == I2cTransferStatus.FullTransfer;
 Debug.WriteLine($"ES7243E I2C probe at 0x{Es7243e.DefaultI2cAddress:X2}: {(codecPresent ? "OK (codec present)" : "FAILED - check address/wiring")}");
@@ -57,7 +57,7 @@ I2sDevice i2s = new I2sDevice(new I2sConnectionSettings(1)
 });
 
 // A first read starts the I2S master clocks so the codec sees MCLK/BCLK before it is configured.
-SpanByte warmup = new byte[256];
+Span<byte> warmup = new byte[256];
 i2s.Read(warmup);
 
 // Configure the codec over I2C using the ported esp_codec_dev sequence. The Initialize()
@@ -72,7 +72,7 @@ Debug.WriteLine("ES7243E initialized and capturing. Speak or tap near the microp
 
 // Read audio and report a per-channel peak so you can see the mics are alive and which
 // I2S slot carries the data.
-SpanByte buffer = new byte[1024];
+Span<byte> buffer = new byte[1024];
 
 while (true)
 {

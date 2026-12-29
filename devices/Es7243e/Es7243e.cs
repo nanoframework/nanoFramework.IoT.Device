@@ -201,7 +201,7 @@ namespace Iot.Device.Es7243e
 
         private void WriteRegister(byte register, byte value)
         {
-            SpanByte writeBuffer = new byte[2];
+            Span<byte> writeBuffer = new byte[2];
             writeBuffer[0] = register;
             writeBuffer[1] = value;
             _i2cDevice.Write(writeBuffer);

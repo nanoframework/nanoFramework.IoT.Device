@@ -89,7 +89,7 @@ namespace Iot.Device.Lis3DhAccelerometer
 
         internal abstract void WriteRegister(Register register, byte data, bool autoIncrement = true);
 
-        internal abstract void ReadRegister(Register register, SpanByte data, bool autoIncrement = true);
+        internal abstract void ReadRegister(Register register, Span<byte> data, bool autoIncrement = true);
 
         /// <summary>
         /// Gets the acceleration measured in g for all three axes.
@@ -158,7 +158,7 @@ namespace Iot.Device.Lis3DhAccelerometer
 
         private Lis3Dh Initialize(DataRate dataRate, OperatingMode operatingMode, AccelerationScale accelerationScale)
         {
-            SpanByte deviceId = new byte[1];
+            Span<byte> deviceId = new byte[1];
             ReadRegister(Register.WHO_AM_I, deviceId, false);
             if (deviceId[0] != DeviceId)
             {
@@ -174,7 +174,7 @@ namespace Iot.Device.Lis3DhAccelerometer
 
         private Vector3 ReadRawAcceleration()
         {
-            SpanByte vec = new byte[6];
+            Span<byte> vec = new byte[6];
             ReadRegister(Register.OUT_X_L, vec);
 
             short x = BinaryPrimitives.ReadInt16LittleEndian(vec.Slice(0, 2));
@@ -204,7 +204,7 @@ namespace Iot.Device.Lis3DhAccelerometer
         {
             get
             {
-                SpanByte reg = new byte[1];
+                Span<byte> reg = new byte[1];
                 ReadRegister(register, reg);
                 return reg[0];
             }

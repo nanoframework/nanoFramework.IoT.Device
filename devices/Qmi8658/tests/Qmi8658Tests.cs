@@ -66,8 +66,8 @@ namespace Iot.Device.Qmi8658.Tests
         public void CombinedReportUsesSeparateSensorOffsetsAndScales()
         {
             byte[] report = new byte[] { 0, 0x20, 0, 0xE0, 0, 0x10, 0, 0x40, 0, 0xC0, 0, 0x20 };
-            Vector3 acceleration = Qmi8658AccelerometerGyroscope.DecodeVector(new SpanByte(report, 0, 6), Qmi8658AccelerometerGyroscope.GetAccelerometerResolution(AccelerometerRange.Range4G));
-            Vector3 angularRate = Qmi8658AccelerometerGyroscope.DecodeVector(new SpanByte(report, 6, 6), Qmi8658AccelerometerGyroscope.GetGyroscopeResolution(GyroscopeRange.Range512Dps));
+            Vector3 acceleration = Qmi8658AccelerometerGyroscope.DecodeVector(new Span<byte>(report, 0, 6), Qmi8658AccelerometerGyroscope.GetAccelerometerResolution(AccelerometerRange.Range4G));
+            Vector3 angularRate = Qmi8658AccelerometerGyroscope.DecodeVector(new Span<byte>(report, 6, 6), Qmi8658AccelerometerGyroscope.GetGyroscopeResolution(GyroscopeRange.Range512Dps));
             Assert.AreEqual(1.0, acceleration.X);
             Assert.AreEqual(-1.0, acceleration.Y);
             Assert.AreEqual(0.5, acceleration.Z);

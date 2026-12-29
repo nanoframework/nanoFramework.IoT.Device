@@ -210,7 +210,7 @@ namespace Iot.Device.Adc
         private short ReadRegister(Ina236Register register)
         {
             EnsureNotDisposed();
-            SpanByte buffer = new byte[2];
+            Span<byte> buffer = new byte[2];
             buffer[0] = (byte)register;
             _i2cDevice.Write(buffer.Slice(0, 1));
             _i2cDevice.Read(buffer);
@@ -220,7 +220,7 @@ namespace Iot.Device.Adc
         private void WriteRegister(Ina236Register register, ushort value)
         {
             EnsureNotDisposed();
-            SpanByte buffer = new byte[3];
+            Span<byte> buffer = new byte[3];
             buffer[0] = (byte)register;
             BinaryPrimitives.WriteUInt16BigEndian(buffer.Slice(1, 2), value);
             _i2cDevice.Write(buffer);
@@ -237,9 +237,9 @@ namespace Iot.Device.Adc
 
     internal interface IIna236I2cDevice : IDisposable
     {
-        void Read(SpanByte buffer);
+        void Read(Span<byte> buffer);
 
-        void Write(SpanByte buffer);
+        void Write(Span<byte> buffer);
     }
 
     internal sealed class Ina236I2cDevice : IIna236I2cDevice
@@ -251,9 +251,9 @@ namespace Iot.Device.Adc
             _i2cDevice = i2cDevice ?? throw new ArgumentNullException(nameof(i2cDevice));
         }
 
-        public void Read(SpanByte buffer) => _i2cDevice.Read(buffer);
+        public void Read(Span<byte> buffer) => _i2cDevice.Read(buffer);
 
-        public void Write(SpanByte buffer) => _i2cDevice.Write(buffer);
+        public void Write(Span<byte> buffer) => _i2cDevice.Write(buffer);
 
         public void Dispose() => _i2cDevice.Dispose();
     }

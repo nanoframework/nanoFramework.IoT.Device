@@ -135,7 +135,7 @@ namespace nanoSprinkler
 
             try
             {
-                nanoFramework.Runtime.Native.GC.Run(true);
+                GC.Collect();
             }
             catch
             {

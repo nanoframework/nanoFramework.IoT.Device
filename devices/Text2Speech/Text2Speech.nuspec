@@ -18,15 +18,17 @@
     <summary>Iot.Device.Text2Speech core assembly for .NET nanoFramework C# projects</summary>
     <tags>nanoFramework C# csharp netmf netnf Iot.Device.Text2Speech speech synthesis TTS PCM WAV</tags>
     <dependencies>
-      <dependency id="nanoFramework.CoreLibrary" version="1.17.11" />
+      <group targetFramework=".NETnanoFramework1.0">
+        <dependency id="nanoFramework.CoreLibrary" version="2.0.0-preview.149" />
+      </group>
     </dependencies>
   </metadata>
   <files>
-    <file src="bin\Release\Iot.Device.Text2Speech.dll" target="lib\Iot.Device.Text2Speech.dll" />
-    <file src="bin\Release\Iot.Device.Text2Speech.pdb" target="lib\Iot.Device.Text2Speech.pdb" />
-    <file src="bin\Release\Iot.Device.Text2Speech.pdbx" target="lib\Iot.Device.Text2Speech.pdbx" />
-    <file src="bin\Release\Iot.Device.Text2Speech.pe" target="lib\Iot.Device.Text2Speech.pe" />
-    <file src="bin\Release\Iot.Device.Text2Speech.xml" target="lib\Iot.Device.Text2Speech.xml" />
+    <file src="bin\Release\Iot.Device.Text2Speech.dll" target="lib\netnano1.0\Iot.Device.Text2Speech.dll" />
+    <file src="bin\Release\Iot.Device.Text2Speech.pdb" target="lib\netnano1.0\Iot.Device.Text2Speech.pdb" />
+    <file src="bin\Release\Iot.Device.Text2Speech.pdbx" target="lib\netnano1.0\Iot.Device.Text2Speech.pdbx" />
+    <file src="bin\Release\Iot.Device.Text2Speech.pe" target="lib\netnano1.0\Iot.Device.Text2Speech.pe" />
+    <file src="bin\Release\Iot.Device.Text2Speech.xml" target="lib\netnano1.0\Iot.Device.Text2Speech.xml" />
     <file src="README.md" target="docs/README.md" />
     <file src="assets\nf-logo.png" target="images\nf-logo.png" />
     <file src="..\..\LICENSE.md" target="LICENSE.md" />

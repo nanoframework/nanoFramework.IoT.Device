@@ -20,14 +20,14 @@ namespace Iot.Device.Adc.Tests
             _registers[0x3F] = 0xA080;
         }
 
-        public void Read(SpanByte buffer)
+        public void Read(Span<byte> buffer)
         {
             ushort value = _registers[_currentRegister];
             buffer[0] = (byte)(value >> 8);
             buffer[1] = (byte)value;
         }
 
-        public void Write(SpanByte buffer)
+        public void Write(Span<byte> buffer)
         {
             _currentRegister = buffer[0];
             if (buffer.Length == 3)

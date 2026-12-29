@@ -52,8 +52,8 @@ namespace Iot.Device.Vcnl4040.Internal
         /// <param name="dataHigh">The dataHigh value.</param>
         protected void ReadData(out byte dataLow, out byte dataHigh)
         {
-            SpanByte writeBuffer = new byte[1];
-            SpanByte readBuffer = new byte[2];
+            Span<byte> writeBuffer = new byte[1];
+            Span<byte> readBuffer = new byte[2];
             writeBuffer[0] = (byte)_commandCode;
             I2cTransferResult result = _i2cDevice.WriteRead(writeBuffer, readBuffer);
             if (result.Status != I2cTransferStatus.FullTransfer)
@@ -72,7 +72,7 @@ namespace Iot.Device.Vcnl4040.Internal
         /// <param name="msb">The msb value.</param>
         protected void WriteData(byte lsb, byte msb)
         {
-            SpanByte writeBuffer = new byte[3];
+            Span<byte> writeBuffer = new byte[3];
             writeBuffer[0] = (byte)_commandCode;
             writeBuffer[1] = lsb;
             writeBuffer[2] = msb;

@@ -159,7 +159,7 @@ namespace Iot.Device.Aw88298
 
         private void WriteRegister(byte register, ushort value)
         {
-            SpanByte writeBuffer = new byte[3];
+            Span<byte> writeBuffer = new byte[3];
             writeBuffer[0] = register;
             writeBuffer[1] = (byte)(value >> 8);
             writeBuffer[2] = (byte)(value & 0xFF);
@@ -168,9 +168,9 @@ namespace Iot.Device.Aw88298
 
         private ushort ReadRegister(byte register)
         {
-            SpanByte writeBuffer = new byte[1];
+            Span<byte> writeBuffer = new byte[1];
             writeBuffer[0] = register;
-            SpanByte readBuffer = new byte[2];
+            Span<byte> readBuffer = new byte[2];
             _i2cDevice.WriteRead(writeBuffer, readBuffer);
             return (ushort)((readBuffer[0] << 8) | readBuffer[1]);
         }

@@ -22,16 +22,16 @@ namespace Iot.Device.Lis3DhAccelerometer
             _i2c = null;
         }
 
-        internal override void ReadRegister(Register register, SpanByte data, bool autoIncrement = true)
+        internal override void ReadRegister(Register register, Span<byte> data, bool autoIncrement = true)
         {
-            SpanByte reg = new byte[1];
+            Span<byte> reg = new byte[1];
             reg[0] = GetRegister(register, autoIncrement);
             _i2c.WriteRead(reg, data);
         }
 
         internal override void WriteRegister(Register register, byte data, bool autoIncrement = true)
         {
-            SpanByte reg = new byte[2];
+            Span<byte> reg = new byte[2];
             reg[0] = GetRegister(register, autoIncrement);
             reg[1] = data;
             _i2c.Write(reg);

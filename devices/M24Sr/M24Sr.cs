@@ -167,7 +167,7 @@ namespace Iot.Device.M24Sr
                 }
 
                 byte[] block = ReadBinary((ushort)(offset + NdefLengthFieldSize), count);
-                new SpanByte(block).CopyTo(new SpanByte(message).Slice(offset, count));
+                new Span<byte>(block).CopyTo(new Span<byte>(message).Slice(offset, count));
                 offset += count;
             }
 
@@ -220,7 +220,7 @@ namespace Iot.Device.M24Sr
                     count = maximumWriteLength;
                 }
 
-                UpdateBinary((ushort)(offset + NdefLengthFieldSize), new SpanByte(serializedMessage).Slice(offset, count));
+                UpdateBinary((ushort)(offset + NdefLengthFieldSize), new Span<byte>(serializedMessage).Slice(offset, count));
                 offset += count;
             }
 
@@ -316,7 +316,7 @@ namespace Iot.Device.M24Sr
                 count);
         }
 
-        private void UpdateBinary(ushort offset, SpanByte data)
+        private void UpdateBinary(ushort offset, Span<byte> data)
         {
             if ((data.Length <= 0) || (data.Length > MaximumWritePayloadLength))
             {
@@ -352,7 +352,7 @@ namespace Iot.Device.M24Sr
             if (data != null)
             {
                 frame[index++] = (byte)dataLength;
-                new SpanByte(data).CopyTo(new SpanByte(frame).Slice(index, dataLength));
+                new Span<byte>(data).CopyTo(new Span<byte>(frame).Slice(index, dataLength));
                 index += dataLength;
             }
 
@@ -382,7 +382,7 @@ namespace Iot.Device.M24Sr
             byte[] responseData = new byte[responseDataLength];
             if (responseDataLength > 0)
             {
-                new SpanByte(response).Slice(1, responseDataLength).CopyTo(responseData);
+                new Span<byte>(response).Slice(1, responseDataLength).CopyTo(responseData);
             }
 
             return responseData;
@@ -391,7 +391,7 @@ namespace Iot.Device.M24Sr
         private byte[] HandleFrameWaitingTimeExtension(byte[] response, int responseLength)
         {
             byte[] extensionResponse = new byte[FrameWaitingTimeExtensionLength];
-            new SpanByte(response).Slice(0, 2).CopyTo(extensionResponse);
+            new Span<byte>(response).Slice(0, 2).CopyTo(extensionResponse);
             AppendCrc(extensionResponse, 2);
             Write(extensionResponse);
             return ReadResponse(responseLength);
@@ -421,7 +421,7 @@ namespace Iot.Device.M24Sr
             throw new InvalidOperationException();
         }
 
-        private void Write(SpanByte data)
+        private void Write(Span<byte> data)
         {
             I2cTransferResult result = _i2cDevice.Write(data);
             if (result.Status != I2cTransferStatus.FullTransfer)
