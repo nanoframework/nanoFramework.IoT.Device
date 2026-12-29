@@ -121,8 +121,8 @@ elseif($env:DEVICE_TO_BUILD -eq "ALL")
 {
     Write-Host "Building 'all' packages"
 
-    $files = (Get-ChildItem -Path "$env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\" -Include "*.sln"  -Recurse)
-    $deviceFolders = $files | Foreach-Object {$_.Directory.Name}
+    $files = (Get-ChildItem -Path "$env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\" -Include "*.sln", "*.slnx" -Recurse)
+    $deviceFolders = $files | Foreach-Object {$_.Directory.Name} | Sort-Object -Unique
 }
 else
 {
@@ -131,6 +131,44 @@ else
     $deviceFolders = New-Object System.Collections.ArrayList
     $deviceFolders.Add("$env:DEVICE_TO_BUILD")
 }
+
+# Resolve folders containing shared project items to the bindings that import them.
+# Shared projects are compiled into their consumers and aren't packages themselves.
+$devicesPath = "$env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices"
+$resolvedDeviceFolders = @()
+
+foreach ($folder in $deviceFolders)
+{
+    $folderPath = Join-Path $devicesPath $folder
+    $solution = Get-ChildItem -Path $folderPath -Include "$folder.sln", "$folder.slnx" -Recurse
+
+    if ($null -ne $solution)
+    {
+        $resolvedDeviceFolders += $folder
+        continue
+    }
+
+    $sharedProjectItems = Get-ChildItem -Path $folderPath -Filter "*.projitems" -Recurse
+    $importingFolders = foreach ($projectItems in $sharedProjectItems)
+    {
+        Get-ChildItem -Path $devicesPath -Filter "*.nfproj" -Recurse |
+            Select-String -SimpleMatch $projectItems.Name |
+            ForEach-Object {
+                $_.Path.Substring($devicesPath.Length).TrimStart('\').Split('\')[0]
+            }
+    }
+
+    if ($null -eq $importingFolders)
+    {
+        $resolvedDeviceFolders += $folder
+    }
+    else
+    {
+        $resolvedDeviceFolders += $importingFolders
+    }
+}
+
+$deviceFolders = $resolvedDeviceFolders | Sort-Object -Unique
 
 # flag for any build 'failure'
 $buildFailed = $false
@@ -146,7 +184,10 @@ foreach ($folder in $deviceFolders)
     "" | Write-Host -ForegroundColor Yellow
     
     # try to find the solution
-    $solutionFile = Get-ChildItem -Path "$env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\$folder\" -Include "$folder.sln" -Recurse
+    $solutionCandidates = Get-ChildItem -Path "$env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\$folder\" -Include "$folder.sln", "$folder.slnx" -Recurse
+    $solutionFile = $solutionCandidates |
+        Sort-Object @{ Expression = { if ($_.Extension -eq ".sln") { 0 } else { 1 } } }, FullName |
+        Select-Object -First 1
 
     if($null -eq $solutionFile)
     {
@@ -164,6 +205,13 @@ foreach ($folder in $deviceFolders)
 
     # try to find the nuspec
     $nuspecFile = Get-ChildItem -Path "$env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\$folder\" -Include "$folder.nuspec" -Recurse
+    $nuspecFiles = @($nuspecFile)
+
+    # Text2Speech produces separate core and language packages from one solution.
+    if ($folder -eq "Text2Speech")
+    {
+        $nuspecFiles = @(Get-ChildItem -Path "$env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\$folder\" -Filter "$folder*.nuspec" -File -Recurse)
+    }
 
     if($null -eq $nuspecFile)
     {
@@ -178,8 +226,17 @@ foreach ($folder in $deviceFolders)
     }
 
     # need to restore NuGets first
-    write-host "##[command] Performing nuget restore for '$solutionFile'."
-    nuget restore $solutionFile
+    if ($solutionFile.Extension -eq ".slnx")
+    {
+        write-host "##[command] Performing msbuild restore for '$solutionFile'."
+        & "$msbuild" "$solutionFile" /t:Restore /p:RestorePackagesConfig=true
+    }
+    else
+    {
+        write-host "##[command] Performing nuget restore for '$solutionFile'."
+        nuget restore $solutionFile
+    }
+
     if (-not $?)
     { 
         "" | Write-Host -ForegroundColor Red
@@ -196,17 +253,66 @@ foreach ($folder in $deviceFolders)
     #################################################################
 
     # NFC solutions require the projects on Card solution to be restored too
-    if ($solutionFile.Name -eq "Mfrc522.sln" -or
-        $solutionFile.Name -eq "Pn5180.sln" -or 
-        $solutionFile.Name -eq "Pn532.sln")
+    if ($solutionFile.BaseName -eq "M24Sr" -or
+        $solutionFile.BaseName -eq "Mfrc522" -or
+        $solutionFile.BaseName -eq "Pn5180" -or 
+        $solutionFile.BaseName -eq "Pn532")
     {
-        nuget restore $env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\Card\Card.sln
+        $cardSolution = Get-ChildItem -Path "$env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\Card\" -Include "Card.sln", "Card.slnx" -Recurse |
+            Sort-Object @{ Expression = { if ($_.Extension -eq ".sln") { 0 } else { 1 } } }, FullName |
+            Select-Object -First 1
+
+        if ($null -eq $cardSolution)
+        {
+            throw "Couldn't find Card solution (.sln or .slnx)."
+        }
+
+        if ($cardSolution.Extension -eq ".slnx")
+        {
+            & "$msbuild" "$cardSolution" /t:Restore /p:RestorePackagesConfig=true
+        }
+        else
+        {
+            nuget restore $cardSolution
+        }
+
+        if (-not $?)
+        {
+            "" | Write-Host -ForegroundColor Red
+            "*****************************************" | Write-Host -ForegroundColor Red
+            "##[error] >>>ERROR: Couldn't restore helper solution: '$cardSolution'!" | Write-Host -ForegroundColor Red
+            throw "Error restoring helper solution '$cardSolution'"
+        }
     }
 
     # Mpu9250 solutions requires Ak8963
-    if ($solutionFile.Name -eq "Mpu9250.sln")
+    if ($solutionFile.BaseName -eq "Mpu9250")
     {
-        nuget restore $env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\Ak8963\Ak8963.sln
+        $ak8963Solution = Get-ChildItem -Path "$env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\Ak8963\" -Include "Ak8963.sln", "Ak8963.slnx" -Recurse |
+            Sort-Object @{ Expression = { if ($_.Extension -eq ".sln") { 0 } else { 1 } } }, FullName |
+            Select-Object -First 1
+
+        if ($null -eq $ak8963Solution)
+        {
+            throw "Couldn't find Ak8963 solution (.sln or .slnx)."
+        }
+
+        if ($ak8963Solution.Extension -eq ".slnx")
+        {
+            & "$msbuild" "$ak8963Solution" /t:Restore /p:RestorePackagesConfig=true
+        }
+        else
+        {
+            nuget restore $ak8963Solution
+        }
+
+        if (-not $?)
+        {
+            "" | Write-Host -ForegroundColor Red
+            "*****************************************" | Write-Host -ForegroundColor Red
+            "##[error] >>>ERROR: Couldn't restore helper solution: '$ak8963Solution'!" | Write-Host -ForegroundColor Red
+            throw "Error restoring helper solution '$ak8963Solution'"
+        }
     }
 
     ### done handling references to other bindings or helper libs ###
@@ -221,16 +327,24 @@ foreach ($folder in $deviceFolders)
         ########################
         # perform versions check
 
-        if($null -ne $env:System_PullRequest_PullRequestId)
+        foreach ($packageNuspec in $nuspecFiles)
         {
-            # this is a PR build, perform analysis on nuspec dependencies
-            write-host "##[command] Running nanovc for PR (analyse nuspec)."
-            nanovc --working-directory $env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\$folder --solution-to-check $solutionFile --nuspec-file $nuspecFile --analyse-nuspec
-        }
-        else
-        {
-            write-host "##[command] Running nanovc."
-            nanovc --working-directory $env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\$folder --solution-to-check $solutionFile --nuspec-file $nuspecFile
+            if($null -ne $env:System_PullRequest_PullRequestId)
+            {
+                # this is a PR build, perform analysis on nuspec dependencies
+                write-host "##[command] Running nanovc for PR (analyse nuspec) on '$($packageNuspec.FullName)'."
+                nanovc --working-directory $env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\$folder --solution-to-check $solutionFile.FullName --nuspec-file $packageNuspec.FullName --analyse-nuspec
+            }
+            else
+            {
+                write-host "##[command] Running nanovc on '$($packageNuspec.FullName)'."
+                nanovc --working-directory $env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\$folder --solution-to-check $solutionFile.FullName --nuspec-file $packageNuspec.FullName
+            }
+
+            if($LASTEXITCODE -ne 0)
+            {
+                break
+            }
         }
 
         if($LASTEXITCODE -eq 0)
@@ -268,9 +382,12 @@ foreach ($folder in $deviceFolders)
 
             ###############
             # package NuGet
-            write-host "##[command] Running nuget pack."
-            nuget pack $nuspecFile -Version $MyNuGetVersion -Symbols -SymbolPackageFormat snupkg -properties commit="$Build_SourceVersion" -OutputDirectory $env:Agent_TempDirectory
-            if (-not $?) { throw "Error packaging '$nuspecFile'" }
+            foreach ($packageNuspec in $nuspecFiles)
+            {
+                write-host "##[command] Running nuget pack for '$($packageNuspec.FullName)'."
+                nuget pack $packageNuspec.FullName -Version $MyNuGetVersion -Symbols -SymbolPackageFormat snupkg -properties commit="$Build_SourceVersion" -OutputDirectory $env:Agent_TempDirectory
+                if (-not $?) { throw "Error packaging '$packageNuspec'" }
+            }
         }
         else
         {
