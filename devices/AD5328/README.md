@@ -1,5 +1,7 @@
 # AD5328 - Digital to Analog Convertor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.AD5328.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.AD5328/)
+
 AD5328 is an Digital-to-Analog converter (DAC) with 12 bits of resolution.
 
 Learn about this binding's technologies in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html) and [DAC guide](https://docs.nanoframework.net/content/getting-started-guides/dac-explained.html).

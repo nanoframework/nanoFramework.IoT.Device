@@ -1,5 +1,6 @@
 # AXP2101 - Enhanced Single Cell Li-Battery and Power System Management IC
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Axp2101.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Axp2101/)
 Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) and [ADC guide](https://docs.nanoframework.net/content/getting-started-guides/adc-explained.html).
 
 ## Summary

@@ -1,5 +1,6 @@
 # AXP192 - Enhanced single Cell Li-Battery and Power System Management IC
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Axp192.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Axp192/)
 Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html), [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html), [ADC guide](https://docs.nanoframework.net/content/getting-started-guides/adc-explained.html) and [PWM guide](https://docs.nanoframework.net/content/getting-started-guides/pwm-explained.html).
 
 ## Documentation

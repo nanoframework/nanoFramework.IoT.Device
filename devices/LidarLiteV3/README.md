@@ -1,5 +1,7 @@
 # LidarLiteV3 - LIDAR Time of Flight Sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.LidarLiteV3.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.LidarLiteV3/)
+
 This device belongs to a class of sensors known as time-of-flight, which measures distances by
 calculating the time delay between signal transmission and reception of the signal as it bounces
 off the subject. Unlike the popular sonar-based HC-SR04, this device uses a low-power laser. The

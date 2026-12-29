@@ -1,5 +1,7 @@
 ﻿# Max31856 - cold-junction compensated thermocouple to digital converter
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Max31856.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Max31856/)
+
 The Max31856 device is a SPI interface cold-junction compensated thermocouple to digital converter.
 
 Learn how to connect and exchange data with this device in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html).

@@ -1,5 +1,7 @@
 # DNS Server
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.DnsServer.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.DnsServer/)
+
 This binding offers a simple and minimal DNS server. It follows the [RFC1034](https://www.rfc-editor.org/rfc/rfc1034) and [RFC1035](https://www.rfc-editor.org/rfc/rfc1035) specifications.
 
 ## Reference

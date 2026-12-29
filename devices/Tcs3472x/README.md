@@ -1,5 +1,7 @@
 # TCS3472x/TCS34721/TCS34723/TCS34725/TCS34727 Sensors
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Tcs3472x.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Tcs3472x/)
+
 TCS3472x sensors are color I2C sensors.
 
 Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
