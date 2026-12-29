@@ -22,7 +22,7 @@ jobs:
     with:
       timeout-minutes: 15 # It should not take longer!
       workingDirectory: devices
-      branchToPr: 'main'      
+      branchToPr: 'develop'      
       solutionsToCheck: |
         Ft6xx6x.sln
         AtModem.sln
