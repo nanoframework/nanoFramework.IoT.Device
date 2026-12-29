@@ -141,14 +141,16 @@ namespace Iot.Device.AtModem.Http
                 // Set the query URL
                 // URL = <scheme>://<host>(:<port>)/<path>
                 // Do we have a last slash?
-                string querryUrl = string.Empty;
+                string queryUrl = string.Empty;
                 if (request.RequestUri.AbsoluteUri.LastIndexOf('/') > (request.RequestUri.AbsoluteUri.Length - request.RequestUri.Host.Length - request.RequestUri.Scheme.Length))
                 {
-                    querryUrl = request.RequestUri.AbsoluteUri.Substring(request.RequestUri.Host.Length + request.RequestUri.Scheme.Length);
-                    querryUrl = querryUrl.Substring(querryUrl.IndexOf('/'));
+                    queryUrl = request.RequestUri.AbsoluteUri.Substring(request.RequestUri.Host.Length + request.RequestUri.Scheme.Length);
+
+                    // The URL below supplies the separating slash; exclude it here(with the + 1) to avoid a double slash.
+                    queryUrl = queryUrl.Substring(queryUrl.IndexOf('/') + 1);
                 }
 
-                response = Modem.Channel.SendCommand($"AT+HTTPPARA=\"URL\",\"{request.RequestUri.Scheme}://{request.RequestUri.Host}:{request.RequestUri.Port}/{querryUrl}\"");
+                response = Modem.Channel.SendCommand($"AT+HTTPPARA=\"URL\",\"{request.RequestUri.Scheme}://{request.RequestUri.Host}:{request.RequestUri.Port}/{queryUrl}\"");
                 if (!response.Success)
                 {
                     return result;
