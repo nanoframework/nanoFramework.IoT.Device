@@ -64,7 +64,7 @@ Configuration.SetPinFunction(21, DeviceFunction.PWM1);
 
 using PwmChannel pwmChannel = PwmChannel.CreateFromPin(21, 50);
 ServoMotor servoMotor = new ServoMotor(
-    PwmChannel,
+    pwmChannel,
     180,
     900,
     2100);
@@ -73,8 +73,8 @@ servoMotor.Start();  // Enable control signal.
 
 // Move position.
 servoMotor.WriteAngle(0); // ~0.9ms; Approximately 0 degrees.
-servoMotor.WritePulseWidth(90); // ~1.5ms; Approximately 90 degrees.
-servoMotor.WritePulseWidth(180); // ~2.1ms; Approximately 180 degrees.
+servoMotor.WriteAngle(90); // ~1.5ms; Approximately 90 degrees.
+servoMotor.WriteAngle(180); // ~2.1ms; Approximately 180 degrees.
 
 servoMotor.Stop(); // Disable control signal.
 ```
