@@ -70,11 +70,14 @@ namespace Iot.Device.Ds18b20.Samples
                 {
                     Console.WriteLine("LoopRead " + loopRead);
 
+                    // Allow enough conversion time for every sensor on the bus.
+                    ds18b20.TemperatureResolution = TemperatureResolution.VeryHigh;
                     if (ds18b20.SearchForAlarmCondition())
                     {
                         for (int index = 0; index < ds18b20.AddressNet.Length; index++)
                         {
                             ds18b20.Address = ds18b20.AddressNet[index];
+                            ds18b20.TemperatureResolution = TemperatureResolution.VeryHigh;
                             if (!ds18b20.TryReadTemperature(out var currentTemperature))
                             {
                                 Debug.WriteLine("Can't read sensor temperature.");

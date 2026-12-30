@@ -104,6 +104,8 @@ private static void NotificationWhenValueHasChanged()
 
 3. Using alarms - alarm is a mode when sensor has value either higher or lower than defined tresholds.
 
+The alarm example sets `TemperatureResolution` to `VeryHigh` before each conversion so the wait covers every sensor on a bus with mixed resolutions. This only changes the binding's wait time in these locations; it does not write the resolution to the sensors.
+
 ```csharp
 private static void UsingAlarms()
 {
@@ -149,11 +151,14 @@ private static void UsingAlarms()
         {
             Console.WriteLine("LoopRead " + loopRead);
 
+            // Allow enough conversion time for every sensor on the bus.
+            ds18b20.TemperatureResolution = TemperatureResolution.VeryHigh;
             if (ds18b20.SearchForAlarmCondition())
             {
                 for (int index = 0; index < ds18b20.AddressNet.Length; index++)
                 {
                     ds18b20.Address = ds18b20.AddressNet[index];
+                    ds18b20.TemperatureResolution = TemperatureResolution.VeryHigh;
                     if (!ds18b20.TryReadTemperature(out var currentTemperature))
                     {
                         System.Diagnostics.Debug.WriteLine("Can't read sensor temperature.");
