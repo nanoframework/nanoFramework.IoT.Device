@@ -62,6 +62,42 @@ try
 ```
 [fenced-definition]: ./definition-code.png
 ```
+
+> ~~~markdown
+> ![code](./quoted-code.png)
+> ~~~
+> ![live](./quoted-live.png)
+
+> > ~~~
+> > ![code](./nested-quoted-code.png)
+> > ~~~
+> ![live](./outer-quote.png)
+
+> ~~~
+> ![code](./unclosed-quoted-code.png)
+![live](./after-unclosed-quote.png)
+
+Description
+    ![live](./paragraph-continuation.png)
+
+`multiline
+    continuation
+![code](./indented-span.png)`
+
+    ![code](./actual-indented-code.png)
+
+# Heading
+    ![code](./after-heading-code.png)
+
+Press the ` key.
+
+![live](./between-paragraphs.png)
+
+Use ` again.
+
+![the `sensor`](./formatted-alt.png)
+![the `sensor`][formatted-ref]
+[formatted-ref]: ./formatted-ref.png
 '@
     [System.IO.File]::WriteAllText($source, $original)
     [System.IO.File]::WriteAllText($nuspec, @'
@@ -111,7 +147,14 @@ try
         Replace('[Image one]: ./label.png', "[Image one]: $base/Example/label.png").
         Replace('[escaped-ref]: ./ref\(1\).png', "[escaped-ref]: <$base/Example/ref(1).png>").
         Replace('images/ref image.png', "$base/Example/images/ref%20image.png").
-        Replace('![live](./live.png)', "![live]($base/Example/live.png)")
+        Replace('![live](./live.png)', "![live]($base/Example/live.png)").
+        Replace('![live](./quoted-live.png)', "![live]($base/Example/quoted-live.png)").
+        Replace('![live](./outer-quote.png)', "![live]($base/Example/outer-quote.png)").
+        Replace('![live](./after-unclosed-quote.png)', "![live]($base/Example/after-unclosed-quote.png)").
+        Replace('![live](./paragraph-continuation.png)', "![live]($base/Example/paragraph-continuation.png)").
+        Replace('![live](./between-paragraphs.png)', "![live]($base/Example/between-paragraphs.png)").
+        Replace('![the `sensor`](./formatted-alt.png)', ('![the `sensor`](' + "$base/Example/formatted-alt.png)")).
+        Replace('[formatted-ref]: ./formatted-ref.png', "[formatted-ref]: $base/Example/formatted-ref.png")
     if ($actual -cne $expected) { throw "Unexpected packaged README:`n$actual" }
     if ([System.IO.File]::ReadAllText($source) -cne $original) { throw 'Source README was changed.' }
 

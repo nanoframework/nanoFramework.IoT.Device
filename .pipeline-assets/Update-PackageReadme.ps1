@@ -15,31 +15,62 @@ function Get-ReadmeCodeMask
     }
 
     $fence = $null
+    $fenceQuoteDepth = 0
+    $paragraph = $false
     foreach ($line in [regex]::Matches($Content, '(?m)^.*(?:\n|$)'))
     {
         if ($line.Length -eq 0) { continue }
         $text = $line.Value.TrimEnd("`r", "`n")
         if ($null -ne $fence)
         {
-            & $markCode $line.Index $line.Length
-            if ($text -match ('^ {0,3}' + [regex]::Escape($fence.Substring(0, 1)) + '{' + $fence.Length + ',}[ \t]*$'))
+            $fenceText = $text
+            if ($fenceQuoteDepth -gt 0)
             {
-                $fence = $null
+                $quote = [regex]::Match($text, '^(?: {0,3}>[ \t]?){' + $fenceQuoteDepth + '}')
+                if ($quote.Success) { $fenceText = $text.Substring($quote.Length) }
+                else { $fence = $null }
             }
+            if ($null -ne $fence)
+            {
+                & $markCode $line.Index $line.Length
+                if ($fenceText -match ('^ {0,3}' + [regex]::Escape($fence.Substring(0, 1)) + '{' + $fence.Length + ',}[ \t]*$'))
+                {
+                    $fence = $null
+                }
+                continue
+            }
+            $paragraph = $false
         }
-        elseif ($text -match '^ {0,3}(`{3,}|~{3,})')
+
+        $quoted = [regex]::Match($text, '^(?<quote>(?: {0,3}>[ \t]?)*)(?<body>.*)$')
+        $body = $quoted.Groups['body'].Value
+        if ($body -match '^ {0,3}(`{3,}|~{3,})')
         {
             $fence = $Matches[1]
+            $fenceQuoteDepth = $quoted.Groups['quote'].Value.Replace(' ', '').Replace("`t", '').Length
+            $paragraph = $false
             & $markCode $line.Index $line.Length
         }
-        elseif ($text -match '^( {4}|\t)')
+        elseif ($body -match '^[ \t]*$')
+        {
+            $paragraph = $false
+        }
+        elseif ($body -match '^ {0,3}#{1,6}(?:[ \t]+|$)')
+        {
+            $paragraph = $false
+        }
+        elseif (-not $paragraph -and $body -match '^( {4}|\t)')
         {
             & $markCode $line.Index $line.Length
+        }
+        else
+        {
+            $paragraph = $true
         }
     }
 
     $blockMask = -join $mask
-    foreach ($span in [regex]::Matches($blockMask, '(?<![\\`])(?:\\\\)*(?<ticks>`+)(?!`)(?:(?!(?<!`)\k<ticks>(?!`))[^\x00])*(?<!`)\k<ticks>(?!`)'))
+    foreach ($span in [regex]::Matches($blockMask, '(?<![\\`])(?:\\\\)*(?<ticks>`+)(?!`)(?:(?!(?<!`)\k<ticks>(?!`)|\r?\n[ \t]*\r?\n)[^\x00])*(?<!`)\k<ticks>(?!`)'))
     {
         if ($Content.Substring($span.Index, $span.Length) -ceq $span.Value)
         {
@@ -56,9 +87,10 @@ function Update-ReadmeMatches
     $mask = Get-ReadmeCodeMask $Content
     $result = [System.Text.StringBuilder]::new()
     $position = 0
-    foreach ($match in [regex]::Matches($mask, $Pattern, $Options))
+    foreach ($match in [regex]::Matches($Content, $Pattern, $Options))
     {
-        if ($Content.Substring($match.Index, $match.Length) -cne $match.Value) { continue }
+        $url = $match.Groups['url']
+        if ($mask[$match.Index] -eq [char]0 -or $mask.Substring($url.Index, $url.Length) -cne $url.Value) { continue }
         [void]$result.Append($Content.Substring($position, $match.Index - $position))
         [void]$result.Append((& $Replacement $match))
         $position = $match.Index + $match.Length
@@ -171,9 +203,9 @@ function Update-PackageReadme
 
         $imageReferences = @{}
         $mask = Get-ReadmeCodeMask $content
-        foreach ($match in [regex]::Matches($mask, ('!\[(?<alt>' + $alt + ')\](?:\[(?<id>[^\]\r\n]*)\]|(?![\[(]))')))
+        foreach ($match in [regex]::Matches($content, ('!\[(?<alt>' + $alt + ')\](?:\[(?<id>[^\]\r\n]*)\]|(?![\[(]))')))
         {
-            if ($content.Substring($match.Index, $match.Length) -cne $match.Value) { continue }
+            if ($mask[$match.Index] -eq [char]0) { continue }
             $id = $match.Groups['id'].Value
             if ($id -eq '') { $id = $match.Groups['alt'].Value }
             if ($id -ne '') { $imageReferences[($id.Trim() -replace '\s+', ' ').ToLowerInvariant()] = $true }
