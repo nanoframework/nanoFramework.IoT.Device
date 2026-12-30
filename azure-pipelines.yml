@@ -83,6 +83,12 @@ steps:
   inputs:
     GitHubToken: $(GitHubToken)
 
+- task: PowerShell@2
+  displayName: Test packaged README image URLs
+  inputs:
+    targetType: 'filePath'
+    filePath: '$(Build.Repository.LocalPath)\nanoFramework.IoT.Device\tests\Update-PackageReadme.Tests.ps1'
+
 # build solutions that need to be build
 - task: PowerShell@2
   displayName: Build and pack solutions
