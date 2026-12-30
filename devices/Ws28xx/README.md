@@ -4,6 +4,8 @@
 
 This binding uses SPI to generate the data signal for compatible addressable LED strips and matrices. For an ESP32-specific alternative using RMT, see [Ws28xx.Esp32](../Ws28xx.Esp32/README.md).
 
+> **WS2808 limitation:** The SPI `Ws2808` implementation currently sends raw RGB bytes without the required pulse encoding and reset interval. Do not use it to drive WS2808 LEDs. On ESP32, use the [RMT-based WS2808 driver](../Ws28xx.Esp32/README.md) instead.
+
 Learn how to connect and exchange data with this device in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html).
 
 To see how to use the binding in code, see the [sample](samples/Program.cs).

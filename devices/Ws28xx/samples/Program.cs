@@ -26,10 +26,10 @@ SpiConnectionSettings settings = new(2, -1)
 using SpiDevice spi = SpiDevice.Create(settings);
 
 #if WS2808
-Ws28xx neo = new Ws2808(spi, Count);
-#else
-Ws28xx neo = new Ws2812b(spi, Count);
+#error The SPI WS2808 driver lacks pulse encoding and reset timing. Use the Ws28xx.Esp32 RMT binding for WS2808 on ESP32.
 #endif
+
+Ws28xx neo = new Ws2812b(spi, Count);
 
 // BenchmarkClearPixel(); uncomment to benchmark
 
@@ -117,14 +117,14 @@ void TheatreChase(Ws28xx neo, Color color, int count, int iterations = 10)
     {
         for (var j = 0; j < 3; j++)
         {
-            for (var k = 0; k < count; k += 3)
+            for (var k = 0; k + j < count; k += 3)
             {
                 img.SetPixel(j + k, 0, color);
             }
 
             neo.Update();
             System.Threading.Thread.Sleep(100);
-            for (var k = 0; k < count; k += 3)
+            for (var k = 0; k + j < count; k += 3)
             {
                 img.SetPixel(j + k, 0, Color.Black);
             }
@@ -185,7 +185,7 @@ void TheaterChaseRainbow(Ws28xx neo, int count)
     {
         for (var j = 0; j < 3; j++)
         {
-            for (var k = 0; k < count; k += 3)
+            for (var k = 0; k + j < count; k += 3)
             {
                 img.SetPixel(k + j, 0, Wheel((k + i) % 255));
             }
@@ -193,7 +193,7 @@ void TheaterChaseRainbow(Ws28xx neo, int count)
             neo.Update();
             System.Threading.Thread.Sleep(100);
 
-            for (var k = 0; k < count; k += 3)
+            for (var k = 0; k + j < count; k += 3)
             {
                 img.SetPixel(k + j, 0, Color.Black);
             }
