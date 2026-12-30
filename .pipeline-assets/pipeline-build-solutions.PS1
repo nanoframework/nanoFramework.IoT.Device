@@ -252,66 +252,41 @@ foreach ($folder in $deviceFolders)
     ### These need to be restored otherwise the build will fail   ###
     #################################################################
 
-    # NFC solutions require the projects on Card solution to be restored too
-    if ($solutionFile.BaseName -eq "M24Sr" -or
-        $solutionFile.BaseName -eq "Mfrc522" -or
-        $solutionFile.BaseName -eq "Pn5180" -or 
-        $solutionFile.BaseName -eq "Pn532")
+    # restore the solution of every other binding that has a project included in this one,
+    # as each project expects its packages in its own binding folder
+    $helperFolders = [Regex]::Matches((Get-Content $solutionFile.FullName -Raw), '"\.\.[\\/](?<folder>[a-zA-Z0-9._]+)[\\/][^"]*\.nfproj"') |
+        ForEach-Object { $_.Groups["folder"].Value } |
+        Where-Object { $_ -ne $folder } |
+        Sort-Object -Unique
+
+    foreach ($helperFolder in $helperFolders)
     {
-        $cardSolution = Get-ChildItem -Path "$env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\Card\" -Include "Card.sln", "Card.slnx" -Recurse |
+        $helperSolution = Get-ChildItem -Path "$env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\$helperFolder\" -Include "$helperFolder.sln", "$helperFolder.slnx" -Recurse |
             Sort-Object @{ Expression = { if ($_.Extension -eq ".sln") { 0 } else { 1 } } }, FullName |
             Select-Object -First 1
 
-        if ($null -eq $cardSolution)
+        if ($null -eq $helperSolution)
         {
-            throw "Couldn't find Card solution (.sln or .slnx)."
+            throw "Couldn't find $helperFolder solution (.sln or .slnx)."
         }
 
-        if ($cardSolution.Extension -eq ".slnx")
+        write-host "##[command] Restoring helper solution '$helperSolution'."
+
+        if ($helperSolution.Extension -eq ".slnx")
         {
-            & "$msbuild" "$cardSolution" /t:Restore /p:RestorePackagesConfig=true
+            & "$msbuild" "$helperSolution" /t:Restore /p:RestorePackagesConfig=true
         }
         else
         {
-            nuget restore $cardSolution
+            nuget restore $helperSolution
         }
 
         if (-not $?)
         {
             "" | Write-Host -ForegroundColor Red
             "*****************************************" | Write-Host -ForegroundColor Red
-            "##[error] >>>ERROR: Couldn't restore helper solution: '$cardSolution'!" | Write-Host -ForegroundColor Red
-            throw "Error restoring helper solution '$cardSolution'"
-        }
-    }
-
-    # Mpu9250 solutions requires Ak8963
-    if ($solutionFile.BaseName -eq "Mpu9250")
-    {
-        $ak8963Solution = Get-ChildItem -Path "$env:BUILD_SOURCESDIRECTORY\nanoFramework.IoT.Device\devices\Ak8963\" -Include "Ak8963.sln", "Ak8963.slnx" -Recurse |
-            Sort-Object @{ Expression = { if ($_.Extension -eq ".sln") { 0 } else { 1 } } }, FullName |
-            Select-Object -First 1
-
-        if ($null -eq $ak8963Solution)
-        {
-            throw "Couldn't find Ak8963 solution (.sln or .slnx)."
-        }
-
-        if ($ak8963Solution.Extension -eq ".slnx")
-        {
-            & "$msbuild" "$ak8963Solution" /t:Restore /p:RestorePackagesConfig=true
-        }
-        else
-        {
-            nuget restore $ak8963Solution
-        }
-
-        if (-not $?)
-        {
-            "" | Write-Host -ForegroundColor Red
-            "*****************************************" | Write-Host -ForegroundColor Red
-            "##[error] >>>ERROR: Couldn't restore helper solution: '$ak8963Solution'!" | Write-Host -ForegroundColor Red
-            throw "Error restoring helper solution '$ak8963Solution'"
+            "##[error] >>>ERROR: Couldn't restore helper solution: '$helperSolution'!" | Write-Host -ForegroundColor Red
+            throw "Error restoring helper solution '$helperSolution'"
         }
     }
 

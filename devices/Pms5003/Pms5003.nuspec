@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
+  <metadata>
+    <id>nanoFramework.Iot.Device.Pms5003</id>
+    <version>$version$</version>
+    <title>nanoFramework.Iot.Device.Pms5003</title>
+    <authors>nanoframework</authors>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <license type="file">LICENSE.md</license>
+    <releaseNotes></releaseNotes>
+    <readme>docs\README.md</readme>
+    <developmentDependency>false</developmentDependency>
+    <projectUrl>https://github.com/nanoframework/nanoFramework.IoT.Device</projectUrl>
+    <icon>images\nf-logo.png</icon>
+    <repository type="git" url="https://github.com/nanoframework/nanoFramework.IoT.Device"
+      commit="$commit$" />
+    <copyright>Copyright (c) .NET Foundation and Contributors</copyright>
+    <description>Plantower PMS5003 particulate-matter sensor over UART for .NET nanoFramework.</description>
+    <summary>Plantower PMS5003 particulate-matter sensor over UART</summary>
+    <tags>nanoFramework C# csharp netnf Plantower PMS5003 particulate matter air quality</tags>
+    <dependencies>
+      <group targetFramework=".NETnanoFramework1.0">
+        <dependency id="nanoFramework.CoreLibrary" version="2.0.0-preview.149" />
+        <dependency id="nanoFramework.Runtime.Events" version="2.0.0-preview.26" />
+        <dependency id="nanoFramework.System.IO.Ports" version="2.0.0-preview.53" />
+        <dependency id="nanoFramework.System.IO.Streams" version="2.0.0-preview.38" />
+        <dependency id="nanoFramework.System.Text" version="2.0.0-preview.58" />
+        <dependency id="nanoFramework.System.Device.Model" version="2.0.0-preview.147" />
+      </group>
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="bin\Release\Iot.Device.Pms5003.dll" target="lib\netnano1.0\Iot.Device.Pms5003.dll" />
+    <file src="bin\Release\Iot.Device.Pms5003.pdb" target="lib\netnano1.0\Iot.Device.Pms5003.pdb" />
+    <file src="bin\Release\Iot.Device.Pms5003.pdbx" target="lib\netnano1.0\Iot.Device.Pms5003.pdbx" />
+    <file src="bin\Release\Iot.Device.Pms5003.pe" target="lib\netnano1.0\Iot.Device.Pms5003.pe" />
+    <file src="bin\Release\Iot.Device.Pms5003.xml" target="lib\netnano1.0\Iot.Device.Pms5003.xml" />
+    <file src="README.md" target="docs\" />
+    <file src="..\..\assets\nf-logo.png" target="images" />
+    <file src="..\..\LICENSE.md" target="" />
+  </files>
+</package>

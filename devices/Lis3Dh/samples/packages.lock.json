@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "dependencies": {
+    ".NETnanoFramework,Version=v1.0": {
+      "nanoFramework.CoreLibrary": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.149, 2.0.0-preview.149]",
+        "resolved": "2.0.0-preview.149",
+        "contentHash": "pcXcvNJiWW5Qlu4stFC3rqU2rLE8PMOZHTMBuWVEsURhNYZabSzv8Tf4iIa0wY/Mvs6/pPMWB4aX+C0IhhGHuQ=="
+      },
+      "nanoFramework.Hardware.Esp32": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.25, 2.0.0-preview.25]",
+        "resolved": "2.0.0-preview.25",
+        "contentHash": "Jlj4teZdagbnjBZtb/ADZJwgiWvo2tOxedXBzm4z3clCOYpQcJ2aVuYd9WWiw9mOZpoETr+3YSz0TGa+pAPUlw=="
+      },
+      "nanoFramework.System.Buffers.Binary.BinaryPrimitives": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.147, 2.0.0-preview.147]",
+        "resolved": "2.0.0-preview.147",
+        "contentHash": "JQMT+xVCV58v7AdSMM756aW5jVKBRP49bHv01t89eOdfz9GZFK4aoUNfyD/5ZVh9y1FQhrT9tYj7GfjZvQktuw=="
+      },
+      "nanoFramework.System.Device.Gpio": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.35, 2.0.0-preview.35]",
+        "resolved": "2.0.0-preview.35",
+        "contentHash": "n2MPYBvngmKX+Kw76tw4bl2SfcltDWfOJv9OWwI1t5KPG1IOSEP0zOrrNjkxhS7ZU/Xtdv5afzexuXwIU/FMGw=="
+      },
+      "nanoFramework.System.Device.I2c": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.23, 2.0.0-preview.23]",
+        "resolved": "2.0.0-preview.23",
+        "contentHash": "kaLOKwLawaVBXUJDSBIKWQrWcFOaFGxMcove1FwYZS1Xb+ygURZdTqH5F+2KT/zAAPYDPDDBwWFoFTI/1CbTbw=="
+      },
+      "nanoFramework.System.Math": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.49, 2.0.0-preview.49]",
+        "resolved": "2.0.0-preview.49",
+        "contentHash": "ddMfkHv0FkfrMpFnxs0/j43wAHmBQjEFlYTW0aQKS9dlmbgpuqJQGnixpQUwdvYv847OCGmUUyxcBNrClce1rg=="
+      },
+      "nanoFramework.System.Numerics": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.147, 2.0.0-preview.147]",
+        "resolved": "2.0.0-preview.147",
+        "contentHash": "yBvsOBQjR45FxqJHduIduOamilL4zfrXIonSGNCP5YeS/08T+JuDZpT0J2KHu45OKZGgW/7qgjxYB23me6nmdA=="
+      }
+    }
+  }
+}

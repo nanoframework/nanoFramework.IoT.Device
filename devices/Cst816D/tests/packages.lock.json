@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "dependencies": {
+    ".NETnanoFramework,Version=v1.0": {
+      "nanoFramework.CoreLibrary": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.149, 2.0.0-preview.149]",
+        "resolved": "2.0.0-preview.149",
+        "contentHash": "pcXcvNJiWW5Qlu4stFC3rqU2rLE8PMOZHTMBuWVEsURhNYZabSzv8Tf4iIa0wY/Mvs6/pPMWB4aX+C0IhhGHuQ=="
+      },
+      "nanoFramework.Graphics.Core": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.54, 2.0.0-preview.54]",
+        "resolved": "2.0.0-preview.54",
+        "contentHash": "ff4OweZPYC9M1bhkvsaw/xwnr1h72YuNk56eRjXkwthe2DhCsTf3QSvdPn0wbfmjm94wBe2LO6GcKSovwoGcZg=="
+      },
+      "nanoFramework.System.Device.I2c": {
+        "type": "Direct",
+        "requested": "[2.0.0-preview.23, 2.0.0-preview.23]",
+        "resolved": "2.0.0-preview.23",
+        "contentHash": "kaLOKwLawaVBXUJDSBIKWQrWcFOaFGxMcove1FwYZS1Xb+ygURZdTqH5F+2KT/zAAPYDPDDBwWFoFTI/1CbTbw=="
+      },
+      "nanoFramework.TestFramework": {
+        "type": "Direct",
+        "requested": "[4.0.0-preview.64, 4.0.0-preview.64]",
+        "resolved": "4.0.0-preview.64",
+        "contentHash": "cySRwBDPdjowdBd3QStySByGdWTTpBwdWOM/wXRErgbUNSrI9Sfqv4m0y9o966f5zLR8YAyh7K79GbF20YQkrw=="
+      }
+    }
+  }
+}

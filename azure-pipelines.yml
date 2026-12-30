@@ -94,7 +94,7 @@ steps:
   env:
     MY_GITHUBTOKEN: $(GitHubToken)
 
-- task: CopyFiles@1
+- task: CopyFiles@2
   condition: succeeded()
   displayName: Collecting deployable artifacts
   inputs:

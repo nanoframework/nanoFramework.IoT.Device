@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
+  <metadata>
+    <id>nanoFramework.Iot.Device.LoRa</id>
+    <version>$version$</version>
+    <title>nanoFramework.Iot.Device.LoRa</title>
+    <authors>nanoframework</authors>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <license type="file">LICENSE.md</license>
+    <releaseNotes>
+    </releaseNotes>
+    <readme>docs\README.md</readme>
+    <developmentDependency>false</developmentDependency>
+    <projectUrl>https://github.com/nanoframework/nanoFramework.IoT.Device</projectUrl>
+    <icon>images\nf-logo.png</icon>
+    <repository type="git" url="https://github.com/nanoframework/nanoFramework.IoT.Device" commit="$commit$" />
+    <copyright>Copyright (c) .NET Foundation and Contributors</copyright>
+    <description>This package includes the LoRa binding Iot.Device.LoRa for .NET nanoFramework C# projects.</description>
+    <summary>Iot.Device.LoRa assembly for .NET nanoFramework C# projects</summary>
+    <tags>nanoFramework C# csharp netmf netnf Iot.Device.LoRa LoRa SX1262</tags>
+    <dependencies>
+      <group targetFramework=".NETnanoFramework1.0">
+        <dependency id="nanoFramework.CoreLibrary" version="2.0.0-preview.149" />
+        <dependency id="nanoFramework.Runtime.Events" version="2.0.0-preview.26" />
+        <dependency id="nanoFramework.System.Buffers.Binary.BinaryPrimitives" version="2.0.0-preview.147" />
+        <dependency id="nanoFramework.System.Device.Gpio" version="2.0.0-preview.35" />
+        <dependency id="nanoFramework.System.Device.Spi" version="2.0.0-preview.35" />
+      </group>
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="LoRa\bin\Release\Iot.Device.LoRa.dll" target="lib\netnano1.0\Iot.Device.LoRa.dll" />
+    <file src="LoRa\bin\Release\Iot.Device.LoRa.pdb" target="lib\netnano1.0\Iot.Device.LoRa.pdb" />
+    <file src="LoRa\bin\Release\Iot.Device.LoRa.pdbx" target="lib\netnano1.0\Iot.Device.LoRa.pdbx" />
+    <file src="LoRa\bin\Release\Iot.Device.LoRa.pe" target="lib\netnano1.0\Iot.Device.LoRa.pe" />
+    <file src="LoRa\bin\Release\Iot.Device.LoRa.xml" target="lib\netnano1.0\Iot.Device.LoRa.xml" />
+    <file src="README.md" target="docs\" />
+    <file src="..\..\assets\nf-logo.png" target="images" />
+    <file src="..\..\LICENSE.md" target="" />
+  </files>
+</package>
