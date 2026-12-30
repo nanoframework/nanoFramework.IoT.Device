@@ -30,7 +30,7 @@ namespace Iot.Device.Ds18b20.Samples
         {
             using OneWireHost oneWire = new OneWireHost();
 
-            Ds18b20 ds18b20 = new Ds18b20(oneWire, null, false, TemperatureResolution.VeryHigh);
+            Ds18b20 ds18b20 = new Ds18b20(oneWire, null, true, TemperatureResolution.VeryHigh);
 
             if (ds18b20.Initialize())
             {
@@ -75,9 +75,10 @@ namespace Iot.Device.Ds18b20.Samples
                         for (int index = 0; index < ds18b20.AddressNet.Length; index++)
                         {
                             ds18b20.Address = ds18b20.AddressNet[index];
-                            if (ds18b20.TryReadTemperature(out var currentTemperature))
+                            if (!ds18b20.TryReadTemperature(out var currentTemperature))
                             {
-                                break;
+                                Debug.WriteLine("Can't read sensor temperature.");
+                                continue;
                             }
 
                             string devAddrStr = "";
