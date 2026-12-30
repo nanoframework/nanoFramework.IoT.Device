@@ -64,7 +64,7 @@ namespace Iot.Device.AtModem.Sms
         /// <param name="index">The index of the SMS to read.</param>
         /// <param name="smsTextFormat">The SMS text format (PDU or Text).</param>
         /// <returns>A <see cref="ModemResponse"/> containing the read SMS.
-        /// If success, Result will contain a <see cref="DTOs.Sms"/> class.</returns>
+        /// If success, Result will contain a <see cref="DTOs.Sms"/> class; otherwise, ErrorMessage describes the failure.</returns>
         ModemResponse ReadSms(int index, SmsTextFormat smsTextFormat);
 
         /// <summary>
@@ -87,7 +87,7 @@ namespace Iot.Device.AtModem.Sms
         /// </summary>
         /// <param name="smsStatus">The SMS status to filter the messages.</param>
         /// <returns>A <see cref="ModemResponse"/> containing the list of SMS messages.
-        /// If success, Result will contain a <see cref="ArrayList"/> class of <see cref="SmsWithIndex"/>.</returns>
+        /// If success, Result will contain a <see cref="ArrayList"/> of <see cref="SmsWithIndex"/>; otherwise, ErrorMessage describes the failure.</returns>
         ModemResponse ListSmss(SmsStatus smsStatus);
 
         /// <summary>

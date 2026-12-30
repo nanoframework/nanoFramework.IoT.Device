@@ -178,9 +178,13 @@ namespace Iot.Device.AtModem.Sms
             switch (smsTextFormat)
             {
                 case SmsTextFormat.PDU:
-                    AtResponse pduResponse = ModemBase.Channel.SendCommandReadMultiline($"AT+CMGR={index},0", null);
+                    AtResponse pduResponse = ModemBase.Channel.SendCommandReadMultiline($"AT+CMGR={index}", null);
+                    if (!pduResponse.Success)
+                    {
+                        return ModemResponse.ResultError(pduResponse.FinalResponse ?? "SMS read command failed.");
+                    }
 
-                    if (pduResponse.Success)
+                    if (pduResponse.Intermediates.Count >= 2)
                     {
                         string line1 = (string)pduResponse.Intermediates[0];
                         ////var line1Match = Regex.Match(line1, @"\+CMGR:\s(?<status>\d),(""(?<alpha>\w*)"")*,(?<length>\d+)");                        
@@ -219,9 +223,13 @@ namespace Iot.Device.AtModem.Sms
 
                     break;
                 case SmsTextFormat.Text:
-                    AtResponse textResponse = ModemBase.Channel.SendCommandReadMultiline($"AT+CMGR={index},0", null);
+                    AtResponse textResponse = ModemBase.Channel.SendCommandReadMultiline($"AT+CMGR={index}", null);
+                    if (!textResponse.Success)
+                    {
+                        return ModemResponse.ResultError(textResponse.FinalResponse ?? "SMS read command failed.");
+                    }
 
-                    if (textResponse.Success && textResponse.Intermediates.Count > 0)
+                    if (textResponse.Intermediates.Count > 0)
                     {
                         string line = (string)textResponse.Intermediates[0];
                         ////var match = Regex.Match(line, @"\+CMGR:\s""(?<status>[A-Z\s]+)"",""(?<sender>\+\d+)"",,""(?<received>(?<year>\d\d)/(?<month>\d\d)/(?<day>\d\d),(?<hour>\d\d):(?<minute>\d\d):(?<second>\d\d)(?<zone>[-+]\d\d))""");
@@ -250,25 +258,26 @@ namespace Iot.Device.AtModem.Sms
                     throw new NotSupportedException("The format is not supported");
             }
 
-            return ModemResponse.ResultError();
+            return ModemResponse.ResultError("Unexpected SMS read response.");
         }
 
         /// <inheritdoc/>
         public virtual ModemResponse GetSmsMessageFormat()
         {
             AtResponse response = ModemBase.Channel.SendCommandReadSingleLine($"AT+CMGF?", "+CMGF:");
-
-            if (response.Success)
+            if (!response.Success)
             {
-                string line = response.Intermediates.Count > 0 ? (string)response.Intermediates[0] : string.Empty;
-                if (line.StartsWith("+CMGF: "))
-                {
-                    int format = int.Parse(line.Substring(7));
-                    return ModemResponse.ResultSuccess((SmsTextFormat)format);
-                }
+                return ModemResponse.ResultError(response.FinalResponse == "OK" ? "Unexpected SMS format response." : response.FinalResponse ?? "SMS format query failed.");
             }
 
-            return ModemResponse.ResultError();
+            string line = response.Intermediates.Count > 0 ? (string)response.Intermediates[0] : string.Empty;
+            if (line.StartsWith("+CMGF: "))
+            {
+                int format = int.Parse(line.Substring(7));
+                return ModemResponse.ResultSuccess((SmsTextFormat)format);
+            }
+
+            return ModemResponse.ResultError("Unexpected SMS format response.");
         }
 
         /// <inheritdoc/>
@@ -285,17 +294,22 @@ namespace Iot.Device.AtModem.Sms
             var formatResponse = GetSmsMessageFormat();
             if (!formatResponse.IsSuccess)
             {
-                return ModemResponse.ResultError();
+                return ModemResponse.ResultError(formatResponse.ErrorMessage);
             }
 
             AtResponse response;
             if ((SmsTextFormat)formatResponse.Result == SmsTextFormat.Text)
             {
-                response = ModemBase.Channel.SendCommandReadMultiline($"AT+CMGL=\"{SmsStatusHelpers.ToString(smsStatus)}\",0", null, TimeSpan.FromSeconds(20));
+                response = ModemBase.Channel.SendCommandReadMultiline($"AT+CMGL=\"{SmsStatusHelpers.ToString(smsStatus)}\"", null, TimeSpan.FromSeconds(20));
             }
             else
             {
-                response = ModemBase.Channel.SendCommandReadMultiline($"AT+CMGL={(int)smsStatus},0", null, TimeSpan.FromSeconds(20));
+                response = ModemBase.Channel.SendCommandReadMultiline($"AT+CMGL={(int)smsStatus}", null, TimeSpan.FromSeconds(20));
+            }
+
+            if (!response.Success)
+            {
+                return ModemResponse.ResultError(response.FinalResponse ?? "SMS listing command failed.");
             }
 
             ArrayList smss = new ArrayList();
