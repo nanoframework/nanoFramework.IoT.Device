@@ -14,31 +14,28 @@ Learn about this binding's technologies in the .NET nanoFramework [I2C guide](ht
 
 ### Related Devices
 
-- [Adafruit PiOLED - 128x32 Monochrome OLED Add-on for Raspberry Pi](https://www.adafruit.com/product/3527)
 - [HiLetgo 1.3" SPI 128x64 SSH1106 OLED LCD Display LCD](https://www.amazon.com/HiLetgo-128x64-SSH1106-Display-Arduino/dp/B01N1LZT8L/ref=sr_1_2?crid=C88G1YX0AN3Q&dchild=1&keywords=ssh1106&qid=1634064423&sr=8-2)
 - [SunFounder 0.96" Inch Blue I2C IIC Serial 128x64 OLED LCD LED SSD1306 Modul](https://www.amazon.com/SunFounder-SSD1306-Arduino-Raspberry-Display/dp/B014KUB1SA)
 - [Diymall 0.96" Inch Blue and Yellow I2c IIC Serial Oled LCD LED Module 12864 128X64 for Arduino Display Raspberry PI 51 Msp420 Stim32 SCR](https://www.amazon.com/Diymall-Yellow-Arduino-Display-Raspberry/dp/B00O2LLT30)
 
 ## Board
 
-Address on the I2C bus: Ssd1306.DefaultI2cAddress 0x3C
+The SSD1306 I2C addresses are `Ssd1306.DefaultI2cAddress` (0x3C) and `Ssd1306.SecondaryI2cAddress` (0x3D). Check your module's documentation for its address and pinout.
 
-![Connection schematics](./Ssd1306_I2c_PiOled.png)
+The following diagram shows an example I2C connection between an ESP32 and an SSD1306 module. This module has a different pin layout from the seven-pin module in the table below.
 
-Version with 7-pin I2C/SPI
+![Example SSD1306 I2C connection to an ESP32](./Ssd1306_OLED_128x64_I2C_SPI.png)
 
-Address on the I2C bus: Ssd1306.SecondaryI2cAddress 0x3D
+### Seven-pin I2C/SPI module
 
-Connecting resistors:
+Some modules can be configured for I2C or SPI using resistors:
 
 - I2C — R1, R4, R8;
 - SPI — R3, R4.
 
-For only I2C
+For I2C, check the module's resistor configuration:
 
-![Ssd1306 I2C/SPI back](https://raw.githubusercontent.com/nanoframework/nanoFramework.IoT.Device/develop/devices/Ssd13xx/Ssd1306_I2C_SPI_back.jpg)
-
-![Connection schematics](https://raw.githubusercontent.com/nanoframework/nanoFramework.IoT.Device/develop/devices/Ssd13xx/Ssd1306_OLED_128x64_I2C_SPI.png)
+![SSD1306 I2C/SPI module back](./Ssd1306_I2C_SPI_back.jpg)
 
 ### Connection table
 
@@ -54,7 +51,7 @@ For only I2C
 
 ## Binding Notes
 
-This binding currently only supports commands and raw data.  Eventually, the plan is to create a graphics library that can send text and images to the device. So this library is just a start and you'll find in the [sample](./samples) more advance commands.
+The binding supports controller commands and drawing pixels, lines, shapes, bitmaps, and text. Drawing methods update an internal buffer; call `Display()` to send it to the display. See the [sample](./samples/) for examples.
 
 The following connection types are supported by this binding.
 
@@ -79,43 +76,43 @@ There are two groups of drawing methods.
     - ````DrawDirectAligned(...)````: overwrites screen buffer with given content
     - ````ClearDirectAligned(...)````: clears out (with 0x00) given part of screen buffer
 
-    These methods allow faster (~100 times) display access but with some constraints.
-    - bitmaps handed over here must be in appropriate format (see SSD13xx docs for "GDDRAM" and "Horizontal addressing mode").
-    - no bit operations occure with existing buffer data (with pixels drawn via other means), the new data will overwrite the pixels "below" newly drawed content.
-    - the "y" coordinate and the bitmap height must be byte aligned with screen buffer (again, see above docs)
+    These methods copy or clear whole bytes in the screen buffer, with some constraints:
+    - Bitmaps must use the display buffer's vertical, 1-bit-per-pixel format.
+    - Existing buffer data in the affected area is overwritten, including pixels drawn by other methods.
+    - The `y` coordinate and bitmap height must be multiples of eight pixels.
+    - For `DrawDirectAligned`, the buffer length must be `width * height / 8` bytes.
 
-The use of two groups can be freely mixed (e.g. display text via ````DrawString(...)```` and displaying an image below via ````DrawDirectAligned(...)````)
+The two groups can be mixed (for example, draw text with `DrawString(...)` and an image below it with `DrawDirectAligned(...)`). Call `Display()` after drawing to update the screen.
 
 Examples for 1. can be found in ````samples```` folder.
 
-Example for 2. follows here.
+The following example draws and clears a 16-by-16-pixel block using the aligned methods. Select the bus and address for your display. On ESP32, configure the I2C pins before creating the device, as shown in the [sample](./samples/).
 
 ````csharp
-// There are superb online helpers like the one below which are able to
-// create an appropriate byte array from an image in code use ready format.
-// https://www.mischianti.org/images-to-byte-array-online-converter-cpp-arduino/
-// On the site above use these settings to get bytes needed here:
-// - "plain bytes"
-// - "vertical - 1 bit per pixel"
-var buffer = new byte[] { ... }; 
-var width = 16;
-var height = 16;
+using System.Device.I2c;
+using System.Threading;
+using Iot.Device.Ssd13xx;
 
-// instantiation example
-var ssd1306 = new Ssd1306(
-    I2cDevice.Create(
-        new I2cConnectionSettings(
-            1, 
-            Ssd1306.DefaultI2cAddress, 
-            I2cBusSpeed.FastMode)), 
-    Ssd13xx.DisplayResolution.OLED128x64);
+int x = 0;
+int y = 0;
+int width = 16;
+int height = 16;
+byte[] buffer = new byte[width * height / 8];
+for (int i = 0; i < buffer.Length; i++)
+{
+    buffer[i] = 0xFF;
+}
 
-// this line sends the image data to the screen
-ssd1306.DrawDirectAligned(x, y, width, height, buffer);
+I2cDevice i2cDevice = I2cDevice.Create(new I2cConnectionSettings(1, Ssd1306.DefaultI2cAddress));
+using (Ssd1306 ssd1306 = new Ssd1306(i2cDevice, Ssd13xx.DisplayResolution.OLED128x64))
+{
+    ssd1306.DrawDirectAligned(x, y, width, height, buffer);
+    ssd1306.Display();
+    Thread.Sleep(2000);
 
-// this one wipes its place to blank
-ssd1306.ClearDirectAligned(x, y, width, height);
-
+    ssd1306.ClearDirectAligned(x, y, width, height);
+    ssd1306.Display();
+}
 ````
 
 To display double byte fonts (for example fonts of Asian languages) you have to set the font to `DoubleByteFont()`, like this:
