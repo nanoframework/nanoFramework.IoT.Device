@@ -35,6 +35,7 @@ For other devices like STM32, please make sure you're using the preset pins for 
 ```csharp
 // bus id on the MCU
 const int busId = 1;
+Pressure defaultSeaLevelPressure = WeatherHelper.MeanSeaLevel;
 I2cConnectionSettings i2cSettings = new(busId, Bme280.DefaultI2cAddress);
 using I2cDevice i2cDevice = I2cDevice.Create(i2cSettings);
 using Bme280 bme80 = new Bme280(i2cDevice)
@@ -59,7 +60,7 @@ Debug.WriteLine($"Altitude: {altValue.Meters:0.##}m");
 Debug.WriteLine($"Relative humidity: {readResult.Humidity?.Percent:0.#}%");
 ```
 
-### BMP680
+### BME680
 
 ```csharp
 // The I2C bus ID on the MCU
@@ -109,7 +110,7 @@ You also have 3 examples on how to use this device binding are available in the 
 
 The following fritzing diagram illustrates one way to wire up the BMP280 with an MCU like ESP32 using I2C:
 
-![ESP32 Breadboard diagram](./rpi-bmp280_i2c.png)
+![ESP32 Breadboard diagram](./esp32-bmp280_i2c.png)
 
 General:
 
