@@ -104,7 +104,7 @@ private static void NotificationWhenValueHasChanged()
 
 3. Using alarms - alarm is a mode when sensor has value either higher or lower than defined tresholds.
 
-The alarm example sets `TemperatureResolution` to `VeryHigh` before each conversion so the wait covers every sensor on a bus with mixed resolutions. This only changes the binding's wait time in these locations; it does not write the resolution to the sensors.
+The alarm example uses the highest discovered sensor resolution to choose the conversion wait for the whole bus. If a sensor's configuration cannot be read, it skips that sensor's alarm setup and uses the longest wait. The wait setting does not change the sensors' resolutions. Restart the example if sensors are added or their resolutions change.
 
 ```csharp
 private static void UsingAlarms()
@@ -112,6 +112,7 @@ private static void UsingAlarms()
     using OneWireHost oneWire = new OneWireHost();
 
     Ds18b20 ds18b20 = new Ds18b20(oneWire, null, true, TemperatureResolution.VeryHigh);
+    TemperatureResolution busResolution = TemperatureResolution.VeryLow;
 
     if (ds18b20.Initialize())
     {
@@ -127,7 +128,18 @@ private static void UsingAlarms()
 
             Console.WriteLine("18b20-" + i.ToString("X2") + " " + devAddrStr);
 
-            ds18b20.ConfigurationRead(false);
+            if (!ds18b20.ConfigurationRead(false))
+            {
+                System.Diagnostics.Debug.WriteLine("Can't read configuration for sensor " + devAddrStr + "; skipping alarm setup.");
+                busResolution = TemperatureResolution.VeryHigh;
+                continue;
+            }
+
+            if ((byte)ds18b20.TemperatureResolution > (byte)busResolution)
+            {
+                busResolution = ds18b20.TemperatureResolution;
+            }
+
             Console.WriteLine("Alarm set-points before changes:");
             Console.WriteLine("Hi alarm = " + ds18b20.TemperatureHighAlarm.DegreesCelsius + " C");
             Console.WriteLine("Lo alarm = " + ds18b20.TemperatureLowAlarm.DegreesCelsius + " C");
@@ -152,13 +164,13 @@ private static void UsingAlarms()
             Console.WriteLine("LoopRead " + loopRead);
 
             // Allow enough conversion time for every sensor on the bus.
-            ds18b20.TemperatureResolution = TemperatureResolution.VeryHigh;
+            ds18b20.TemperatureResolution = busResolution;
             if (ds18b20.SearchForAlarmCondition())
             {
                 for (int index = 0; index < ds18b20.AddressNet.Length; index++)
                 {
                     ds18b20.Address = ds18b20.AddressNet[index];
-                    ds18b20.TemperatureResolution = TemperatureResolution.VeryHigh;
+                    ds18b20.TemperatureResolution = busResolution;
                     if (!ds18b20.TryReadTemperature(out var currentTemperature))
                     {
                         System.Diagnostics.Debug.WriteLine("Can't read sensor temperature.");
