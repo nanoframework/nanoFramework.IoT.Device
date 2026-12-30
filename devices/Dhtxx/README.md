@@ -72,7 +72,7 @@ using (Dht11 dht = new Dht11(pin))
 
 ### I2C
 
-Both DHT10 and DHT12 support I2C. This example uses a DHT12; for a DHT10, use `Dht10` and `Dht10.DefaultI2cAddress` instead. Set the bus number for your board.
+Both DHT10 and DHT12 support I2C. This example uses a DHT12. For a DHT10, use `Dht10` and `Dht10.DefaultI2cAddress` instead, and follow the DHT10 guidance below. Set the bus number for your board.
 
 On ESP32, install the `nanoFramework.Hardware.Esp32` NuGet package and configure the I2C pins before creating the `I2cDevice`. For example, for I2C bus 1:
 
@@ -116,9 +116,20 @@ using (Dht12 dht = new Dht12(device))
 }
 ```
 
+For DHT10, each property read starts a separate measurement. When adapting the example, wait two seconds between the temperature and humidity reads as well as between loop iterations:
+
+```csharp
+var temperature = dht.Temperature;
+bool temperatureReadSuccessful = dht.IsLastReadSuccessful;
+Thread.Sleep(2000);
+var humidity = dht.Humidity;
+```
+
+The two values come from separate measurements. For DHT10, `IsLastReadSuccessful` does not confirm that a measurement is complete: the binding sets it to `true` before reading and does not check the sensor's busy bit. Check values for plausibility before using them, but note that a plausible value alone does not guarantee a completed measurement.
+
 ## Reading and troubleshooting
 
 * Wait approximately two seconds between readings; consult your sensor's datasheet for its measurement interval. Reading more often does not improve accuracy.
-* Check `IsLastReadSuccessful` after each value is read. A failed read should not be treated as a valid measurement. Also check that results are within a plausible range, such as 0–100% relative humidity.
+* Check `IsLastReadSuccessful` after each value is read, keeping the DHT10 limitation above in mind. A failed read should not be treated as a valid measurement. Also check that results are within a plausible range, such as 0–100% relative humidity.
 * If readings fail or look incorrect, check the wiring, supply voltage, GPIO or I2C pins, pull-ups, and sensor class. Keep wires short and minimize electrical interference.
 * The single-wire protocol requires precise timing. Try a Release build if GPIO readings are unreliable, but note the compatibility limitations above.
