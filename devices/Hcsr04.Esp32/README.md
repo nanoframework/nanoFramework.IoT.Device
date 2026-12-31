@@ -12,7 +12,7 @@ Learn about this binding's technologies in the .NET nanoFramework [GPIO guide](h
 
 ## Usage
 
-In most of the cases, you just need to pass the 2 pins you're going to use: the Echo and Trigger pins.
+Pass the Trigger GPIO number first and the Echo GPIO number second. The example uses GPIO4 for Trigger and GPIO17 for Echo; choose pins supported by your ESP32 board.
 
 ```csharp
 using (var sonar = new Hcsr04(4, 17))
@@ -36,14 +36,15 @@ using (var sonar = new Hcsr04(4, 17))
 
 * HC-SR04
 * Male/Female Jumper Wires
+* A suitable level shifter or two resistors for an Echo voltage divider
 
 ### Circuit
 
-![Fritz diagram](./raspberry_hc-sr04.png)
+| HC-SR04 pin | Connection |
+| --- | --- |
+| VCC | 5 V supply |
+| GND | ESP32 and power supply ground |
+| Trig | GPIO4 in the example (output) |
+| Echo | GPIO17 in the example (input), through level shifting |
 
-* VCC - 5V
-* GND - GND
-* Trig - Any valid GPIO
-* Echo - Any valid GPIO
-
-The fritz diagram above depicts how you should wire your MCU in order to run the program, the resistance for R1 is 1kOhm. (Optional). As the HCSR04 works only with 5V and the MCU are mainly 3.3V, this resistor will help protecting the MCU. Check your MCU to see if the pin is 5V tolerant or not.
+The standard HC-SR04 produces a 5 V Echo signal. **Do not connect Echo directly to an ESP32 GPIO that is not 5 V tolerant.** Use a suitable level shifter or a voltage divider; a single series resistor does not provide level conversion. See the [generic binding's wiring guide](../Hcsr04/README.md#circuit) for a divider example. Check your board's input voltage limits and logic thresholds, and connect the sensor, board, and any external supply grounds together.
