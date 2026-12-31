@@ -87,7 +87,7 @@ namespace Iot.Device.Atecc608
         private const byte VerifyModeExternal = 0x02;
 
         // ECDH output in clear text via response.
-        private const byte EcdhModeOutput = 0x00;
+        private const byte EcdhModeOutput = 0x0C;
 
         // ECC P256 sizes.
         private const int EccPublicKeySize = 64;
@@ -791,7 +791,7 @@ namespace Iot.Device.Atecc608
                 throw new ArgumentException("Public key must be 64 bytes (X + Y).", nameof(otherPublicKey));
             }
 
-            // ECDH command: mode=0x00 (output in clear), param2=key slot, data=64-byte public key.
+            // ECDH command: explicit output-buffer mode, param2=key slot, data=64-byte public key.
             byte[] secret = ExecuteCommand(Atecc608Command.Ecdh, EcdhModeOutput, (ushort)keySlot, otherPublicKey, 75);
 
             if (secret.Length != EcdhSecretSize)
@@ -1031,7 +1031,7 @@ namespace Iot.Device.Atecc608
         /// <param name="param1">The first parameter byte.</param>
         /// <param name="param2">The second parameter (2 bytes, little-endian).</param>
         /// <param name="data">Optional command data payload.</param>
-        /// <param name="executionTimeMs">Maximum execution time to wait before reading the response.</param>
+        /// <param name="executionTimeMs">Maximum execution time while polling for the response.</param>
         /// <returns>The response data (excluding count byte and CRC).</returns>
         private byte[] ExecuteCommand(Atecc608Command command, byte param1, ushort param2, byte[] data, int executionTimeMs)
         {
@@ -1095,10 +1095,26 @@ namespace Iot.Device.Atecc608
             }
             else
             {
+                // Wait for the default-divider execution time, then allow a polling window
+                // for scheduling and divider variation. Never resend the command.
                 Thread.Sleep(executionTimeMs);
-                rawResponse = new byte[MaxResponseSize];
-                _i2cDevice.Read(rawResponse);
-                responseCount = rawResponse[0];
+                int elapsedMs = 0;
+                while (elapsedMs <= 500)
+                {
+                    rawResponse = new byte[MaxResponseSize];
+                    I2cTransferResult readResult = _i2cDevice.Read(rawResponse);
+                    if (readResult.Status == I2cTransferStatus.FullTransfer)
+                    {
+                        responseCount = rawResponse[0];
+                        if (responseCount >= 4 && responseCount <= MaxResponseSize)
+                        {
+                            break;
+                        }
+                    }
+
+                    Thread.Sleep(10);
+                    elapsedMs += 10;
+                }
             }
 
             if (rawResponse == null || responseCount < 4 || responseCount > MaxResponseSize)

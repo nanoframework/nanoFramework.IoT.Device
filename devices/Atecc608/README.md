@@ -301,6 +301,7 @@ atecc.Wake();
 Atecc608TrustGoCertificateChain chain = atecc.ReadTrustGoCertificateChain();
 
 byte[] deviceCertificate = chain.DeviceCertificate;
+byte[] devicePublicKey = chain.DevicePublicKey;
 byte[] signerCertificate = chain.SignerCertificate;
 byte[] rootCertificate = chain.RootCertificate;
 
@@ -332,8 +333,7 @@ The slot-0 private key cannot be exported or collected as a file. To prove that 
 atecc.Wake();
 byte[] digest = atecc.ComputeSha256(new byte[] { 0x54, 0x65, 0x73, 0x74 });
 byte[] signature = atecc.SignDigest(0, digest);
-bool keyMatchesCertificate =
-    atecc.VerifyDigest(atecc.GetPublicKey(0), digest, signature);
+bool keyMatchesCertificate = atecc.VerifyDigest(chain.DevicePublicKey, digest, signature);
 atecc.Sleep();
 ```
 

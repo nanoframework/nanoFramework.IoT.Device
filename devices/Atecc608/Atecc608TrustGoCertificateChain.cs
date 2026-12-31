@@ -21,6 +21,11 @@ namespace Iot.Device.Atecc608
         public byte[] DeviceCertificate { get; }
 
         /// <summary>
+        /// Gets the 64-byte P-256 public point embedded in the device certificate.
+        /// </summary>
+        public byte[] DevicePublicKey { get; }
+
+        /// <summary>
         /// Gets the DER-encoded Microchip signer certificate.
         /// </summary>
         public byte[] SignerCertificate { get; }
@@ -33,11 +38,13 @@ namespace Iot.Device.Atecc608
         internal Atecc608TrustGoCertificateChain(
             byte deviceTemplateId,
             byte[] deviceCertificate,
+            byte[] devicePublicKey,
             byte[] signerCertificate,
             byte[] rootCertificate)
         {
             DeviceTemplateId = deviceTemplateId;
             DeviceCertificate = deviceCertificate;
+            DevicePublicKey = devicePublicKey;
             SignerCertificate = signerCertificate;
             RootCertificate = rootCertificate;
         }

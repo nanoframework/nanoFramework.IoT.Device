@@ -117,6 +117,24 @@ namespace Iot.Device.Atecc608.Tests
             Assert.IsTrue(Contains(certificate, ToAscii("Crypto Authentication Signer ABCD")));
         }
 
+        [TestMethod]
+        public void TrustGoCertificateUsesMaximumDateForUnlimitedValidity()
+        {
+            byte[] publicKey = new byte[64];
+            byte[] serial = new byte[16];
+            byte[] compressed = CreateCompressedCertificate(1);
+            compressed[66] &= 0xE0;
+            compressed[71] &= 0xCF;
+
+            byte[] certificate = Atecc608TrustGoCertificates.BuildSignerCertificate(
+                publicKey,
+                compressed,
+                serial,
+                "ABCD");
+
+            Assert.IsTrue(Contains(certificate, ToAscii("99991231235959Z")));
+        }
+
         private static byte[] CreateCompressedCertificate(byte templateId)
         {
             byte[] compressed = new byte[72];
