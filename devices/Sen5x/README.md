@@ -14,7 +14,7 @@ Description from its [product page](https://developer.sensirion.com/sensirion-pr
 
 ## Documentation
 
-For the implementation of this library the official [datasheet](https://developer.sensirion.com/fileadmin/user_upload/customers/sensirion/Dokumente/15_Environmental_Sensor_Node/Datasheets/Sensirion_Environmental_Sensor_Node_SEN5x_Datasheet.pdf). Any other documentation can be found on its [product page](https://developer.sensirion.com/sensirion-products/sen5x-environmental-sensor-node/).
+Refer to the official [datasheet](https://sensirion.com/media/documents/6791EFA0/62A1F68F/Sensirion_Datasheet_Environmental_Node_SEN5x.pdf) and [product page](https://developer.sensirion.com/sensirion-products/sen5x-environmental-sensor-node/).
 
 There are three variants at the time of this writing:
 
@@ -23,6 +23,21 @@ There are three variants at the time of this writing:
 * `SEN55-SDN-T`, which outputs: Particulate Matter, Relative Humidity, Temperature, VOC Index, NOx Index
 
 **Note that only the `SEN54-SDN-T` variant has been tested at this time.** Even though the NOx-specific methods have been made available, they have not been tested.
+
+## Wiring
+
+Connect the SEN5x to an I2C bus as follows. The ESP32 pins match the example below; for other boards, use their I2C bus pins.
+
+| SEN5x pin | Signal | Connection |
+| --- | --- | --- |
+| 1 | VDD | Regulated 5 V supply (4.5-5.5 V) |
+| 2 | GND | Board and power supply ground |
+| 3 | SDA | I2C data; GPIO21 on the example ESP32 |
+| 4 | SCL | I2C clock; GPIO22 on the example ESP32 |
+| 5 | SEL | GND to select I2C |
+| 6 | NC | Leave unconnected |
+
+Use a suitable sensor cable and check the connector orientation against the [datasheet](https://sensirion.com/media/documents/6791EFA0/62A1F68F/Sensirion_Datasheet_Environmental_Node_SEN5x.pdf); do not rely on wire colors for an unidentified cable. The sensor requires a 5 V supply, not 3.3 V. Ensure SDA and SCL have appropriate I2C pull-ups to a voltage compatible with both the sensor and board (for example, 3.3 V for a 3.3 V ESP32), and check any pull-ups already present on an adapter. Use a level shifter if signal levels are incompatible.
 
 ## Usage
 
