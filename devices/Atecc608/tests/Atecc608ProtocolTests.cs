@@ -20,9 +20,10 @@ namespace Iot.Device.Atecc608.Tests
         {
             Assert.AreEqual((ushort)0x0011, Atecc608Device.EncodeDataZoneAddress(2, 1));
             Assert.AreEqual((ushort)0x0110, Atecc608Device.EncodeDataZoneAddress(2, 8));
-            Assert.AreEqual((ushort)0x0111, Atecc608Device.EncodeDataZoneAddress(2, 9));
-            Assert.AreEqual((ushort)0x012F, Atecc608Device.EncodeDataZoneAddress(5, 15));
+            Assert.AreEqual((ushort)0x0149, Atecc608Device.EncodeDataZoneAddress(9, 9));
+            Assert.AreEqual((ushort)0x014F, Atecc608Device.EncodeDataZoneAddress(9, 15));
             Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () => Atecc608Device.EncodeDataZoneAddress(16, 0));
+            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () => Atecc608Device.EncodeDataZoneAddress(8, 2048));
         }
 
         [TestMethod]
@@ -140,8 +141,9 @@ namespace Iot.Device.Atecc608.Tests
         [TestMethod]
         public void SelfTestOnlyTreatsSelfTestStatusesAsFailures()
         {
-            Assert.IsTrue(Atecc608Device.IsSelfTestFailureStatus((byte)Atecc608Status.SelfTestError));
-            Assert.IsTrue(Atecc608Device.IsSelfTestFailureStatus((byte)Atecc608Status.HealthTestError));
+            Assert.IsTrue(Atecc608Device.IsSelfTestFailureStatus(0x01));
+            Assert.IsTrue(Atecc608Device.IsSelfTestFailureStatus(0x20));
+            Assert.IsTrue(Atecc608Device.IsSelfTestFailureStatus(0x3D));
             Assert.IsFalse(Atecc608Device.IsSelfTestFailureStatus((byte)Atecc608Status.WatchdogExpiring));
             Assert.IsFalse(Atecc608Device.IsSelfTestFailureStatus((byte)Atecc608Status.CommunicationError));
         }

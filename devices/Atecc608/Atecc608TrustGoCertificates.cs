@@ -39,9 +39,13 @@ namespace Iot.Device.Atecc608
                 throw new ArgumentNullException(nameof(device));
             }
 
+            device.Sleep();
+            device.Wake();
             byte templateId = DetectDeviceTemplate(device.ReadZone(Atecc608Zone.Otp, 0, 0, true));
             byte[] config = device.ReadConfigZone();
             byte[] devicePublicKey = device.GetPublicKey(0);
+            device.Sleep();
+            device.Wake();
             byte[] signerPaddedPublicKey = ReadSlot(device, SignerPublicKeySlot, 72);
             byte[] signerPublicKey = RemovePublicKeyPadding(signerPaddedPublicKey);
             byte[] deviceCompressed = ReadSlot(device, DeviceCompressedSlot, 72);

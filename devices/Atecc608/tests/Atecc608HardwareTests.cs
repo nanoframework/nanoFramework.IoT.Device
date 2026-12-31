@@ -120,8 +120,10 @@ namespace Iot.Device.Atecc608.Tests
 
                 byte[] tbs = GetFirstDerElementContent(chain.DeviceCertificate);
                 byte[] digest = device.ComputeSha256(tbs);
-                byte[] signature = new byte[64];
-                Array.Copy(deviceCompressed, signature, signature.Length);
+                byte[] signature = GetCertificateSignature(chain.DeviceCertificate);
+                byte[] slotSignature = new byte[64];
+                Array.Copy(deviceCompressed, slotSignature, slotSignature.Length);
+                AssertByteArrayEqual(slotSignature, signature);
                 Assert.IsTrue(device.VerifyDigest(signerPublicKey, digest, signature));
 
                 device.Sleep();
@@ -131,7 +133,9 @@ namespace Iot.Device.Atecc608.Tests
                 device.Wake();
                 byte[] signerTbs = GetFirstDerElementContent(chain.SignerCertificate);
                 byte[] signerDigest = device.ComputeSha256(signerTbs);
-                Array.Copy(signerCompressed, signature, signature.Length);
+                signature = GetCertificateSignature(chain.SignerCertificate);
+                Array.Copy(signerCompressed, slotSignature, slotSignature.Length);
+                AssertByteArrayEqual(slotSignature, signature);
                 Assert.IsTrue(device.VerifyDigest(RootPublicKey(), signerDigest, signature));
             }
             finally
@@ -216,6 +220,80 @@ namespace Iot.Device.Atecc608.Tests
             }
 
             throw new InvalidOperationException("The device certificate does not contain a P-256 public key.");
+        }
+
+        private static byte[] GetCertificateSignature(byte[] certificate)
+        {
+            int offset = DerElementEnd(certificate, 4);
+            offset = DerElementEnd(certificate, offset);
+
+            if (certificate[offset] != 0x03 || certificate[offset + 2] != 0x00)
+            {
+                throw new InvalidOperationException("The certificate does not contain a valid signature bit string.");
+            }
+
+            int signatureStart = offset + DerHeaderLength(certificate, offset) + 1;
+            int signatureLength = DerContentLength(certificate, offset) - 1;
+            if (signatureStart + signatureLength > certificate.Length || certificate[signatureStart] != 0x30)
+            {
+                throw new InvalidOperationException("The certificate signature is not valid DER.");
+            }
+
+            int rOffset = signatureStart + DerHeaderLength(certificate, signatureStart);
+            int sOffset = DerElementEnd(certificate, rOffset);
+            byte[] r = DecodeDerInteger(certificate, rOffset);
+            byte[] s = DecodeDerInteger(certificate, sOffset);
+            byte[] signature = new byte[64];
+            Array.Copy(r, 0, signature, 0, 32);
+            Array.Copy(s, 0, signature, 32, 32);
+            return signature;
+        }
+
+        private static int DerElementEnd(byte[] data, int offset)
+        {
+            return offset + DerHeaderLength(data, offset) + DerContentLength(data, offset);
+        }
+
+        private static int DerHeaderLength(byte[] data, int offset)
+        {
+            return (data[offset + 1] & 0x80) == 0 ? 2 : 2 + (data[offset + 1] & 0x7F);
+        }
+
+        private static int DerContentLength(byte[] data, int offset)
+        {
+            if ((data[offset + 1] & 0x80) == 0)
+            {
+                return data[offset + 1];
+            }
+
+            int lengthSize = data[offset + 1] & 0x7F;
+            int length = 0;
+            for (int i = 0; i < lengthSize; i++)
+            {
+                length = (length << 8) | data[offset + 2 + i];
+            }
+
+            return length;
+        }
+
+        private static byte[] DecodeDerInteger(byte[] data, int offset)
+        {
+            int start = offset + DerHeaderLength(data, offset);
+            int length = DerContentLength(data, offset);
+            while (length > 32 && data[start] == 0)
+            {
+                start++;
+                length--;
+            }
+
+            if (length > 32)
+            {
+                throw new InvalidOperationException("ECDSA signature integer is too large.");
+            }
+
+            byte[] value = new byte[32];
+            Array.Copy(data, start, value, 32 - length, length);
+            return value;
         }
 
         private static void AssertByteArrayEqual(byte[] expected, byte[] actual)

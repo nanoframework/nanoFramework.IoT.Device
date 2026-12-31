@@ -47,6 +47,34 @@ namespace Iot.Device.Atecc608
         }
 
         /// <summary>
+        /// Represents a self-test command failure followed by a cleanup failure.
+        /// </summary>
+        public sealed class Atecc608SelfTestCleanupException : InvalidOperationException
+        {
+            /// <summary>
+            /// Gets the exception raised by the self-test command.
+            /// </summary>
+            public Exception CommandException { get; }
+
+            /// <summary>
+            /// Gets the exception raised while resetting the device.
+            /// </summary>
+            public Exception CleanupException { get; }
+
+            /// <summary>
+            /// Initializes a new instance of the <see cref="Atecc608SelfTestCleanupException"/> class.
+            /// </summary>
+            /// <param name="commandException">The self-test command exception.</param>
+            /// <param name="cleanupException">The cleanup exception.</param>
+            public Atecc608SelfTestCleanupException(Exception commandException, Exception cleanupException)
+                : base("ATECC608 self-test and cleanup both failed.", cleanupException)
+            {
+                CommandException = commandException;
+                CleanupException = cleanupException;
+            }
+        }
+
+        /// <summary>
         /// Default I2C address (7-bit: 0x60, factory default for unconfigured devices).
         /// </summary>
         public const byte DefaultI2cAddress = 0x60;
@@ -534,6 +562,11 @@ namespace Iot.Device.Atecc608
         internal static ushort EncodeDataZoneAddress(ushort slot, ushort address)
         {
             ValidateSlotNumber(slot);
+            if (address >= GetSlotWordCapacity(slot))
+            {
+                throw new ArgumentOutOfRangeException(nameof(address), "Address exceeds the selected data slot capacity.");
+            }
+
             return (ushort)(((address >> 3) << 8) | (slot << 3) | (address & 0x07));
         }
 
@@ -546,8 +579,23 @@ namespace Iot.Device.Atecc608
 
         internal static bool IsSelfTestFailureStatus(byte status)
         {
-            return status == (byte)Atecc608Status.SelfTestError ||
-                status == (byte)Atecc608Status.HealthTestError;
+            return status != (byte)Atecc608Status.Success &&
+                (status & (~SelfTestModeAll & 0xFF)) == 0;
+        }
+
+        private static ushort GetSlotWordCapacity(ushort slot)
+        {
+            if (slot <= 7)
+            {
+                return 9;
+            }
+
+            if (slot == 8)
+            {
+                return 104;
+            }
+
+            return 18;
         }
 
         /// <summary>
@@ -960,28 +1008,37 @@ namespace Iot.Device.Atecc608
         /// <returns><c>true</c> if all tests passed; <c>false</c> if any test failed.</returns>
         public bool RunSelfTest()
         {
+            Exception commandException = null;
             try
             {
                 // Self-test does not depend on volatile state, so reset the watchdog first.
                 Sleep();
                 Wake();
-                ExecuteCommand(Atecc608Command.SelfTest, SelfTestModeAll, 0x0000, null, 2500);
-                return true;
+                byte[] failedTests = ExecuteCommand(Atecc608Command.SelfTest, SelfTestModeAll, 0x0000, null, 2500);
+                return failedTests.Length == 0;
             }
-            catch (Atecc608StatusException ex)
+            catch (Exception ex)
             {
-                if (IsSelfTestFailureStatus(ex.Status))
-                {
-                    return false;
-                }
-
+                commandException = ex;
                 throw;
             }
             finally
             {
                 // Leave the device with a fresh watchdog window for the next command.
-                Sleep();
-                Wake();
+                try
+                {
+                    Sleep();
+                    Wake();
+                }
+                catch (Exception cleanupException)
+                {
+                    if (commandException == null)
+                    {
+                        throw;
+                    }
+
+                    throw new Atecc608SelfTestCleanupException(commandException, cleanupException);
+                }
             }
         }
 
@@ -1153,6 +1210,11 @@ namespace Iot.Device.Atecc608
                 byte status = responseFull[1];
                 if (status != (byte)Atecc608Status.Success)
                 {
+                    if (command == Atecc608Command.SelfTest && IsSelfTestFailureStatus(status))
+                    {
+                        return new byte[] { status };
+                    }
+
                     throw new Atecc608StatusException(
                         $"ATECC608 {command} command failed with status 0x{status:X2}.",
                         status);
