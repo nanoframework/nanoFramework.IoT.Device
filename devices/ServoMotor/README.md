@@ -1,6 +1,10 @@
 ﻿# Servo Motor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.ServoMotor.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.ServoMotor/)
+
 This is a generic binding to control many servo motors using a hardware or software `PwmChannel`.  Servo motors are usually based on a signal frequency of 50Hz.  They also require a minimum/maximum pulse width to determine the position.  The pulse width is generally between 1 and 2 milliseconds, where 1ms is approximately 0 degrees, 1.5ms is the rest position, and 2ms is 180 degrees.  This information can be found in each servo motor's datasheet.  
+
+Learn how to control pulse frequency and duty cycle in the .NET nanoFramework [PWM guide](https://docs.nanoframework.net/content/getting-started-guides/pwm-explained.html).
 
 One thing to be aware of is the wiring as the servo motor connector is usually a 3-pin connector.  The pinout is shown below where colors can vary.
 
@@ -31,15 +35,22 @@ There are many servo motor sizes available that offer both standard and continuo
 
 The `ServoMotor` binding offers an easy way to begin controlling a servo motor.  The quickest approach is to provide the `ServoMotor` object a `PwmChannel` using the default values for other optional arguments.
 
+Position writes do not wait for the servo to move. These examples wait two seconds after each write before changing position or stopping the signal; adjust the delay for your servo's speed and load.
+
 ```csharp
+using System.Threading;
+
 // Example of hardware PWM using chip 0 and channel 0 on a dev board.
 ServoMotor servoMotor = new ServoMotor(PwmChannel.Create(0, 0, 50));
 servoMotor.Start();  // Enable control signal.
 
 // Move position.  Pulse width argument is in microseconds.
 servoMotor.WritePulseWidth(1000); // 1ms; Approximately 0 degrees.
+Thread.Sleep(2000);
 servoMotor.WritePulseWidth(1500); // 1.5ms; Approximately 90 degrees.
+Thread.Sleep(2000);
 servoMotor.WritePulseWidth(2000); // 2ms; Approximately 180 degrees.
+Thread.Sleep(2000);
 
 servoMotor.Stop(); // Disable control signal.
 ```
@@ -54,13 +65,14 @@ For example, the [Hitec HS-300BB](https://servodatabase.com/servo/hitec/hs-300bb
 - Frequency 50Hz; Period 20000uS
 
 ```csharp
+using System.Threading;
 
 // When using an ESP32, you have to setup the pin function then create the PWM channel
 Configuration.SetPinFunction(21, DeviceFunction.PWM1);
 
 using PwmChannel pwmChannel = PwmChannel.CreateFromPin(21, 50);
 ServoMotor servoMotor = new ServoMotor(
-    PwmChannel,
+    pwmChannel,
     180,
     900,
     2100);
@@ -69,8 +81,11 @@ servoMotor.Start();  // Enable control signal.
 
 // Move position.
 servoMotor.WriteAngle(0); // ~0.9ms; Approximately 0 degrees.
-servoMotor.WritePulseWidth(90); // ~1.5ms; Approximately 90 degrees.
-servoMotor.WritePulseWidth(180); // ~2.1ms; Approximately 180 degrees.
+Thread.Sleep(2000);
+servoMotor.WriteAngle(90); // ~1.5ms; Approximately 90 degrees.
+Thread.Sleep(2000);
+servoMotor.WriteAngle(180); // ~2.1ms; Approximately 180 degrees.
+Thread.Sleep(2000);
 
 servoMotor.Stop(); // Disable control signal.
 ```

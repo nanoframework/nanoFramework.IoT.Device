@@ -1,7 +1,11 @@
 ﻿# DAC63004/DAC63004W - Ultra-low-power quad-channel 12-bit smart DAC with I²C, SPI and PWM
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Dac63004.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Dac63004/)
+
 This library supports DAC63004 and DAC63004W devices.
 Currently the implementation allows I2C connection to the device. SPI will be added in the future.
+
+Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) and [DAC guide](https://docs.nanoframework.net/content/getting-started-guides/dac-explained.html).
 
 ## Documentation
 

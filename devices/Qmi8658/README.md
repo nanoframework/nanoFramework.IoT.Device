@@ -1,11 +1,15 @@
 # QMI8658 - Six-axis accelerometer and gyroscope
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Qmi8658.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Qmi8658/)
+
 The QST QMI8658 combines a three-axis accelerometer and a three-axis gyroscope.
 This I2C binding supports configurable ranges and normal-mode output data rates,
 raw-axis acceleration in **g**, angular rate in **degrees per second**, and internal
 die temperature as a UnitsNet `Temperature`. It follows the `Vector3` and
 `GetAccelerometer()` / `GetGyroscope()` / `GetInternalTemperature()` conventions of
 the MPU6886 and BMI270 bindings. nanoFramework's `Vector3` uses `double` components.
+
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
 
 ## Documentation
 

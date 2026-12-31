@@ -1,6 +1,10 @@
 ﻿# Mpu6886 - accelerometer and gyroscope
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Mpu6886.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Mpu6886/)
+
 The MPU-6886 is a 6-axis motion tracking sensor that combines a 3-axis gyroscope and a 3-axis accelerometer including the following features:
+
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
 
 - gyroscope programmable FSR of ±250 dps, ±500 dps, ±1000 dps, and ±2000 dps
 - accelerometer with programmable FSR of ±2g, ±4g, ±8g, and ±16g

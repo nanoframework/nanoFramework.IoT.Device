@@ -1,8 +1,12 @@
 # ADXL357 - Accelerometer
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Adxl357.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Adxl357/)
+
 ADXL357 is a 3-Axis digital accelerometer 40g with 20-bit resolution measurement at up to ±40g.
 Sensitivity is configurable (±10g, ±20g, ±40g).
 Has a built in temperature sensor.
+
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
 
 ## Documentation
 

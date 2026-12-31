@@ -1,8 +1,12 @@
 # CST816D - Capacitive touch controller
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Cst816D.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Cst816D/)
+
 The CST816D is a single-point I2C capacitive touch controller, used on the
 [Waveshare ESP32-S3-Touch-LCD-2](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-2).
 Its 7-bit I2C address is **0x15**, and its chip identifier is **0xB6**.
+
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
 
 ## Documentation
 

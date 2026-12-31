@@ -1,5 +1,7 @@
 # 4-Wire stepper motor & Drv8825 driver board
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Drv8825.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Drv8825/)
+
 A stepper motor is an electromechanical device which converts electrical pulses into discrete mechanical movements.
 The shaft or spindle of a stepper motor rotates in discrete step increments when electrical command pulses
 are applied to it in the proper sequence. The motors rotation has several direct relationships to these applied
@@ -10,6 +12,8 @@ a stepper motor is its ability to be accurately controlled in an open loop syste
 no feedback information about position is needed. This type of control eliminates the need for
 expensive sensing and feedback devices such as optical encoders. Your position is known simply by 
 keeping track of the input step pulses.
+
+Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
 
 ## Documentation
 

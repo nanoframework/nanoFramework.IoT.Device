@@ -1,5 +1,7 @@
 # Multicast DNS
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.MulticastDns.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.MulticastDns/)
+
 Multicast DNS (mDNS) is a computer networking protocol that acts as a DNS server on a local network. The main use case is to resolve hostnames to IP addresses within local networks. Modern browsers send a Multicast DNS question over UDP whenever requesting a domain with .local as TLD. For instance: http://nanodevice.local. 
 This binding allows to resolve these DNS requests and return an IP address.
 The implementation is complete so any other DNS queries can be treated and any of the standard DNS records can be returned.

@@ -1,6 +1,10 @@
 # Ms5611 in GY-63 module - temperature and pressure sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Ms5611.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Ms5611/)
+
 Ms5611 is a device that reads barometric pressure, altitude and temperature. I2C can be used to communicate with the device.
+
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
 
 ## Documentation
 

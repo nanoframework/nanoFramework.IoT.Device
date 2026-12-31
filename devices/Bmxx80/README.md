@@ -1,6 +1,10 @@
 # BMP280/BME280/BME680 Device Family
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Bmxx80.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Bmxx80/)
+
 BMxx80 is a device family that senses temperature, barometric pressure, altitude, humidity and VOC gas.
+
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
 
 SPI and I2C can be used to communicate with the device (only I2C implemented so far).
 
@@ -31,6 +35,7 @@ For other devices like STM32, please make sure you're using the preset pins for 
 ```csharp
 // bus id on the MCU
 const int busId = 1;
+Pressure defaultSeaLevelPressure = WeatherHelper.MeanSeaLevel;
 I2cConnectionSettings i2cSettings = new(busId, Bme280.DefaultI2cAddress);
 using I2cDevice i2cDevice = I2cDevice.Create(i2cSettings);
 using Bme280 bme80 = new Bme280(i2cDevice)
@@ -55,7 +60,7 @@ Debug.WriteLine($"Altitude: {altValue.Meters:0.##}m");
 Debug.WriteLine($"Relative humidity: {readResult.Humidity?.Percent:0.#}%");
 ```
 
-### BMP680
+### BME680
 
 ```csharp
 // The I2C bus ID on the MCU
@@ -105,7 +110,7 @@ You also have 3 examples on how to use this device binding are available in the 
 
 The following fritzing diagram illustrates one way to wire up the BMP280 with an MCU like ESP32 using I2C:
 
-![ESP32 Breadboard diagram](./rpi-bmp280_i2c.png)
+![ESP32 Breadboard diagram](./esp32-bmp280_i2c.png)
 
 General:
 

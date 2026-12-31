@@ -1,6 +1,10 @@
 ﻿# LSM9DS1 - 3D accelerometer, gyroscope and magnetometer
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Lsm9Ds1.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Lsm9Ds1/)
+
 LSM9DS1 internally uses 2 buses:
+
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
 
 - Accelerometer and gyroscope
 - Magnetometer

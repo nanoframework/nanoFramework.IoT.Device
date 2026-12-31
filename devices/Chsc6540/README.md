@@ -1,6 +1,10 @@
 # CHSC6540 - Touch screen controller
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Chsc6540.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Chsc6540/)
+
 The CHSC6540 is the touch screen controllers of the M5Stack [Tough](https://docs.m5stack.com/en/core/tough).
+
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
 
 ## Documentation
 

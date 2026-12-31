@@ -1,7 +1,11 @@
 # SHTC3 - Temperature & Humidity Sensor
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Shtc3.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Shtc3/)
+
 SHTC3 is a digital humidity and temperature sensor designed especially for battery-driven high-volume consumer electronics application.
 To reduce power cosumption this project use capability of sensor to allow measurement in low power mode and active sleep mode.
+
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
 
 ## Documentation
 

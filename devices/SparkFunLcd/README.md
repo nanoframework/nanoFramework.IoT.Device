@@ -1,5 +1,8 @@
 # LCD library for SparkFun RGB Serial Open LCD display (sizes 20x4 or 16x2) with I2C connection
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.SparkFunLcd.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.SparkFunLcd/)
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
+
  Use [SparkFunLcd.cs](./SparkFunLcd.cs) to drive SparkFun LCD modules via I2C.
  
  For example product information see [SparkFun LCD-16398](https://www.sparkfun.com/products/16398)

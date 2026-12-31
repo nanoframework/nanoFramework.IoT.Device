@@ -1,6 +1,10 @@
 # Digital liquid level switch
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.LiquidLevel.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.LiquidLevel/)
+
 Digital liquid level switches are devices that can detect the presence of liquid/water. GPIO can be used to communicate with the devices.
+
+Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
 
 ## Documentation
 

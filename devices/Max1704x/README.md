@@ -1,5 +1,10 @@
 # MAX1704x/MAX17043/MAX17044/MAX17048/MAX17049 - Battery gauge
+
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Max1704x.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Max1704x/)
+
 Library designed for controlling MAX1704x IC.
+
+Learn how to wire and communicate with this device in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html).
 
 ## Functions
 

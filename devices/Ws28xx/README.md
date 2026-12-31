@@ -1,6 +1,12 @@
 ﻿# Ws28xx/WS2812B/WS2815B/WS2808/SK6812/Neo pixel using SPI - LED drivers
 
-This binding allows you to update the RGB LEDs on Ws28xx and based strips and matrices.
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Ws28xx.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Ws28xx/)
+
+This binding uses SPI to generate the data signal for compatible addressable LED strips and matrices. For an ESP32-specific alternative using RMT, see [Ws28xx.Esp32](../Ws28xx.Esp32/README.md).
+
+> **WS2808 limitation:** The SPI `Ws2808` implementation currently sends raw RGB bytes without the required pulse encoding and reset interval. Do not use it to drive WS2808 LEDs. On ESP32, use the [RMT-based WS2808 driver](../Ws28xx.Esp32/README.md) instead.
+
+Learn how to connect and exchange data with this device in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html).
 
 To see how to use the binding in code, see the [sample](samples/Program.cs).
 
@@ -21,28 +27,41 @@ To see how to use the binding in code, see the [sample](samples/Program.cs).
 
 
 
+## Wiring
+
+The following wiring is for a WS2812B strip and the ESP32 SPI bus used in the example:
+
+| LED strip connection | Connection |
+| --- | --- |
+| DIN (data input) | ESP32 GPIO23 (SPI2 MOSI), through a suitable logic-level shifter when required |
+| 5V / VCC | Regulated 5 V supply sized for the strip |
+| GND | Power supply ground and ESP32 ground |
+
+Connect to the strip's **input** end, following its direction arrows. Do not connect MOSI to DOUT. The LEDs do not use SPI clock, MISO, or chip select; leave these signals disconnected from the strip. The example still configures the ESP32 SPI clock and MISO pins for the SPI peripheral.
+
+Check the voltage and wiring requirements for your exact strip; other supported models can require a different supply voltage. Do not power a strip from a GPIO pin. Use a common ground with an external supply, and do not connect its 5 V output to an ESP32 GPIO. If the strip requires a higher data voltage than the board provides, use a logic-level shifter suitable for the LED data rate. See the [NeoPixel guide](https://learn.adafruit.com/adafruit-neopixel-uberguide) for power sizing and recommended data-line resistors and supply capacitors.
+
 ## Usage
 
+Install `nanoFramework.Iot.Device.Ws28xx` and, for the ESP32 pin configuration below, `nanoFramework.Hardware.Esp32`. On other boards, use the SPI bus and pins supported by your firmware and omit the ESP32 configuration calls. This SPI bus should be dedicated to the LEDs, since they have no chip select to ignore other transfers.
+
 ```csharp
-using System;
-using System.Collections.Generic;
 using System.Device.Spi;
 using System.Drawing;
-using Iot.Device.Graphics;
+using System.Threading;
 using Iot.Device.Ws28xx;
+using nanoFramework.Hardware.Esp32;
 
 // Configure the count of pixels
 const int Count = 8;
-Console.Clear();
 
 // Must specify pin functions on ESP32
 Configuration.SetPinFunction(23, DeviceFunction.SPI2_MOSI);
 Configuration.SetPinFunction(19, DeviceFunction.SPI2_MISO);
 Configuration.SetPinFunction(18, DeviceFunction.SPI2_CLOCK);
-Configuration.SetPinFunction(22, DeviceFunction.ADC1_CH10);
 
-// Using VSPI on bus 2 for ESP32 and pin 22 for chipselect
-SpiConnectionSettings settings = new(2, 22)
+// No chip select is used by the LED strip.
+SpiConnectionSettings settings = new SpiConnectionSettings(2, -1)
 {
     ClockFrequency = 2_400_000,
     Mode = SpiMode.Mode0,
@@ -50,13 +69,12 @@ SpiConnectionSettings settings = new(2, 22)
 };
 using SpiDevice spi = SpiDevice.Create(settings);
 
-Ws28xx neo = new Ws2808(spi, count);
-//Ws28xx neo = new Ws2812b(spi, Count);
+Ws28xx neo = new Ws2812b(spi, Count);
 
 while (true)
 {
     Rainbow(neo, Count);
-    System.Threading.Thread.Sleep(100);
+    Thread.Sleep(100);
 }
 
 void Rainbow(Ws28xx neo, int count, int iterations = 1)
@@ -70,6 +88,27 @@ void Rainbow(Ws28xx neo, int count, int iterations = 1)
         }
 
         neo.Update();
+        Thread.Sleep(20);
+    }
+}
+
+Color Wheel(int position)
+{
+    if (position < 85)
+    {
+        return Color.FromArgb(position * 3, 255 - position * 3, 0);
+    }
+    else if (position < 170)
+    {
+        position -= 85;
+        return Color.FromArgb(255 - position * 3, 0, position * 3);
+    }
+    else
+    {
+        position -= 170;
+        return Color.FromArgb(0, position * 3, 255 - position * 3);
     }
 }
 ```
+
+Use the driver class matching your LEDs. Changes to `neo.Image` are sent to the strip only when `neo.Update()` is called.

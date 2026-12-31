@@ -1,6 +1,10 @@
 # DC Motor Controller
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.DCMotor.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.DCMotor/)
+
 This is a generic class to control any DC motor.
+
+Learn about this binding's technologies in the .NET nanoFramework [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html) and [PWM guide](https://docs.nanoframework.net/content/getting-started-guides/pwm-explained.html).
 
 DC motors are controlled by simply providing voltage on the inputs (inverted voltage inverts the direction).
 
