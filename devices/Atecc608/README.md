@@ -1,5 +1,7 @@
 # ATECC608A/B - CryptoAuthentication Hardware Encryption Device
 
+[![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Atecc608.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Atecc608/)
+
 The [ATECC608](https://www.microchip.com/en-us/product/atecc608b) is a Microchip CryptoAuthentication™ secure element providing hardware-based key storage and cryptographic acceleration over I2C. It is the first hardware encryption chip binding in this repository.
 
 ## Documentation
