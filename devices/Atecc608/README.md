@@ -68,8 +68,7 @@ I2cDevice wakeI2c = I2cDevice.Create(wakeSettings);
 Atecc608Device atecc = new(i2c, wakeI2c);
 ```
 
-The generic sample is in `samples/Default`. The M5Core2 for AWS-specific sample in `samples/M5Core2AWS` reads the ATECC608 identity
-and displays it on the device screen as well as writing it to the debugger output.
+The generic sample is in `samples/Default`. The M5Core2 for AWS sample in `samples/M5Core2AWS` reads the ATECC608 identity, displays it on the device screen, and reconstructs and exports the factory Trust&GO certificate chain to the SD card.
 
 ### Wake, Read Info, Sleep
 
@@ -304,13 +303,41 @@ Atecc608TrustGoCertificateChain chain = atecc.ReadTrustGoCertificateChain();
 byte[] deviceCertificate = chain.DeviceCertificate;
 byte[] signerCertificate = chain.SignerCertificate;
 byte[] rootCertificate = chain.RootCertificate;
+
+atecc.Sleep();
 ```
 
-`DeviceTemplateId` reports whether the device uses legacy TNGTLS template 2 or current template 3. The helper detects the template from OTP, reads slots 10-12, and throws `NotSupportedException` for an unrecognized Trust&GO profile.
+`ReadTrustGoCertificateChain()` is read-only and requires a TNGTLS Trust&GO provisioning profile recognized from the OTP zone. `DeviceTemplateId` reports whether the device uses legacy TNGTLS template 2 or current template 3. An unsupported or non-TNGTLS profile throws `NotSupportedException`.
 
-The M5Core2 AWS sample mounts the SD card and writes both DER and PEM versions of the reconstructed chain below `ATECC608\<device-serial>` as `device`, `signer`, and `root` certificate files. No private-key material is written.
+The returned certificate properties contain complete X.509 certificates in DER form. The method temporarily sleeps and wakes the device to avoid its watchdog expiring during multi-slot reads; it returns with the device awake, so callers should call `Sleep()` when the operation is complete.
 
-The slot-0 private key cannot be exported or collected as a file. A hardware test proves the relationship by signing a digest with slot 0 and verifying that signature with the P-256 public key reconstructed from the device certificate. Applications should store only the public certificate chain on removable media and keep signing inside the secure element.
+The chain can be inspected with standard X.509 tooling, but the binding does not convert the byte arrays to `X509Certificate2`. On nanoFramework, use them as DER when constructing the certificate types required by the application.
+
+To export a chain on an M5Core2, insert an SD card before startup. The M5Core2 AWS sample waits for the card to mount and writes:
+
+```text
+D:\ATECC608\<device-serial>\device.der
+D:\ATECC608\<device-serial>\device.pem
+D:\ATECC608\<device-serial>\signer.der
+D:\ATECC608\<device-serial>\signer.pem
+D:\ATECC608\<device-serial>\root.der
+D:\ATECC608\<device-serial>\root.pem
+```
+
+The sample overwrites these six files on each run. PEM encoding is performed by the sample; no private-key material is written.
+
+The slot-0 private key cannot be exported or collected as a file. To prove that a reconstructed device certificate belongs to the key inside the secure element, sign a digest with slot 0 and verify it with the certificate's P-256 public key:
+
+```csharp
+atecc.Wake();
+byte[] digest = atecc.ComputeSha256(new byte[] { 0x54, 0x65, 0x73, 0x74 });
+byte[] signature = atecc.SignDigest(0, digest);
+bool keyMatchesCertificate =
+    atecc.VerifyDigest(atecc.GetPublicKey(0), digest, signature);
+atecc.Sleep();
+```
+
+The binding's hardware test additionally extracts the public key from the reconstructed DER certificate and uses that key for the verification. This proves the slot-0 private key and reconstructed leaf certificate are a matching pair without exposing the private key.
 
 There are two practical AWS IoT flows:
 
@@ -361,7 +388,7 @@ This binding exposes signing, raw data-zone access, and read-only reconstruction
 - key attestation required for remote provisioning of a generated secondary key;
 - automatic integration between `Sign()`/`SignDigest()` and a TLS stack.
 
-Those responsibilities must be supplied by the application or a higher-level AWS/TLS package. Slot 10-12 certificate data should be treated as source material to reconstruct or validate the factory certificate, not as an update target.
+Those responsibilities must be supplied by the application or a higher-level AWS/TLS package. In particular, a certificate chain alone is not enough to connect to AWS IoT: the current nanoFramework TLS flow expects an in-memory private key. Trust&GO requires an external/opaque signing path from managed TLS through mbedTLS to the ATECC608. Slot 10-12 certificate data should be treated as source material to reconstruct or validate the factory certificate, not as an update target.
 
 ## Known Limitations
 
