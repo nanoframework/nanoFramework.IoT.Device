@@ -4,6 +4,8 @@
 
 Device bindings for the HC-SR04 sonar distance sensor. Calculates the distance from an object by using the HC-SR04 distance sensor.
 
+For ESP32, use the separate [Hcsr04.Esp32 binding](../Hcsr04.Esp32/README.md), which uses RMT for more precise pulse timing.
+
 Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html).
 
 ## Documentation
@@ -12,9 +14,14 @@ Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide
 
 ## Usage
 
-In most of the cases, you just need to pass the 2 pins you're going to use: the Echo and Trigger pins.
+Pass the Trigger GPIO number first and the Echo GPIO number second. The example uses GPIO4 for Trigger and GPIO17 for Echo; choose pins supported by your board and firmware.
 
-```sharp
+```csharp
+using System.Diagnostics;
+using System.Threading;
+using Iot.Device.Hcsr04;
+using UnitsNet;
+
 using (var sonar = new Hcsr04(4, 17))
 {
     if (sonar.TryGetDistance(out Length distance))
@@ -36,14 +43,25 @@ using (var sonar = new Hcsr04(4, 17))
 
 * HC-SR04
 * Male/Female Jumper Wires
+* A suitable level shifter or two resistors for the Echo voltage divider when using a GPIO that is not 5 V tolerant
 
 ### Circuit
 
-![Fritz diagram](./raspberry_hc-sr04.png)
+| HC-SR04 pin | Connection |
+| --- | --- |
+| VCC | 5 V supply |
+| GND | Board and power supply ground |
+| Trig | GPIO4 in the example (output) |
+| Echo | GPIO17 in the example (input), through level shifting if not 5 V tolerant |
 
-* VCC - 5V
-* GND - GND
-* Trig - Any valid GPIO
-* Echo - Any valid GPIO
+The standard HC-SR04 uses a 5 V supply and produces a 5 V Echo signal. **Do not connect Echo directly to a GPIO that is not 5 V tolerant.** Use a suitable level shifter or a voltage divider, for example:
 
-The fritz diagram above depicts how you should wire your MCU in order to run the program, the resistance for R1 is 1kOhm. (Optional). As the HCSR04 works only with 5V and the MCU are mainly 3.3V, this resistor will help protecting the MCU. Check your MCU to see if the pin is 5V tolerant or not.
+```text
+HC-SR04 Echo ---- 1 kOhm ----+---- Board Echo GPIO
+                           |
+                        2 kOhm
+                           |
+                          GND
+```
+
+This divider reduces a nominal 5 V Echo signal to approximately 3.3 V. Check your board's input voltage limits and logic thresholds. A single series resistor is not a voltage divider and does not by itself provide the required level conversion. Keep the sensor, board, and any external supply grounds connected.
