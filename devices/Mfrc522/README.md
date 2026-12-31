@@ -43,7 +43,7 @@ Check your module's pin labels and interface configuration before connecting it.
 
 ### Creating the reader
 
-On ESP32, install `nanoFramework.Hardware.Esp32` and configure the SPI pins before creating the SPI device. On other boards, omit the ESP32 configuration calls and use the supported SPI bus and pins.
+On ESP32, install `nanoFramework.Hardware.Esp32` and configure the SPI pins before creating the SPI device. On other boards, omit both `using nanoFramework.Hardware.Esp32;` and the ESP32 configuration calls, and use the supported SPI bus and pins.
 
 ```csharp
 using System.Device.Gpio;
