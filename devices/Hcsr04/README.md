@@ -14,6 +14,8 @@ Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide
 
 ## Usage
 
+This example uses the generic `nanoFramework.Iot.Device.Hcsr04` binding. For the ESP32 RMT binding, use the `Iot.Device.Hcsr04.Esp32` namespace and see its [sample](../Hcsr04.Esp32/samples/Program.cs).
+
 Pass the Trigger GPIO number first and the Echo GPIO number second. The example uses GPIO4 for Trigger and GPIO17 for Echo; choose pins supported by your board and firmware.
 
 ```csharp
