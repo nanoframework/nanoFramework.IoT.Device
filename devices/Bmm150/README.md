@@ -107,9 +107,7 @@ Once the calibration is done, you will be able to read the data with the bias co
 
 ## Testing
 
-Unit tests project is in \Bmm150.tests. You can use VS2019 built-in test capabilites as follows:
-
-![unit tests](./vs2019_unit_tests.png)
+The [test project](./Bmm150.tests/Bmm150.tests.nfproj) uses nanoFramework.TestFramework. Build the [solution](./Bmm150.sln), then run the tests using Visual Studio Test Explorer with the nanoFramework test adapter and the project's [run settings](./Bmm150.tests/nano.runsettings). The settings select emulator mode by default.
 
 ```csharp
 [TestMethod]

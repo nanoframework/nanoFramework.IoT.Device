@@ -87,6 +87,4 @@ Holding Completed
 
 ## Testing
 
-The unit test project can be found in the [tests](./Tests/ButtonTests.cs) directory. You can simply run them using the VS2019 built-in test capabilites:
-
-![unit tests](./unittests.png)
+The [test project](./Tests/Tests.nfproj) uses nanoFramework.TestFramework. Build the [solution](./Button.sln), then run the tests using Visual Studio Test Explorer with the nanoFramework test adapter and the project's [run settings](./Tests/nano.runsettings). The settings select emulator mode by default.
