@@ -308,6 +308,10 @@ byte[] rootCertificate = chain.RootCertificate;
 
 `DeviceTemplateId` reports whether the device uses legacy TNGTLS template 2 or current template 3. The helper detects the template from OTP, reads slots 10-12, and throws `NotSupportedException` for an unrecognized Trust&GO profile.
 
+The M5Core2 AWS sample mounts the SD card and writes both DER and PEM versions of the reconstructed chain below `ATECC608\<device-serial>` as `device`, `signer`, and `root` certificate files. No private-key material is written.
+
+The slot-0 private key cannot be exported or collected as a file. A hardware test proves the relationship by signing a digest with slot 0 and verifying that signature with the P-256 public key reconstructed from the device certificate. Applications should store only the public certificate chain on removable media and keep signing inside the secure element.
+
 There are two practical AWS IoT flows:
 
 1. **Use the factory identity.** Read and reconstruct the factory device certificate from slot 10, use its signer certificate chain from slots 11 and 12, register that certificate in AWS IoT, and attach the required policy/thing. The certificate is presented by the application or TLS stack; the private signing operation stays in slot 0.

@@ -4,6 +4,7 @@
 using System;
 using System.Device.I2c;
 using System.Diagnostics;
+using System.IO;
 using System.Threading;
 using Iot.Device.Atecc608;
 using nanoFramework.Hardware.Esp32;
@@ -60,6 +61,20 @@ Debug.WriteLine($"Device certificate: {certificateChain.DeviceCertificate.Length
 Debug.WriteLine($"Signer certificate: {certificateChain.SignerCertificate.Length} bytes");
 Debug.WriteLine($"Root certificate: {certificateChain.RootCertificate.Length} bytes");
 
+string certificateExportResult;
+try
+{
+    certificateExportResult = ExportCertificateChain(
+        certificateChain,
+        ToHex(serial, 0, serial.Length, string.Empty));
+}
+catch (IOException ex)
+{
+    certificateExportResult = $"SD card export failed: {ex.Message}";
+}
+
+Debug.WriteLine(certificateExportResult);
+
 long lastMiddleButtonTicks = 0;
 bool publicKeyVisible = false;
 M5Core2.InitializeScreen();
@@ -79,6 +94,7 @@ void ShowSummary()
     Console.WriteLine($"Slot 0: P={slotConfig.IsPrivate}, T={slotConfig.KeyType}");
     Console.WriteLine($"Slot 2 locked: {secondaryKeyLocked}");
     Console.WriteLine($"Self-test: {selfTestResult}");
+    Console.WriteLine(certificateExportResult);
     Console.WriteLine("Secure element: asleep");
     Console.WriteLine(string.Empty);
     Console.WriteLine("Middle button: public key");
@@ -131,4 +147,58 @@ string ToHex(byte[] data, int offset, int length, string separator)
     }
 
     return value;
+}
+
+string ExportCertificateChain(Atecc608TrustGoCertificateChain chain, string deviceId)
+{
+    if (!M5Core2.SDCard.IsMounted)
+    {
+        M5Core2.SDCard.Mount();
+        long deadline = DateTime.UtcNow.Ticks + 50000000;
+        while (!M5Core2.SDCard.IsMounted && DateTime.UtcNow.Ticks < deadline)
+        {
+            Thread.Sleep(10);
+        }
+    }
+
+    if (!M5Core2.SDCard.IsMounted)
+    {
+        throw new IOException("The M5Core2 SD card did not mount within five seconds.");
+    }
+
+    string exportDirectory = "D:\\ATECC608\\" + deviceId;
+    Directory.CreateDirectory(exportDirectory);
+
+    WriteDerAndPem(exportDirectory + "\\device.der", exportDirectory + "\\device.pem", chain.DeviceCertificate);
+    WriteDerAndPem(exportDirectory + "\\signer.der", exportDirectory + "\\signer.pem", chain.SignerCertificate);
+    WriteDerAndPem(exportDirectory + "\\root.der", exportDirectory + "\\root.pem", chain.RootCertificate);
+
+    return $"Certificate chain exported to {exportDirectory}";
+}
+
+void WriteDerAndPem(string derPath, string pemPath, byte[] certificate)
+{
+    File.WriteAllBytes(derPath, certificate);
+    File.WriteAllText(
+        pemPath,
+        "-----BEGIN CERTIFICATE-----\n" +
+        WrapBase64(Convert.ToBase64String(certificate)) +
+        "-----END CERTIFICATE-----\n");
+}
+
+string WrapBase64(string value)
+{
+    string result = string.Empty;
+    for (int i = 0; i < value.Length; i += 64)
+    {
+        int count = value.Length - i;
+        if (count > 64)
+        {
+            count = 64;
+        }
+
+        result += value.Substring(i, count) + "\n";
+    }
+
+    return result;
 }

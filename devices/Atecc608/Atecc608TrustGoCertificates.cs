@@ -116,10 +116,21 @@ namespace Iot.Device.Atecc608
                 SubjectKeyIdentifier(publicKey),
                 AuthorityKeyIdentifier(signerKeyIdentifier));
 
-            byte[] extensions = subjectAlternativeName == null
-                ? commonExtensions
-                : Der(0x30, Extension(SubjectAlternativeNameOid, subjectAlternativeName), BasicConstraints(false), KeyUsage(3, new byte[] { 0x88 }),
-                    SubjectKeyIdentifier(publicKey), AuthorityKeyIdentifier(signerKeyIdentifier));
+            byte[] extensions;
+            if (subjectAlternativeName == null)
+            {
+                extensions = commonExtensions;
+            }
+            else
+            {
+                extensions = Der(
+                    0x30,
+                    Extension(SubjectAlternativeNameOid, subjectAlternativeName),
+                    BasicConstraints(false),
+                    KeyUsage(3, new byte[] { 0x88 }),
+                    SubjectKeyIdentifier(publicKey),
+                    AuthorityKeyIdentifier(signerKeyIdentifier));
+            }
 
             byte[] signature = Copy(compressedCertificate, 0, 64);
             return BuildCertificate(
@@ -345,31 +356,41 @@ namespace Iot.Device.Atecc608
 
         private static byte[] Name(string organization, string commonName)
         {
+            byte[] organizationName = Der(
+                0x30,
+                Der(0x06, OrganizationOid),
+                Der(0x0C, Ascii(organization)));
+            byte[] commonNameValue = Der(
+                0x30,
+                Der(0x06, CommonNameOid),
+                Der(0x0C, Ascii(commonName)));
+            byte[] organizationAttribute = Der(
+                0x31,
+                organizationName);
+            byte[] commonNameAttribute = Der(
+                0x31,
+                commonNameValue);
+
             return Der(
                 0x30,
-                Der(
-                    0x31,
-                    Der(
-                        0x30,
-                        Der(0x06, OrganizationOid),
-                        Der(0x0C, Ascii(organization)))),
-                Der(
-                    0x31,
-                    Der(
-                        0x30,
-                        Der(0x06, CommonNameOid),
-                        Der(0x0C, Ascii(commonName)))));
+                organizationAttribute,
+                commonNameAttribute);
         }
 
         private static byte[] SubjectPublicKey(byte[] publicKey)
         {
+            byte[] algorithm = Der(
+                0x30,
+                Der(0x06, EcPublicKeyOid),
+                Der(0x06, Prime256v1Oid));
+            byte[] encodedPublicKey = Der(
+                0x03,
+                Concatenate(new byte[] { 0x00, 0x04 }, publicKey));
+
             return Der(
                 0x30,
-                Der(
-                    0x30,
-                    Der(0x06, EcPublicKeyOid),
-                    Der(0x06, Prime256v1Oid)),
-                Der(0x03, Concatenate(new byte[] { 0x00, 0x04 }, publicKey)));
+                algorithm,
+                encodedPublicKey);
         }
 
         private static byte[] SignatureAlgorithm()
@@ -397,25 +418,24 @@ namespace Iot.Device.Atecc608
 
         private static byte[] AuthorityKeyIdentifier(byte[] keyIdentifier)
         {
+            byte[] encodedKeyIdentifier = Der(0x30, Der(0x80, keyIdentifier));
             return Extension(
                 AuthorityKeyIdentifierOid,
-                Der(0x30, Der(0x80, keyIdentifier)));
+                encodedKeyIdentifier);
         }
 
         private static byte[] DirectoryName(byte[] serialNumber)
         {
+            byte[] serialNumberAttribute = Der(
+                0x30,
+                Der(0x06, SerialNumberOid),
+                Der(0x13, serialNumber));
+            byte[] relativeName = Der(0x31, serialNumberAttribute);
+            byte[] name = Der(0x30, relativeName);
+
             return Der(
                 0x30,
-                Der(
-                    0xA4,
-                    Der(
-                        0x30,
-                        Der(
-                            0x31,
-                            Der(
-                                0x30,
-                                Der(0x06, SerialNumberOid),
-                                Der(0x13, serialNumber))))));
+                Der(0xA4, name));
         }
 
         private static byte[] Extension(byte[] oid, byte[] value)

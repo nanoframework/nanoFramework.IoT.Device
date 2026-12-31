@@ -104,6 +104,13 @@ namespace Iot.Device.Atecc608.Tests
                 AssertDerCertificate(chain.SignerCertificate);
                 AssertDerCertificate(chain.RootCertificate);
 
+                byte[] certificatePublicKey = GetCertificatePublicKey(chain.DeviceCertificate);
+                byte[] deviceDigest = device.ComputeSha256(new byte[] { 0x54, 0x72, 0x75, 0x73, 0x74, 0x47, 0x6F });
+                byte[] deviceSignature = device.SignDigest(0, deviceDigest);
+                Assert.IsTrue(device.VerifyDigest(certificatePublicKey, deviceDigest, deviceSignature));
+
+                device.Sleep();
+                device.Wake();
                 byte[] deviceCompressed = ReadDataSlot(device, 10, 72);
                 byte[] signerPadded = ReadDataSlot(device, 11, 72);
                 byte[] signerPublicKey = new byte[64];
@@ -190,6 +197,24 @@ namespace Iot.Device.Atecc608.Tests
             byte[] tbs = new byte[1 + lengthSize + contentLength];
             Array.Copy(certificate, 4, tbs, 0, tbs.Length);
             return tbs;
+        }
+
+        private static byte[] GetCertificatePublicKey(byte[] certificate)
+        {
+            for (int i = 0; i <= certificate.Length - 68; i++)
+            {
+                if (certificate[i] == 0x03 &&
+                    certificate[i + 1] == 0x42 &&
+                    certificate[i + 2] == 0x00 &&
+                    certificate[i + 3] == 0x04)
+                {
+                    byte[] publicKey = new byte[64];
+                    Array.Copy(certificate, i + 4, publicKey, 0, publicKey.Length);
+                    return publicKey;
+                }
+            }
+
+            throw new InvalidOperationException("The device certificate does not contain a P-256 public key.");
         }
 
         private static byte[] ReadDataSlot(Atecc608Device device, ushort slot, int count)
