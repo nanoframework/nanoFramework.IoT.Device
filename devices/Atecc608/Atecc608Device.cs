@@ -543,6 +543,12 @@ namespace Iot.Device.Atecc608
             return (slotLockData[byteIndex] & mask) == 0;
         }
 
+        internal static bool IsSelfTestFailureStatus(byte status)
+        {
+            return status == (byte)Atecc608Status.SelfTestError ||
+                status == (byte)Atecc608Status.HealthTestError;
+        }
+
         /// <summary>
         /// Locks the configuration zone. This operation is irreversible.
         /// </summary>
@@ -961,9 +967,14 @@ namespace Iot.Device.Atecc608
                 ExecuteCommand(Atecc608Command.SelfTest, SelfTestModeAll, 0x0000, null, 2500);
                 return true;
             }
-            catch (Atecc608StatusException)
+            catch (Atecc608StatusException ex)
             {
-                return false;
+                if (IsSelfTestFailureStatus(ex.Status))
+                {
+                    return false;
+                }
+
+                throw;
             }
             finally
             {

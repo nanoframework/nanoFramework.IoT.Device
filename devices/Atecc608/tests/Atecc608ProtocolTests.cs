@@ -135,6 +135,15 @@ namespace Iot.Device.Atecc608.Tests
             Assert.IsTrue(Contains(certificate, ToAscii("99991231235959Z")));
         }
 
+        [TestMethod]
+        public void SelfTestOnlyTreatsSelfTestStatusesAsFailures()
+        {
+            Assert.IsTrue(Atecc608Device.IsSelfTestFailureStatus((byte)Atecc608Status.SelfTestError));
+            Assert.IsTrue(Atecc608Device.IsSelfTestFailureStatus((byte)Atecc608Status.HealthTestError));
+            Assert.IsFalse(Atecc608Device.IsSelfTestFailureStatus((byte)Atecc608Status.WatchdogExpiring));
+            Assert.IsFalse(Atecc608Device.IsSelfTestFailureStatus((byte)Atecc608Status.CommunicationError));
+        }
+
         private static byte[] CreateCompressedCertificate(byte templateId)
         {
             byte[] compressed = new byte[72];
