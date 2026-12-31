@@ -68,7 +68,7 @@ try
         certificateChain,
         ToHex(serial, 0, serial.Length, string.Empty));
 }
-catch (IOException ex)
+catch (Exception ex)
 {
     certificateExportResult = $"SD card export failed: {ex.Message}";
 }

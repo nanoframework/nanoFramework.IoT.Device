@@ -214,13 +214,20 @@ atecc.Sleep();
 
 ### MAC (Challenge-Response Authentication)
 
-Compute a SHA-256 based MAC using a stored key and a 32-byte challenge. Useful for challenge-response authentication.
+Compute a SHA-256 based MAC using a provisioned 32-byte secret and a 32-byte challenge. Useful for challenge-response authentication. Select a slot from the device's configuration that permits the MAC command; do not assume slot 4 supports MAC on Trust&GO devices. Its `NoMac` flag must be clear and the slot must already contain the secret.
 
 ```csharp
 atecc.Wake();
 
-byte[] challenge = atecc.GetRandomNumber(); // 32-byte random challenge
-byte[] mac = atecc.ComputeMac(4, challenge); // MAC using key in slot 4
+const int macSlot = 7; // Replace with the configured and provisioned MAC slot.
+Atecc608SlotConfig macConfiguration = atecc.GetSlotConfiguration(macSlot);
+if (!macConfiguration.IsSecret || macConfiguration.NoMac)
+{
+    throw new InvalidOperationException("The selected slot is not configured for MAC.");
+}
+
+byte[] challenge = atecc.GetRandomNumber();
+byte[] mac = atecc.ComputeMac(macSlot, challenge);
 // mac is 32 bytes
 
 atecc.Sleep();

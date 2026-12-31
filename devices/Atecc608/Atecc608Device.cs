@@ -533,6 +533,7 @@ namespace Iot.Device.Atecc608
         /// <returns>The encoded command parameter.</returns>
         internal static ushort EncodeDataZoneAddress(ushort slot, ushort address)
         {
+            ValidateSlotNumber(slot);
             return (ushort)(((address >> 3) << 8) | (slot << 3) | (address & 0x07));
         }
 

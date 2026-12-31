@@ -72,15 +72,13 @@ namespace Iot.Device.Atecc608
                 signerKeyIdentifier,
                 deviceSerialId,
                 eui);
-            byte[] certificatePublicKey = ExtractCertificatePublicKey(deviceCertificate);
-
             device.Sleep();
             device.Wake();
 
             return new Atecc608TrustGoCertificateChain(
                 templateId,
                 deviceCertificate,
-                certificatePublicKey,
+                devicePublicKey,
                 signerCertificate,
                 Convert.FromBase64String(RootCertificateBase64));
         }
@@ -321,22 +319,6 @@ namespace Iot.Device.Atecc608
                 0x30,
                 Der(0x17, Ascii(FormatUtcDate(issueYear, month, day, hour))),
                 Der(0x18, Ascii(expireDate)));
-        }
-
-        private static byte[] ExtractCertificatePublicKey(byte[] certificate)
-        {
-            for (int i = 0; i <= certificate.Length - 68; i++)
-            {
-                if (certificate[i] == 0x03 &&
-                    certificate[i + 1] == 0x42 &&
-                    certificate[i + 2] == 0x00 &&
-                    certificate[i + 3] == 0x04)
-                {
-                    return Copy(certificate, i + 4, 64);
-                }
-            }
-
-            throw new InvalidOperationException("The reconstructed certificate does not contain a P-256 public key.");
         }
 
         private static string FormatUtcDate(int year, int month, int day, int hour)

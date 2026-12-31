@@ -1,6 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
+using System;
 using nanoFramework.TestFramework;
 
 namespace Iot.Device.Atecc608.Tests
@@ -21,6 +22,7 @@ namespace Iot.Device.Atecc608.Tests
             Assert.AreEqual((ushort)0x0110, Atecc608Device.EncodeDataZoneAddress(2, 8));
             Assert.AreEqual((ushort)0x0111, Atecc608Device.EncodeDataZoneAddress(2, 9));
             Assert.AreEqual((ushort)0x012F, Atecc608Device.EncodeDataZoneAddress(5, 15));
+            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () => Atecc608Device.EncodeDataZoneAddress(16, 0));
         }
 
         [TestMethod]
