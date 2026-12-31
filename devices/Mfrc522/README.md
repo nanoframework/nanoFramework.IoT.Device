@@ -16,15 +16,49 @@ MFRC522 supports SPI, I2C and UART (Serial Port). You can create the reader with
 
 **Note**: most of the popular boards you'll buy are SPI only. This documentation will focus on SPI. You have in the [samples](./samples) more information on how to setup I2C and UART.
 
+### Interface testing
+
+| Interface | Testing status |
+| --- | --- |
+| SPI | Thoroughly tested |
+| I2C | Barely tested due to limited hardware availability |
+| UART | Barely tested due to limited hardware availability |
+
+### SPI wiring
+
+The following ESP32 wiring matches the code below. These GPIO assignments are examples, not fixed defaults; use pins supported by your board and firmware.
+
+| MFRC522 module pin | ESP32 connection |
+| --- | --- |
+| 3.3V / VCC | 3.3 V |
+| GND | GND |
+| SDA / SS / NSS | GPIO22 (SPI chip select, not I2C SDA in SPI mode) |
+| SCK | GPIO19 (SPI1 clock) |
+| MOSI | GPIO23 (SPI1 MOSI) |
+| MISO | GPIO25 (SPI1 MISO) |
+| RST | GPIO21 (hardware reset) |
+| IRQ | Not connected in this example |
+
+Check your module's pin labels and interface configuration before connecting it. Use 3.3 V logic and do not connect 5 V signals to the reader.
+
+### Creating the reader
+
+On ESP32, install `nanoFramework.Hardware.Esp32` and configure the SPI pins before creating the SPI device. On other boards, omit the ESP32 configuration calls and use the supported SPI bus and pins.
+
 ```csharp
+using System.Device.Gpio;
+using System.Device.Spi;
+using Iot.Device.Mfrc522;
+using nanoFramework.Hardware.Esp32;
+
 GpioController gpioController = new GpioController();
 // adjust the GPIO used for the hard reset
 int pinReset = 21;
 
-// Default on ESP32:
-// GPIO23 = MOSI; GPIO25 = MISO; GPIO19 = Clock
+Configuration.SetPinFunction(23, DeviceFunction.SPI1_MOSI);
+Configuration.SetPinFunction(25, DeviceFunction.SPI1_MISO);
+Configuration.SetPinFunction(19, DeviceFunction.SPI1_CLOCK);
 
-// Uncomment for SPI
 SpiConnectionSettings connection = new(1, 22);
 // Here you can use as well MfRc522.MaximumSpiClockFrequency which is 10_000_000
 // Anything lower will work as well
@@ -33,7 +67,7 @@ SpiDevice spi = SpiDevice.Create(connection);
 MfRc522 mfrc522 = new(spi, pinReset, gpioController, false);
 ```
 
-The code will create an instance of MFRC522 and will use the pin GPIO21 as the hardware rest pin and will create an GpioController automatically from the default driver. Check the detailed [samples] for more elements. More detailed examples shows how to use other type or cards.
+The code creates an MFRC522 reader using GPIO21 for hardware reset and passes an explicit `GpioController`. See the [samples](./samples/) for more examples and card types.
 
 You can get the version using the `Version` property.
 
@@ -69,7 +103,7 @@ mifare.KeyB = MifareCard.DefaultKeyB;
 
 mifare.BlockNumber = 0;
 mifare.Command = MifareCardCommand.AuthenticationB;
-ret = mifare.RunMifareCardCommand();
+int ret = mifare.RunMifareCardCommand();
 if (ret < 0)
 {
     mifare.ReselectCard();
@@ -98,7 +132,6 @@ else
 
 ## Other notes
 
-- The SPI implementation has been deeply tested.
-- The I2C and UART has been barely tested due to lack of hardware support. So please open issues if you have any issue.
+- I2C and UART have limited test coverage as noted above; please report issues encountered with these interfaces.
 - When using I2C, the address can be setup using the hardware pin, it's the reason why there is no default address.
 - If you are using UART, it is more than strongly recommended to use as high as possible serial baud transfer.
