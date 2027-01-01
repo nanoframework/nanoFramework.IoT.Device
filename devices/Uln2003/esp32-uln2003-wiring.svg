@@ -4,7 +4,7 @@
     <text x="25" y="30" font-size="22" font-weight="bold">ESP32 and 5 V 28BYJ-48 motor</text>
     <rect x="30" y="65" width="210" height="245" rx="8" fill="#eaf6eb" stroke="#264"/>
     <text x="50" y="95" font-weight="bold">ESP32</text>
-    <text x="50" y="135">GPIO16</text><text x="50" y="170">GPIO17</text>
+    <text x="50" y="135">GPIO4</text><text x="50" y="170">GPIO18</text>
     <text x="50" y="205">GPIO27</text><text x="50" y="240">GPIO22</text><text x="50" y="275">GND</text>
     <rect x="400" y="65" width="210" height="245" rx="8" fill="#eaf3fb" stroke="#246"/>
     <text x="420" y="95" font-weight="bold">ULN2003 board</text>

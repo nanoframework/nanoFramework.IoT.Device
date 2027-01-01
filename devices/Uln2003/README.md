@@ -26,8 +26,8 @@ The illustration shows an ESP32 controlling a 28BYJ-48 stepper motor through a U
 
 | Driver board | ESP32 or supply |
 |---|---|
-| IN1 (blue coil) | GPIO16 |
-| IN2 (pink coil) | GPIO17 |
+| IN1 (blue coil) | GPIO4 |
+| IN2 (pink coil) | GPIO18 |
 | IN3 (yellow coil) | GPIO27 |
 | IN4 (orange coil) | GPIO22 |
 | Motor supply + | Regulated 5 V supply |
@@ -35,13 +35,15 @@ The illustration shows an ESP32 controlling a 28BYJ-48 stepper motor through a U
 
 Connect the motor to the driver board's motor connector. Use a supply rated for the motor current; do not power the 5 V motor from 9 V or from a GPIO pin. Verify the input-to-coil order for your driver board.
 
+The example avoids GPIO16 and GPIO17, which can be reserved for PSRAM on ESP32 module variants. Check your board's pinout and choose available output-capable pins; see [Espressif's GPIO restrictions](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html).
+
 ## Usage
 
 ```csharp
 // Pinout for MCU please adapt depending on your MCU
 // Choose available output-capable GPIO pins on your board.
-const int bluePin = 16;
-const int pinkPin = 17;
+const int bluePin = 4;
+const int pinkPin = 18;
 const int yellowPin = 27;
 const int orangePin = 22;
 
