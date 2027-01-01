@@ -20,6 +20,22 @@ MCP25XXX devices contain different markings to distinguish features like interfa
 - MCP2515 [datasheet](http://ww1.microchip.com/downloads/en/devicedoc/21801e.pdf)
 - MCP25625 [datasheet](http://ww1.microchip.com/downloads/en/DeviceDoc/20005282B.pdf)
 
+## Wiring
+
+Example for an MCP2515 CAN module with a **3.3 V-compatible MCU interface**:
+
+| Module signal | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| GND | GND | GND | GND |
+| SI/MOSI | GPIO23 | GP19 (pin 25) | PE6 |
+| SO/MISO | GPIO19 | GP16 (pin 21) | PE5 |
+| SCK | GPIO18 | GP18 (pin 24) | PE2 |
+| CS | GPIO25 | GP17 (pin 22) | PE3 |
+| INT, if used | GPIO27 | GP20 (pin 26) | PD3 |
+| nanoFramework SPI bus | 1 | 1 (hardware SPI0) | 4 (SPI4) |
+
+Power the controller and CAN transceiver according to the module schematic. Many modules use 5 V logic and require level shifting on their MCU interface; do not connect them directly to these boards. CANH/CANL connect to the CAN network, not GPIOs. Use a CAN transceiver, common reference ground where required and 120-ohm termination at each end of the bus. Match the driver's oscillator setting to the module crystal. Update the code's pins/bus; only ESP32 needs the ESP32 hardware package and pin configuration.
+
 ## Usage
 
 **Important**: make sure you properly setup the SPI pins especially for ESP32 before creating the `SpiDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

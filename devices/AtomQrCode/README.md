@@ -12,6 +12,19 @@ Learn how to configure serial communication with this device in the .NET nanoFra
 
 * The module documentation can be found [here](https://docs.m5stack.com/en/atom/atomic_qr)
 
+## Wiring
+
+Example for the ATOMIC QR reader's TTL UART interface:
+
+| Reader connection | M5Stack ATOM QR kit (ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| Reader TX to MCU RX | GPIO22 (kit wiring) | GP1 (pin 2, MCU RX) | PD2 |
+| Reader RX from MCU TX | GPIO19 (kit wiring) | GP1 (pin 2, MCU RX) | PC12 |
+| GND | Kit ground | Board and peripheral-supply GND | Board and reader supply GND |
+| nanoFramework serial port | COM2 | COM1 (UART0) | COM5 (UART5) |
+
+Use the kit's documented supply and connector pinout; on another board, power the reader separately as specified and verify 3.3 V UART compatibility. The ATOM example uses the existing kit connections, not arbitrary Grove pins. On STM32 or Pico, omit ESP32-specific imports/configuration and use the firmware's assigned UART pins and COM port.
+
 ## Usage
 
 **Important**: make sure you properly setup the UART pins for ESP32 before creating the `QrCodeReader`. For this, make sure you install the `nanoFramework.Hardware.ESP32` NuGet:

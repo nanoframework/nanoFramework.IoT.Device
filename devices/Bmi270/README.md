@@ -24,6 +24,20 @@ Key features:
 
 Unlike simpler IMU sensors, the BMI270 **requires an 8 KB configuration file to be uploaded via I2C after every power-on reset**. This binding handles this automatically during initialization. The config file is sourced from the [Bosch BMI270-Sensor-API](https://github.com/boschsensortec/BMI270-Sensor-API) (BSD-3-Clause licensed).
 
+## Wiring
+
+Example I2C connections:
+
+| Sensor connection | M5Stack CoreS3 (ESP32-S3) | Raspberry Pi Pico (RP2040), compatible breakout | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDA | GPIO12, internal | GP4 (pin 6) | PB9 |
+| SCL | GPIO11, internal | GP5 (pin 7) | PB8 |
+| Supply/GND | Internal sensor rails/ground | Verified 3.3 V-compatible breakout supply / GND | Verified 3.3 V-compatible breakout supply / GND |
+| nanoFramework I2C bus | 1 | 1 (I2C0 in the Pico pinout) | 1 (I2C1) |
+| 7-bit I2C address | `0x69`, preconfigured | `0x68` with SDO low, `0x69` with SDO high | `0x68` with SDO low, `0x69` with SDO high |
+
+The CoreS3 is prewired and needs its AW9523B/AXP2101 power setup shown below; these ESP32-S3 pins are not generic classic-ESP32 pin assignments. On an external breakout, select I2C mode (CS high as specified), keep pull-ups at MCU-safe 3.3 V, and follow its supply requirements. On Pico/STM32, omit ESP32 imports/configuration and CoreS3-specific power setup; use the firmware-assigned I2C pins and bus. The configuration upload is still required.
+
 ## Usage
 
 Create the `Bmi270AccelerometerGyroscope` class and pass the I2C device. The default I2C address is `0x68` (SDO=GND), and the secondary address is `0x69` (SDO=VDDIO). The M5Stack CoreS3 uses address `0x69`.

@@ -18,16 +18,21 @@ This binding covers the **I2C control plane only**. It configures the amplifier 
 - Espressif [`esp_codec_dev` component](https://components.espressif.com/components/espressif/esp_codec_dev) - the source of the register sequences ([AW88298 driver source](https://github.com/espressif/esp-adf/tree/master/components/esp_codec_dev/device/aw88298)).
 - M5Stack [CoreS3 documentation](https://docs.m5stack.com/en/core/CoreS3) and the Espressif [CoreS3 board support package](https://github.com/espressif/esp-bsp/tree/master/bsp/m5stack_core_s3).
 
-## Audio path on the M5Stack CoreS3
+## Wiring: audio path on the M5Stack CoreS3
 
-| Signal | Pin | Purpose |
-| --- | --- | --- |
-| I2C SCL | GPIO11 | Codec register control clock |
-| I2C SDA | GPIO12 | Codec register control data |
-| I2S MCLK | GPIO0 | Master clock |
-| I2S BCLK | GPIO34 | Bit clock |
-| I2S WS / LRCLK | GPIO33 | Word select / left-right clock |
-| I2S DOUT | GPIO13 | Playback samples out of the ESP32 to the AW88298 |
+These connections, speaker, supplies and ground are prewired on the CoreS3; no external audio wiring is needed. For an external codec module on STM32 or Pico, verify the module's power/logic requirements and the firmware's I2S support first. Omit ESP32-specific imports/pin configuration and use the firmware-assigned I2C/I2S pins and bus numbers; do not copy this ESP32-S3 mapping to another MCU.
+
+| Signal | M5Stack CoreS3 (ESP32-S3) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC | Purpose |
+|---|---|---|---|---|
+| I2C SCL | GPIO11 | GP5 (pin 7) | PB8 | Codec register control clock |
+| I2C SDA | GPIO12 | GP4 (pin 6) | PB9 | Codec register control data |
+| I2S MCLK | GPIO0 | Not available in current nanoFramework firmware | Not available in current nanoFramework firmware | Master clock |
+| I2S BCLK | GPIO34 | Not available in current nanoFramework firmware | Not available in current nanoFramework firmware | Bit clock |
+| I2S WS / LRCLK | GPIO33 | Not available in current nanoFramework firmware | Not available in current nanoFramework firmware | Word select / left-right clock |
+| I2S DOUT | GPIO13 | Not available in current nanoFramework firmware | Not available in current nanoFramework firmware | Playback samples out of the ESP32 to the AW88298 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) | Register control |
+
+Pico/STM32 columns show the I2C register-control interface for a compatible external module only. Current nanoFramework firmware does not expose I2S on these boards, so these are not complete audio examples. Follow the module's supply/logic requirements; omit ESP32-specific imports/configuration and use the firmware's I2C pins and bus.
 
 > [!NOTE]
 > On the CoreS3 the internal bus and the speaker power are gated by the on-board **AXP2101 PMIC** and

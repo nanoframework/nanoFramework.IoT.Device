@@ -10,6 +10,22 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 In [English](https://www.analog.com/media/en/technical-documentation/data-sheets/adxl343.pdf)
 
+## Wiring
+
+Example for a 3.3 V ADXL343 breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Device connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC/VDDIO | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (physical pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (physical pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Use 3.3 V I2C pull-ups. Hold CS high for I2C and connect SDO to GND for address `0x53`, or to VDDIO for `0x1D`. Leave unused interrupt outputs unconnected. On Pico and STM32, omit the ESP32 hardware package/import and `Configuration.SetPinFunction` calls; use the firmware's associated I2C pins and bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

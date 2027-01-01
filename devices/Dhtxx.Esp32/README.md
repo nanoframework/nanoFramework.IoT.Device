@@ -25,6 +25,22 @@ The DHT temperature and humidity sensors are very popular. This projects support
 * **DHT21** [datasheet](https://cdn.datasheetspdf.com/pdf-down/A/M/2/AM2301-Aosong.pdf)
 * **DHT22** [datasheet](https://cdn-shop.adafruit.com/datasheets/DHT22.pdf)
 
+## Circuit
+
+### 1-Wire Protocol Circuit
+
+Connect the sensor's data pin to GPIO25 (RMT input) and GPIO26 (trigger output), ground to GND, and VCC to 3.3 V. Connect a 10 kΩ pull-up resistor between data and 3.3 V unless the module already includes one. Check the pinout of your particular sensor or module.
+
+The following diagram instead uses GPIO12 and GPIO14, as in the separate sample application. GPIO12 is a bootstrapping pin on classic ESP32 boards; its pull-up can affect boot. Use GPIO25 and GPIO26 as described above to avoid this issue.
+
+![DHT22 connected to an ESP32 using GPIO12 and GPIO14](./dht22.png)
+
+### I2C Protocol Circuit
+
+For the I2C configuration below, connect SDA to GPIO21, SCL to GPIO22, VCC to 3.3 V, and GND to GND. Use SDA and SCL pull-ups to 3.3 V if the module does not already provide them.
+
+![DHT12 I2C wiring to an ESP32](./esp32-dht12-i2c.svg)
+
 ## Usage
 
 ### 1-Wire Protocol
@@ -141,22 +157,6 @@ if (dht.IsLastReadSuccessful)
 
 * DHT10/DHT11/DHT12/DHT21/DHT22
 * Male/Female Jumper Wires
-
-### Circuit
-
-#### 1-Wire Protocol Circuit
-
-Connect the sensor's data pin to GPIO25 (RMT input) and GPIO26 (trigger output), ground to GND, and VCC to 3.3 V. Connect a 10 kΩ pull-up resistor between data and 3.3 V unless the module already includes one. Check the pinout of your particular sensor or module.
-
-The following diagram instead uses GPIO12 and GPIO14, as in the separate sample application. GPIO12 is a bootstrapping pin on classic ESP32 boards; its pull-up can affect boot. Use GPIO25 and GPIO26 as described above to avoid this issue.
-
-![DHT22 connected to an ESP32 using GPIO12 and GPIO14](./dht22.png)
-
-#### I2C Protocol Circuit
-
-For the I2C configuration above, connect SDA to GPIO21, SCL to GPIO22, VCC to 3.3 V, and GND to GND. Use SDA and SCL pull-ups to 3.3 V if the module does not already provide them.
-
-![DHT12 I2C wiring to an ESP32](./esp32-dht12-i2c.svg)
 
 ### Code
 

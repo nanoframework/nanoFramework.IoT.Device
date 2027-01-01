@@ -18,12 +18,13 @@ Learn about this binding's technologies in the .NET nanoFramework [I2C guide](ht
 
 Connect VIN to the board supply, GND to ground, SDA to the I2C data pin, and SCL to the I2C clock pin. The XSHUT pin may be left pulled high for a single sensor. On ESP32, the sample uses GPIO21 for SDA and GPIO22 for SCL on I2C bus 1.
 
-| VL53L1X | ESP32 |
-|---|---|
-| VIN | 3.3 V |
-| GND | GND |
-| SDA | GPIO21 |
-| SCL | GPIO22 |
+| VL53L1X | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VIN | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
 
 ## Usage
 

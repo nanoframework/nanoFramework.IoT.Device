@@ -31,11 +31,12 @@ To see how to use the binding in code, see the [sample](samples/Program.cs).
 
 The following wiring is for a WS2812B strip and the ESP32 SPI bus used in the example:
 
-| LED strip connection | Connection |
-| --- | --- |
-| DIN (data input) | ESP32 GPIO23 (SPI2 MOSI), through a suitable logic-level shifter when required |
-| 5V / VCC | Regulated 5 V supply sized for the strip |
-| GND | Power supply ground and ESP32 ground |
+| LED strip connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| DIN (data input), via suitable logic-level shifter | GPIO23 (MOSI) | GP19 (pin 25, MOSI) | PE6 (MOSI) |
+| 5V / VCC | Rated regulated 5 V supply | Rated regulated 5 V supply | Rated regulated 5 V supply |
+| GND | Supply and board GND | Supply and board GND | Supply and board GND |
+| nanoFramework SPI bus | 2 | 1 (SPI0) | 4 (SPI4) |
 
 Connect to the strip's **input** end, following its direction arrows. Do not connect MOSI to DOUT. The LEDs do not use SPI clock, MISO, or chip select; leave these signals disconnected from the strip. The example still configures the ESP32 SPI clock and MISO pins for the SPI peripheral.
 

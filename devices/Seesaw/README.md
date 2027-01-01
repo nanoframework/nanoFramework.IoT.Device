@@ -21,6 +21,22 @@ This binding was developed using the Adafruit Seesaw breakout board which uses t
 
 * SEESAW [datasheet](https://cdn-learn.adafruit.com/downloads/pdf/adafruit-seesaw-atsamd09-breakout.pdf?timestamp=1564230162)
 
+## Wiring
+
+Example for the Adafruit ATSAMD09 Seesaw breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VIN | 3.3 V, per breakout specification | 3V3(OUT), per breakout specification | 3.3 V, per breakout specification |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+Keep I2C pull-ups at 3.3 V and match the address jumpers (`0x49` in the example). Other Seesaw products, including soil sensors, have different pinouts and capabilities; use their own documentation. Refer to Seesaw-local GPIO numbers for attached peripherals, not MCU GPIOs. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's I2C pins/bus.
+
 ## Usage
 
 ### Hardware Required
@@ -32,7 +48,7 @@ This binding was developed using the Adafruit Seesaw breakout board which uses t
 
 - SCL - SCL
 - SDA - SDA
-- VCC - 5V
+- VIN - 3.3V for the example above
 - GND - GND
 
 ### Code

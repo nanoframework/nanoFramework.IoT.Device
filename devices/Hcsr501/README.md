@@ -13,6 +13,20 @@ Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide
 
 ![sensor](./sensor.jpg)
 
+## Wiring
+
+Example for an HC-SR501 module with its usual 3.3 V digital output:
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC | Regulated 5 V supply | Regulated 5 V supply | Regulated 5 V supply |
+| GND | Supply and board GND | Supply and board GND | Supply and board GND |
+| OUT | GPIO17 | GP14 (pin 19) | PA6 |
+| Optional LED anode, through 220-ohm resistor | GPIO27 | GP15 (pin 20) | PA7 |
+| LED cathode | GND | GND | GND |
+
+Check the module pin order and output voltage, especially for clones; translate outputs above the GPIO limit. Allow the PIR to stabilize after power-up. The sample below uses the ESP32 column; update both GPIOs for Pico/STM32. The retained circuit image may use different GPIO numbers.
+
 ## Usage
 
 ```sharp
@@ -70,7 +84,7 @@ using (Iot.Device.Hcsr501.Hcsr501 sensor =
 
 - VCC - 5V
 - GND - GND
-- OUT - GPIO 17
+- OUT - GPIO 17 in the example above
 
 ### LED
 

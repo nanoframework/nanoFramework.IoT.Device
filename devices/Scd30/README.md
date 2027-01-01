@@ -12,6 +12,21 @@ Learn how to configure serial communication with this device in the .NET nanoFra
 
 * For this implementation the official [datasheet](https://sensirion.com/media/documents/4EAF6AF8/61652C3C/Sensirion_CO2_Sensors_SCD30_Datasheet.pdf) and [interface description](https://sensirion.com/media/documents/D7CEEF4A/6165372F/Sensirion_CO2_Sensors_SCD30_Interface_Description.pdf) have been used.
 
+## Wiring
+
+Example using the SCD30's TTL UART Modbus interface:
+
+| Sensor connection | Pycom WiPy (ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| VIN | Regulated 5 V supply | Regulated 5 V supply | Regulated 5 V supply |
+| GND | Supply GND and board GND | Supply GND and board GND | Supply GND and board GND |
+| TX/SCL (sensor output) | P6 / GPIO27 (MCU RX) | GP1 (pin 2, MCU RX) | PD2 (MCU RX) |
+| RX/SDA (sensor input) | P5 / GPIO5 (MCU TX) | GP0 (pin 1, MCU TX) | PC12 (MCU TX) |
+| SEL | 3.3 V, not 5 V | 3.3 V, not 5 V | 3.3 V, not 5 V |
+| nanoFramework serial port | COM3 | COM1 (UART0) | COM5 (UART5) |
+
+SEL high selects UART Modbus. The UART signals are 3.3 V logic; do not add an RS-232 voltage interface. Use a supply rated for the sensor current and check connector orientation. On STM32 or Pico, omit ESP32-specific imports/configuration and use the firmware's UART pins and COM port.
+
 ## Usage for the Modbus interface
 
 **Important**: make sure you properly setup the UART pins for ESP32 before creating the `SerialPort`. For this, make sure you install the `nanoFramework.Hardware.Esp32` NuGet and use the `Configuration` class to configure the pins:

@@ -14,31 +14,32 @@ Learn about this binding's technologies in the .NET nanoFramework [SPI guide](ht
 
 ![Sensor picture](./sensor.jpg)
 
-## Usage
-
-### Hardware Required
+## Hardware Required
 
 - nRF24L01 × 2
 - Male/Female Jumper Wires
 
-### ESP32 connections
+## Wiring
 
-The example uses two radios on separate SPI buses on a classic ESP32. GPIO numbers are examples; check the available pins and SPI buses on your board.
+The example uses two radios. Each table cell lists **sender / receiver** connections. ESP32 and Pico use separate SPI buses; on STM32 both radios share SPI4 with separate CSN, CE and IRQ GPIOs. Update both device constructors and bus numbers for the selected board.
 
 ![Two nRF24L01 radios connected to an ESP32](./esp32-nrf24l01-wiring.svg)
 
-| Radio pin | Sender (SPI1) | Receiver (SPI2) |
-|---|---|---|
-| VCC | 3.3 V | 3.3 V |
-| GND | GND | GND |
-| MOSI | GPIO23 | GPIO13 |
-| MISO | GPIO19 | GPIO27 |
-| SCK | GPIO18 | GPIO14 |
-| CSN | GPIO21 | GPIO22 |
-| CE | GPIO25 | GPIO26 |
-| IRQ | GPIO32 | GPIO33 |
+| Radio pin | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| VCC | 3.3 V / 3.3 V | 3V3(OUT) / 3V3(OUT) | 3.3 V / 3.3 V |
+| GND | GND / GND | GND / GND | GND / GND |
+| MOSI | GPIO23 / GPIO13 | GP19 / GP11 | PE6 / PE6 |
+| MISO | GPIO19 / GPIO27 | GP16 / GP12 | PE5 / PE5 |
+| SCK | GPIO18 / GPIO14 | GP18 / GP10 | PE2 / PE2 |
+| CSN | GPIO21 / GPIO22 | GP17 / GP13 | PE3 / PE4 |
+| CE | GPIO25 / GPIO26 | GP20 / GP14 | PD3 / PD4 |
+| IRQ | GPIO32 / GPIO33 | GP21 / GP15 | PD5 / PD6 |
+| nanoFramework SPI bus | 1 / 2 | 1 (SPI0) / 2 (SPI1) | 4 (SPI4) / 4 (SPI4) |
 
 Use a stable 3.3 V supply sized for both modules and connect all grounds together. A local decoupling capacitor at each module can help with supply fluctuations.
+
+## Usage
 
 ### Code
 

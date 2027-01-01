@@ -23,6 +23,25 @@ You will find different implementation of this board. All boards should have ful
 
 Without 5V connected, SPI communication will work (EEPROM reads, firmware version queries), but the antenna will not generate a strong enough RF field to power or communicate with cards.
 
+## Wiring
+
+Example for a PN5180 module exposing separate 3.3 V logic and 5 V RF supply inputs:
+
+| Module connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| MOSI | GPIO23 | GP19 (pin 25) | PE6 |
+| MISO | GPIO19 | GP16 (pin 21) | PE5 |
+| SCK | GPIO18 | GP18 (pin 24) | PE2 |
+| NSS (GPIO-controlled) | GPIO25 | GP17 (pin 22) | PE3 |
+| BUSY | GPIO32 | GP20 (pin 26) | PD3 |
+| RESET | GPIO27 | GP21 (pin 27) | PD4 |
+| Logic supply | 3.3 V | 3V3(OUT) | 3.3 V |
+| RF supply | Regulated 5 V | Regulated 5 V | Regulated 5 V |
+| GND | Both supply grounds and board GND | Both supply grounds and board GND | Both supply grounds and board GND |
+| nanoFramework SPI bus | 1 | 1 (SPI0) | 4 (SPI4) |
+
+Check the module schematic: some boards regulate supplies internally and must not have their regulator output driven externally. Keep SPI/GPIO levels at 3.3 V. The binding controls NSS itself; disable automatic SPI chip select with `-1`. Update the GPIO arguments and ESP32 configuration to match. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's SPI pins/bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the SPI pins especially for ESP32 before creating the `SpiDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -31,9 +50,9 @@ Without 5V connected, SPI communication will work (EEPROM reads, firmware versio
 //////////////////////////////////////////////////////////////////////
 // when connecting to an ESP32 device, need to configure the SPI GPIOs
 // used for the bus
-Configuration.SetPinFunction(21, DeviceFunction.SPI1_MOSI);
-Configuration.SetPinFunction(22, DeviceFunction.SPI1_MISO);
-Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
+Configuration.SetPinFunction(23, DeviceFunction.SPI1_MOSI);
+Configuration.SetPinFunction(19, DeviceFunction.SPI1_MISO);
+Configuration.SetPinFunction(18, DeviceFunction.SPI1_CLOCK);
 // Make sure as well you are using the right chip select
 ```
 
@@ -46,25 +65,25 @@ PN5180 is operated thru SPI and GPIO. GPIO is used to control the SPI behavior a
 The following code shows how to create a SPI driver, reset the PN5180 and create the class.
 
 ```csharp
-// Note: the chip select used here won't be used by the module, so don't use the same pin
-var spi = SpiDevice.Create(new SpiConnectionSettings(1, 12) { ClockFrequency = Pn5180.SpiClockFrequency, Mode = Pn5180.SpiMode, DataFlow = DataFlow.MsbFirst });
+// NSS is controlled by the binding, not automatic SPI chip select.
+var spi = SpiDevice.Create(new SpiConnectionSettings(1, -1) { ClockFrequency = Pn5180.MaximumSpiClockFrequency, Mode = Pn5180.DefaultSpiMode, DataFlow = DataFlow.MsbFirst });
 
 // Reset the device
 var gpioController = new GpioController();
-gpioController.OpenPin(4, PinMode.Output);
-gpioController.Write(4, PinValue.Low);
+gpioController.OpenPin(27, PinMode.Output);
+gpioController.Write(27, PinValue.Low);
 Thread.Sleep(10);
-gpioController.Write(4, PinValue.High);
+gpioController.Write(27, PinValue.High);
 Thread.Sleep(10);
 
-var pn5180 = new Pn5180(spi, 27, 18);
+var pn5180 = new Pn5180(spi, 32, 25);
 ```
 
 You will note that the SPI maximum clock frenquency is preset with ```Pn5180.MaximumSpiClockFrequency```, the maximum operation frequency is 7MHz. Same for the mode thru ```Pn5180.DefaultSpiMode```. Data Flow has to be ```DataFlow.MsbFirst```.
 
-In the previous example the pin 2 is used for busy and the pin 3 for the SPI selection. Note that you have to use a specific pin selection and cannot use the one which is associate with the SPI channel you create. 
+In the previous example GPIO32 is BUSY and GPIO25 is NSS. The binding manages NSS, so automatic SPI chip select is disabled.
 
-Reset is done thru pin 4. It is recommended to reset the board before creating the class.
+Reset is done through GPIO27. Reset the module before creating the class.
 
 Once created, you then need to select a card before you can actually exchange data with the card. Here is how to do it for an ISO 14443 Type A card:
 

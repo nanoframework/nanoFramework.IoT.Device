@@ -15,6 +15,10 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 ![Circuit RTC](./circuit_rtc.png)
 
+## Wiring
+
+The RTC modules do not all share the same supply requirements. Use the device-specific examples for [DS1307](./Devices/Ds1307/README.md#wiring), [DS3231](./Devices/Ds3231/README.md#wiring), [PCF85263](./Devices/Pcf85263/README.md#wiring) or [PCF8563](./Devices/Pcf8563/README.md#wiring). Each includes Raspberry Pi Pico and STM32 connections. Check pull-up voltages and the backup-battery circuit before connecting a module.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

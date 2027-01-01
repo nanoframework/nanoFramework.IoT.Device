@@ -36,6 +36,21 @@ Note that a more complete implementation for the SIM800H is available in [Eclo S
 
 You should also check the specificities of each modem. Some like the SIM7672 has support for folders but only on a SD Card. All have limitation regarding the size of the MQTT topics and messages. Those can be limitations for your application. The SIM767XX series will work fine. You have to use the SIM7672 class for all the family.
 
+## Wiring
+
+Example UART connection to a SIM7080/SIM800 **development board**:
+
+| Modem connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| TXD (modem output) | GPIO32 (MCU RX), via required level translation | GP1 (pin 2, MCU RX), via required level translation | PD2, P1 pin 40 (UART5 RX), via required level translation |
+| RXD (modem input) | GPIO33 (MCU TX), via required level translation | GP0 (pin 1, MCU TX), via required level translation | PC12, P1 pin 43 (UART5 TX), via required level translation |
+| GND | Board and modem supply GND | Board and modem supply GND | Board and modem supply GND |
+| nanoFramework serial port | COM3 | COM1 (UART0) | COM5 (UART5) |
+
+For Pico, use `COM1`; for STM32F429I-DISCOVERY, use `COM5` in the usage code and omit the ESP32 pin-configuration block. Check available ports with `SerialPort.GetPortNames()` if using different firmware.
+
+Power the modem from a supply rated for its specified voltage and transmit-current peaks, not a GPIO or the MCU's 3.3 V output. Bare modem UARTs can use 1.8 V or 2.8 V logic; check whether the development board already translates to 3.3 V. Follow its documented PWRKEY/reset sequence and fit the correct antenna/SIM. On STM32 or Pico, omit ESP32-specific imports/configuration and use a UART and pins exposed by that firmware; never substitute physical UART numbers for nanoFramework COM names.
+
 ## Usage
 
 **Important**: make sure you properly setup the RT/RX pins especially for ESP32 before creating the `SerialPort`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -59,7 +74,7 @@ private static void OpenSerialPort(
     int writeTimeout = Timeout.Infinite)
 {
     // This section is specific to ESP32 targets
-    // Configure GPIOs 16 and 17 to be used in UART2 (that's refered as COM3)
+    // Configure ESP32 GPIO32/33 for UART2 (COM3).
     Configuration.SetPinFunction(32, DeviceFunction.COM3_RX);
     Configuration.SetPinFunction(33, DeviceFunction.COM3_TX);
 

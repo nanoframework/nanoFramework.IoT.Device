@@ -10,6 +10,10 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 - TEA5767 radio receiver [datasheet](https://cdn.datasheetspdf.com/pdf-down/T/E/A/TEA5767HN-NXP.pdf)
 
+## Wiring
+
+For a TEA5767 module, use the [device-specific wiring example](./Devices/Tea5767/README.md#wiring), which covers Raspberry Pi Pico and STM32 boards. Other receiver modules must follow their own supply, address and antenna requirements.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

@@ -18,6 +18,22 @@ Learn about this binding's technologies in the .NET nanoFramework [I2C guide](ht
 - [SunFounder 0.96" Inch Blue I2C IIC Serial 128x64 OLED LCD LED SSD1306 Modul](https://www.amazon.com/SunFounder-SSD1306-Arduino-Raspberry-Display/dp/B014KUB1SA)
 - [Diymall 0.96" blue and yellow I2C OLED module](https://www.amazon.com/Diymall-Yellow-Arduino-Display-Raspberry/dp/B00O2LLT30)
 
+## Wiring
+
+Example for a four-pin SSD1306 I2C module specified for 3.3 V power and logic:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Module connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+Check the module's pin order, address and pull-up voltage; use 3.3 V pull-ups or appropriate bidirectional level shifting. A bare OLED panel needs a controller/power circuit and must not be connected as this module. Seven-pin configurable modules require their own interface straps/reset wiring, as below. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's assigned I2C pins and bus.
+
 ## Board
 
 The SSD1306 I2C addresses are `Ssd1306.DefaultI2cAddress` (0x3C) and `Ssd1306.SecondaryI2cAddress` (0x3D). Check your module's documentation for its address and pinout.
@@ -42,12 +58,12 @@ For I2C, check the module's resistor configuration:
 | Pin No: | Pin Name: | Description: |
 | ------------ | ------------ | ------------ |
 | 1 | Ground (Gnd) | Connected to the ground of the circuit |
-| 2 | Supply (Vdd,Vcc,5V) | Can be powered by either 3.3V or 5V |
+| 2 | Supply (Vdd,Vcc,5V) | Use the module's specified supply; a 5V VIN label does not imply 5V-safe GPIO signals |
 | 3 | SCK (D0,SCL,CLK) | The display supports both IIC and SPI, for which clock is supplied through this pin |
 | 4 | SDA (D1,MOSI) | This is the data pin of the both, it can either be used for IIC or for SPI |
 | 5 | RES(RST,RESET) | When held to ground momentarily this pin resets the module (operational work, High value) |
-| 6 | DC (A0) | I2C — must be connected to power (3.3V or 5V). SPI — this is command pin |
-| 7 | Chip Select (CS) | Normally held low, used only when more than one SPI device is connected to MCU |
+| 6 | DC (A0) | I2C — follow the module's address strap; use its specified logic voltage. SPI — data/command input |
+| 7 | Chip Select (CS) | I2C — follow the module's strap requirements. SPI — active-low chip select |
 
 ## Binding Notes
 

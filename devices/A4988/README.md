@@ -24,6 +24,20 @@ DIR - connect to microcontroller pin
 
 STEP - connect to microcontroller pin
 
+## Wiring
+
+Example full-step wiring:
+
+| Driver connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VDD | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | Board and motor-supply GND | Board and motor-supply GND | Board and motor-supply GND |
+| STEP | GPIO26 | GP10 (pin 14) | PA0 |
+| DIR | GPIO25 | GP11 (pin 15) | PA1 |
+| VMOT | Separate 8-35 V motor supply | Separate 8-35 V motor supply | Separate 8-35 V motor supply |
+
+Connect the two motor winding pairs to 1A/1B and 2A/2B. Hold RESET and SLEEP high, ENABLE low, and MS1-MS3 low for full-step operation. Set the driver's current limit for your motor and fit the carrier's recommended bulk capacitor at VMOT/GND. Do not connect/disconnect the motor while powered or power it from GPIOs. Update the constructor pins for the selected board.
+
 ## Usage
 
 ```csharp
@@ -32,8 +46,8 @@ using System;
 
 // Pinout for MCU please adapt depending on your MCU
 // Any regular GPIO will work
-const byte stepPin = 10;
-const byte dirPin = 11;
+const byte stepPin = 26;
+const byte dirPin = 25;
 const Microsteps microsteps = Microsteps.FullStep;
 const ushort fullStepsPerRotation = 200;
 TimeSpan sleepTime = TimeSpan.Zero;

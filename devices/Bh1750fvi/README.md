@@ -14,6 +14,22 @@ Product datasheet can be found [here](https://cdn.datasheetspdf.com/pdf-down/B/H
 
 ![sensor](./sensor.jpg)
 
+## Wiring
+
+Example for a BH1750 breakout specified for 3.3 V operation:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND, ADDR | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+ADDR low selects `0x23`; high selects `0x5C`. Keep pull-ups at 3.3 V and use the address matching the strap. Bare chips are not 5 V devices; check any breakout regulator before using its VIN. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's I2C pins/bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -46,7 +62,7 @@ using (Bh1750fvi sensor = new Bh1750fvi(device))
 
 * SCL - SCL
 * SDA - SDA
-* VCC - 5V
+* VCC - 3.3V for the example above
 * GND - GND
 * ADDR - GND
 

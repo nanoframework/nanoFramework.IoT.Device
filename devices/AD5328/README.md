@@ -10,6 +10,21 @@ Learn about this binding's technologies in the .NET nanoFramework [SPI guide](ht
 
 Product information and documentation can he found [here](https://www.analog.com/en/products/ad5328.html)
 
+## Wiring
+
+Example with the AD5328 powered at 3.3 V:
+
+| AD5328 signal | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| VDD | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| DIN (MOSI) | GPIO23 | GP19 (pin 25) | PE6 |
+| SCLK | GPIO18 | GP18 (pin 24) | PE2 |
+| SYNC (chip select) | GPIO25 | GP17 (pin 22) | PE3 |
+| nanoFramework SPI bus | 1 | 1 (hardware SPI0) | 4 (SPI4) |
+
+Supply VREFA and VREFB with valid reference voltages matching the values passed to the driver; connect loads to the DAC outputs within their limits. There is no MISO connection. Adapt the code's pin configuration and chip select to this table. On ESP32, configure the SPI functions before creating the device. On Pico and STM32, omit ESP32-specific imports/configuration and use the firmware's assigned SPI pins and bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the SPI pins especially for ESP32 before creating the `SpiDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

@@ -14,6 +14,33 @@ The sample is based on [Adafruit's MCP3008 Python implementation](https://github
 
 - [ESP32 and MCP3008 SPI guide](https://ctrlaltbrian.com/tutorials/esp32-mcp3008-spi-adc/) (Arduino; different pin assignments, not bench-tested).
 
+## Wiring
+
+Wire the MCP3008 and potentiometer as follows:
+
+![MCP3008 and potentiometer connected to an ESP32](./esp32-trimpot_spi.png)
+
+[Fritzing source for this ESP32 wiring](./esp32-trimpot-spi.fzz).
+
+| MCP3008 | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| VDD, VREF | 3.3 V | 3V3(OUT) | 3.3 V |
+| AGND, DGND | GND | GND | GND |
+| CLK | GPIO18 | GP18 (pin 24) | PE2 |
+| DOUT (MISO) | GPIO19 | GP16 (pin 21) | PE5 |
+| DIN (MOSI) | GPIO13 | GP19 (pin 25) | PE6 |
+| CS/SHDN | GPIO5 | GP17 (pin 22) | PE3 |
+| CH0 | Potentiometer wiper | Potentiometer wiper | Potentiometer wiper |
+| nanoFramework SPI bus | 1 | 1 (SPI0) | 4 (SPI4) |
+
+Connect the potentiometer's outer terminals to 3.3 V and GND. Keep the analog input within the MCP3008 supply and reference limits. GPIO5 is a bootstrapping pin on classic ESP32; check your board's boot requirements or choose another output and update the chip select.
+
+The following alternative diagram uses GPIO22 for CLK, GPIO21 for DOUT, GPIO19 for DIN, and GPIO5 for CS. Update the SPI configuration to match if using this wiring.
+
+![Alternative MCP3008 and potentiometer wiring to an ESP32](./esp32-trimpot_alternate.png)
+
+[Fritzing source for the alternative ESP32 wiring](./esp32-trimpot_alternate.fzz).
+
 ## Usage
 
 **Important**: make sure you properly setup the SPI pins especially for ESP32 before creating the `SpiDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -59,30 +86,6 @@ using (Mcp3008 mcp = new Mcp3008(spi))
     }
 }
 ```
-
-Wire the MCP3008 and potentiometer as follows:
-
-![MCP3008 and potentiometer connected to an ESP32](./esp32-trimpot_spi.png)
-
-[Fritzing source for this ESP32 wiring](./esp32-trimpot-spi.fzz).
-
-| MCP3008 | ESP32 or potentiometer |
-|---|---|
-| VDD, VREF | 3.3 V |
-| AGND, DGND | GND |
-| CLK | GPIO18 |
-| DOUT | GPIO19 (MISO) |
-| DIN | GPIO13 (MOSI) |
-| CS/SHDN | GPIO5 |
-| CH0 | Potentiometer wiper |
-
-Connect the potentiometer's outer terminals to 3.3 V and GND. Keep the analog input within the MCP3008 supply and reference limits. GPIO5 is a bootstrapping pin on classic ESP32; check your board's boot requirements or choose another output and update the chip select.
-
-The following alternative diagram uses GPIO22 for CLK, GPIO21 for DOUT, GPIO19 for DIN, and GPIO5 for CS. Update the SPI configuration to match if using this wiring.
-
-![Alternative MCP3008 and potentiometer wiring to an ESP32](./esp32-trimpot_alternate.png)
-
-[Fritzing source for the alternative ESP32 wiring](./esp32-trimpot_alternate.fzz).
 
 ### Processing the data
 

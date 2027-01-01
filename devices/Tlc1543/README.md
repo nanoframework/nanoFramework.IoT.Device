@@ -10,6 +10,22 @@ Learn about this binding's technologies in the .NET nanoFramework [SPI guide](ht
 
 - TLC1542/3 [Datasheet](https://www.ti.com/lit/ds/symlink/tlc1543.pdf)
 
+## Wiring
+
+Example for a TLC1543 operated from a regulated 5 V supply:
+
+| ADC signal | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| VCC | External regulated 5 V | External regulated 5 V | External regulated 5 V |
+| GND | Supply GND and board GND | Supply GND and board GND | Supply GND and board GND |
+| ADDRESS (MOSI) | GPIO23 through 3.3-to-5 V translation | GP19 (pin 25) through 3.3-to-5 V translation | PE6 through 3.3-to-5 V translation |
+| DATA OUT (MISO) | GPIO19 through 5-to-3.3 V translation | GP16 (pin 21) through 5-to-3.3 V translation | PE5 through 5-to-3.3 V translation |
+| I/O CLOCK | GPIO18 through 3.3-to-5 V translation | GP18 (pin 24) through 3.3-to-5 V translation | PE2 through 3.3-to-5 V translation |
+| CS | GPIO25 through 3.3-to-5 V translation | GP17 (pin 22) through 3.3-to-5 V translation | PE3 through 3.3-to-5 V translation |
+| nanoFramework SPI bus | 1 | 1 (hardware SPI0) | 4 (SPI4) |
+
+Use level translators suitable for SPI and the ADC's input/output thresholds; a resistor divider is not a complete interface solution. Connect REF+ and REF- to valid references, and analog signals to A0-A10 within the datasheet limits. EOC is not used by this binding. Update the code's chip select and bus to match. Only ESP32 needs ESP32-specific pin configuration; other boards use firmware-assigned pins/buses.
+
 ## Usage
 
 ### Simple Line finding algorithm with ADC usage

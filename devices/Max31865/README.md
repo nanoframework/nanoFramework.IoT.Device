@@ -12,6 +12,35 @@ Learn how to connect and exchange data with this device in the .NET nanoFramewor
 
 * MAX31865 [datasheet](https://datasheets.maximintegrated.com/en/ds/MAX31865.pdf)
 
+## Wiring
+
+Example SPI wiring for a 3.3 V-compatible MAX31865 breakout:
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| Supply | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDI (MOSI) | GPIO23 | GP19 (pin 25) | PE6 |
+| SDO (MISO) | GPIO19 | GP16 (pin 21) | PE5 |
+| CLK (SCK) | GPIO18 | GP18 (pin 24) | PE2 |
+| CS | GPIO25 | GP17 (pin 22) | PE3 |
+| nanoFramework SPI bus | 1 | 1 (SPI0) | 4 (SPI4) |
+
+Connect the RTD to the breakout's terminals, selecting its two-/three-/four-wire jumpers and the matching binding configuration. Match the reference resistor and nominal RTD resistance to the module/probe (PT100 and PT1000 boards are not interchangeable unchanged). Update the sample's chip-select and SPI configuration. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's SPI pins/bus.
+
+## Circuit
+
+The following fritzing diagram illustrates one way to wire up the MAX31865 Resistance Temperature Detector to Digital Converter with a MCU
+
+![MCU circuit diagram](./MAX31865_circuit_bb.png)
+
+* SDI - MOSI
+* SDO - MISO
+* CLK - SCLK
+* CS  - CE0
+* VIN - 3V
+* GND - GND
+
 ## Usage
 
 **Important**: make sure you properly setup the SPI pins especially for ESP32 before creating the `SpiDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -54,19 +83,6 @@ while (true)
 
 * MAX31865
 * Male/Female Jumper Wires
-
-## Circuit
-
-The following fritzing diagram illustrates one way to wire up the MAX31865 Resistance Temperature Detector to Digital Converter with a MCU
-
-![MCU circuit diagram](./MAX31865_circuit_bb.png)
-
-* SDI - MOSI
-* SDO - MISO
-* CLK - SCLK
-* CS  - CE0
-* VIN - 3V
-* GND - GND
 
 ## Known limitations
 

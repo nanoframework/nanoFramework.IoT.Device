@@ -30,6 +30,18 @@ There are many servo motor sizes available that offer both standard and continuo
 
 ![image](./ServoMotor.png)
 
+## Wiring
+
+Example for a hobby servo accepting a 3.3 V PWM signal:
+
+| Servo connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| Signal | GPIO21 (PWM1 in the ESP32 example) | GP16 (pin 21, PWM slice 0 A) | PB6 (TIM4 CH1) |
+| Supply | Separate supply rated for the servo | Separate supply rated for the servo | Separate supply rated for the servo |
+| Ground | Servo supply GND and board GND | Servo supply GND and board GND | Servo supply GND and board GND |
+
+Use the servo's specified supply voltage and size it for stall current; do not power the servo from GPIOs or assume the board's 3.3 V output is sufficient. If the servo needs higher-voltage control logic, use an appropriate signal driver. Select the PWM pin/timer/channel supported by your firmware and typically 50 Hz, unless the servo specifies otherwise. Pico/STM32 do not need ESP32-specific imports/configuration.
+
 ## Usage
 
 The `ServoMotor` binding offers an easy way to begin controlling a servo motor.  The quickest approach is to provide the `ServoMotor` object a `PwmChannel` using the default values for other optional arguments.

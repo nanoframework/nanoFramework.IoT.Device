@@ -14,6 +14,22 @@ Prodcut datasheet can be found [here](https://cdn-shop.adafruit.com/datasheets/a
 
 ![ADS1115](./sensor.jpg)
 
+## Wiring
+
+Example for a 3.3 V-compatible ADS1115 breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VDD | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND, ADDR | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+ADDR low selects `0x48`. Use SDA/SCL pull-ups to 3.3 V. Connect a potentiometer's outer terminals to 3.3 V/GND and its wiper to A0. Inputs must remain within the ADC supply rails even when a larger full-scale range is selected. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's assigned bus pins.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -69,13 +85,13 @@ ADS1115
 * ADDR - GND
 * SCL - SCL
 * SDA - SDA
-* VCC - 5V
+* VCC - 3.3V
 * GND - GND
 * A0 - Rotary Potentiometer Pin 2
 
 Rotary Potentiometer
 
-* Pin 1 - 5V
+* Pin 1 - 3.3V
 * Pin 2 - ADS1115 Pin A0
 * Pin 3 - GND
 

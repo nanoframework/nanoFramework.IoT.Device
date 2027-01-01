@@ -34,7 +34,23 @@ Understanding the measurement:
 
 **Important** to understand:
 
-In order to have this sensor working on an MCU, you need to lower the bus speed. This sensor uses a mode called I2C stretching and it *may* not be supported natively on your MCU. So you **must** lower the I2C clock to the minimum to make it working properly or use a software I2C with a low clock as well.
+The sensor uses I2C clock stretching, which must be supported by your MCU firmware. Start with 100 kHz standard mode; lowering the clock alone does not guarantee compatibility.
+
+## Wiring
+
+Example for a CCS811 **breakout specified for 3.3 V power and logic**, not a bare sensor:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Breakout supply | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND, ADDR, active-low WAKE | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus / speed | 1 / 100 kHz | 1 (I2C0) / 100 kHz | 1 (I2C1) / 100 kHz |
+
+ADDR low selects `0x5A`; high selects `0x5B`. Use 3.3 V I2C pull-ups, hold reset inactive as specified by the module, and leave INT unconnected for polling. Bare-chip supply/logic requirements differ from regulated breakouts. Confirm clock-stretching support on the chosen firmware; these are illustrative connections, not hardware-test results. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's I2C pins/bus.
 
 ## Usage
 
@@ -196,6 +212,6 @@ You can log the date an nicely import them later on in Excel. The following exam
 
 **Important** to understand:
 
-In order to have this sensor working on a MCU, you need to lower the bus speed. This sensor uses a mode called I2C stretching and it *may* not be supported natively on your MCU. So you **must** lower the I2C clock to the minimum to make it working properly or use a software I2C with a low clock as well
+Use firmware supporting I2C clock stretching and start with 100 kHz standard mode; see the wiring guidance above.
 
 ![Wiring sample](./ccs811_bb.png)

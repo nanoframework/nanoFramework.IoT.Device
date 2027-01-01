@@ -22,11 +22,12 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 The Waveshare ESP32-S3-Touch-LCD-2 already connects the IMU to the following bus:
 
-| Signal | ESP32-S3 GPIO |
-| --- | --- |
-| SDA | GPIO48 |
-| SCL | GPIO47 |
-| I2C address | 0x6B (`SecondaryI2cAddress`) |
+| Signal | ESP32-S3 example | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDA | GPIO48 | GP4 (pin 6) | PB9 |
+| SCL | GPIO47 | GP5 (pin 7) | PB8 |
+| I2C address | 0x6B (`SecondaryI2cAddress`) | 0x6B (`SecondaryI2cAddress`) | 0x6B (`SecondaryI2cAddress`) |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
 
 The controller also supports address 0x6A (`DefaultI2cAddress`). Use the address
 configured by your module. The expected WHO_AM_I register is 0x05; this is not an

@@ -10,6 +10,33 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 Documentation for the AK8963 can be found [here](https://www.akm.com/akm/en/file/datasheet/AK8963C.pdf)
 
+## Wiring
+
+Example for a verified 3.3 V-compatible AK8963 breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Supply | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+Select I2C mode as specified for the module and keep pull-ups at 3.3 V. An AK8963 embedded behind an MPU9250 needs its host's bypass/passthrough configuration; this table is for an accessible I2C interface. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's bus pins.
+
+## Circuit
+
+Only I2C is supported in this version.
+
+* SCL - SCL
+* SDA - SDA
+* VCC - 3.3V
+* GND - GND
+
+Depending on the version you have, you may have to select I2C over SPI. This is done in different way depending on the board you'll have.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -135,14 +162,3 @@ If you have to use a different I2C interface, you have to use the constructor wh
 ```csharp
 ak8963 = new Ak8963(_i2cDevice, new Ak8963Attached(), false);
 ```
-
-## Circuit
-
-Only I2C is supported in this version.
-
-* SCL - SCL
-* SDA - SDA
-* VCC - 3.3V
-* GND - GND
-
-Depending on the version you have, you may have to select I2C over SPI. This is done in different way depending on the board you'll have.

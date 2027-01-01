@@ -10,6 +10,22 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 - SCD4X [datasheet](https://cdn.sparkfun.com/assets/d/4/9/a/d/Sensirion_CO2_Sensors_SCD4x_Datasheet.pdf)
 
+## Wiring
+
+Example for an SCD4x module at 3.3 V:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VDD | Rated 3.3 V supply | Rated 3.3 V supply | Rated 3.3 V supply |
+| GND | Supply and board GND | Supply and board GND | Supply and board GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+Size the supply for the sensor's peak current, not just its average consumption; the MCU board's 3.3 V output may be insufficient. Keep I2C pull-ups at 3.3 V and use address `0x62`. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's I2C pins/bus.
+
 ## Usage
 
 ### Hardware Required

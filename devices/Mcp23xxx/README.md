@@ -24,6 +24,22 @@ MCP23XXX devices contain different markings to distinguish features like interfa
 
 **NOTE**: MCP23X16 contains different internal circuitry and is not compatible with this binding.
 
+## Wiring
+
+Example for an MCP23017 I2C breakout operated at 3.3 V:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Device connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VDD | 3.3 V | 3V3(OUT) | 3.3 V |
+| VSS | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Use 3.3 V pull-ups, hold RESET high and strap A0-A2 low for address `0x20`. Connect loads to GPA/GPB with suitable current limiting, not directly to the I2C lines. Other family members have different pinouts; the MCP23Sxx parts use SPI rather than this table. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.
+
 ## Usage
 
 ### Mcp230xx I2C

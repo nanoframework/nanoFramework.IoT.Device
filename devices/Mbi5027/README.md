@@ -25,6 +25,20 @@ The [MBI5027 sample](./samples/Program.cs) demonstrates how to use the shift reg
 - You can find the datasheet [here](http://archive.fairchip.com/pdf/MACROBLOCK/MBI5027.pdf)
 - Purchase: Not widely available. [aliexpress.com/](https://www.aliexpress.com/) was used to purchase the unit used to write this binding.
 
+## Wiring
+
+Example GPIO control of an MBI5027 at 5 V, **through appropriate level translation**:
+
+| Register connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDI | GPIO23, translated to 5 V logic | GP10 (pin 14), translated to 5 V logic | PA0, translated to 5 V logic |
+| CLK | GPIO22, translated to 5 V logic | GP11 (pin 15), translated to 5 V logic | PA1, translated to 5 V logic |
+| LE | GPIO21, translated to 5 V logic | GP12 (pin 16), translated to 5 V logic | PA4, translated to 5 V logic |
+| VDD | Regulated 5 V supply | Regulated 5 V supply | Regulated 5 V supply |
+| GND | Supply and board GND | Supply and board GND | Supply and board GND |
+
+Connect R-EXT to GND through the resistor specified for the desired output current. Connect LED anodes to their positive supply and cathodes to the current-sink outputs. Follow the datasheet's OE/error-detection wiring; translate SDO down to 3.3 V if used for readback. Create a pin mapping matching your circuit rather than assuming the presets match.
+
 ## Usage
 
 The following example code demonstrates how to use the MBI5027 with its most basic functions.
@@ -71,7 +85,7 @@ The following are key aspects to ensure are correct:
 
 - Pin 24 (VDD) must be wired to 5v for error correction to work correctly.
 - Pin 23 (R-EXT) must be connected to ground with a resistor, which configures the constant current.
-- Loads must connect to the MBI5027 with their cathode legs. In this example, the LED is connected to the ground rail via its anode leg and to a MBI5027 input pin via its cathode leg.
+- Loads must connect to the MBI5027 with their cathode legs. Connect each LED's anode to its positive supply and its cathode to an MBI5027 current-sink output, not its anode to ground.
 
 ## Error detection
 

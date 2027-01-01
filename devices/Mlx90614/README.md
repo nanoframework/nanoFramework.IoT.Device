@@ -14,6 +14,22 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 ![Connection image](./sensor.jpg)
 
+## Wiring
+
+Example for a **3 V MLX90614 variant** or a verified 3.3 V-compatible breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Supply | 3.3 V, if specified by the module | 3V3(OUT), if specified by the module | 3.3 V, if specified by the module |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+Use 100 kHz standard mode for SMBus communication and pull-ups to 3.3 V. A 5 V variant needs its rated supply and compatible signal levels/level shifting; do not assume it works at 3.3 V. Match the programmed sensor address. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's I2C pins/bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

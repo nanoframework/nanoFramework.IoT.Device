@@ -20,6 +20,21 @@ The following image is of the larger MBI5027 16-bit shift register:
 
 The [sample](samples) demonstrates how to use the shift register in some basic ways.
 
+## Wiring
+
+Example GPIO wiring for a SN74HC595 powered at 3.3 V:
+
+| Register connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SER/SDI (pin 14) | GPIO23 | GP10 (pin 14) | PA0 |
+| SRCLK (pin 11) | GPIO22 | GP11 (pin 15) | PA1 |
+| RCLK/latch (pin 12) | GPIO21 | GP12 (pin 16) | PA4 |
+| VCC (pin 16) | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND (pin 8), active-low OE (pin 13) | GND | GND | GND |
+| Active-low SRCLR (pin 10) | 3.3 V | 3V3(OUT) | 3.3 V |
+
+Add supply decoupling and one current-limiting resistor per LED; respect both individual-output and total-chip current limits. Use a custom pin mapping rather than assuming `Minimal` matches these examples. Other register types have different supply/pin requirements. For SPI, use the firmware's MOSI/SCK and the binding's latch/CS arrangement; [SN74HC595 wiring](../Sn74hc595/README.md#wiring) gives the chip-specific details.
+
 ## Using GPIO
 
 The binding can use `GpioController` pins to control the shift register. It uses [ShiftRegisterPinMapping](./ShiftRegister.Shared/ShiftRegisterPinMapping.cs) to describe the pins that will be used.
@@ -62,9 +77,9 @@ Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
 // Make sure as well you are using the right chip select
 ```
 
-For other devices like STM32, please make sure you're using the preset pins for the SPI bus you want to use. The chip select can as well be pre setup.
+On STM32, Pico and other non-ESP32 boards, omit the ESP32 hardware package/import and `Configuration.SetPinFunction` calls. Use the firmware-assigned SPI pins and bus, and select an appropriate latch/chip-select GPIO.
 
-The bindings can use a `SpiDevice` to control the shift register. The shift register timing maps to the SPI protocol, enabling SPI to be used. The wiring from is straightforward, from [SPI pins](https://pinout.xyz/pinout/spi) to the shift register: SDI (MOSI) -> SDI; SCLK -> CLK; CEO -> LE.
+The bindings can use a `SpiDevice` to control the shift register. The shift register timing maps to the SPI protocol, enabling SPI to be used. See the nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html): MOSI -> SDI; SCK -> shift clock; chip select -> latch, as required by the binding.
 
 Note: The SPI protocol has terms with [casual references to slavery](https://hackaday.com/2020/06/29/updating-the-language-of-spi-pin-labels-to-remove-casual-references-to-slavery/). We're doing our part to avoid them.
 

@@ -18,16 +18,21 @@ This binding covers the **I2C control plane only**. It configures the codec (clo
 - Espressif [`esp_codec_dev` component](https://components.espressif.com/components/espressif/esp_codec_dev) - the source of the register sequences used by this binding ([ES8156 driver source](https://github.com/espressif/esp-adf/tree/master/components/esp_codec_dev/device/es8156)).
 - Espressif [ESP32-S3-BOX-Lite hardware overview](https://github.com/espressif/esp-box/blob/master/docs/hardware_overview/esp32_s3_box_lite/hardware_overview_for_lite.md) and the [ESP-BOX repository](https://github.com/espressif/esp-box).
 
-## Audio path on the ESP32-S3-BOX-Lite
+## Wiring: audio path on the ESP32-S3-BOX-Lite
 
-| Signal | Pin | Purpose |
-| --- | --- | --- |
-| I2C SCL | GPIO18 | Codec register control clock |
-| I2C SDA | GPIO8 | Codec register control data |
-| I2S DOUT | GPIO15 | Playback samples out of the ESP32 to the ES8156 |
-| I2S DSIN | GPIO16 | Capture samples from the ES7243E into the ESP32 |
-| I2S WS / LRCLK | GPIO47 | Word select / left-right clock |
-| POWER_AMP | GPIO46 | Enables the speaker power amplifier |
+The codec, speaker amplifier, supplies and ground are prewired on the BOX-Lite; no external audio wiring is needed. For an external codec module on STM32 or Pico, verify its power/logic requirements and the firmware's I2S support first. Omit ESP32-specific imports/pin configuration and use the firmware-assigned I2C/I2S pins and bus numbers. Connect analog audio only to a compatible amplifier/line input, never directly to GPIOs.
+
+| Signal | ESP32-S3-BOX-Lite | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC | Purpose |
+|---|---|---|---|---|
+| I2C SCL | GPIO18 | GP5 (pin 7) | PB8 | Codec register control clock |
+| I2C SDA | GPIO8 | GP4 (pin 6) | PB9 | Codec register control data |
+| I2S DOUT | GPIO15 | Not available in current nanoFramework firmware | Not available in current nanoFramework firmware | Playback samples out of the ESP32 to the ES8156 |
+| I2S DSIN | GPIO16 | Not available in current nanoFramework firmware | Not available in current nanoFramework firmware | Capture samples from the ES7243E into the ESP32 |
+| I2S WS / LRCLK | GPIO47 | Not available in current nanoFramework firmware | Not available in current nanoFramework firmware | Word select / left-right clock |
+| POWER_AMP | GPIO46 | Not available in current nanoFramework firmware | Not available in current nanoFramework firmware | Enables the speaker power amplifier |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) | Register control |
+
+Pico/STM32 columns show the I2C register-control interface for a compatible external module only. Current nanoFramework firmware does not expose I2S on these boards, so these are not complete audio examples. Follow the module's supply/logic requirements; omit ESP32-specific imports/configuration and use the firmware's I2C pins and bus.
 
 The **I2C bus carries register configuration only** (sample rate, data format, volume, mute, power). No audio samples travel over I2C. The **actual PCM audio streams over I2S**.
 

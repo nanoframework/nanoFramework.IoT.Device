@@ -16,6 +16,22 @@ In [English](https://www.analog.com/media/en/technical-documentation/data-sheets
 
 ![sensor](./sensor.jpg)
 
+## Wiring
+
+Example SPI wiring for a 3.3 V-compatible ADXL345 breakout:
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| Supply | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA/SDI (MOSI) | GPIO23 | GP19 (pin 25) | PE6 |
+| SDO (MISO) | GPIO19 | GP16 (pin 21) | PE5 |
+| SCL (SCK) | GPIO18 | GP18 (pin 24) | PE2 |
+| CS | GPIO25 | GP17 (pin 22) | PE3 |
+| nanoFramework SPI bus | 1 | 1 (SPI0) | 4 (SPI4) |
+
+Select four-wire SPI and match the chip-select GPIO in the constructor. CS must be controlled for SPI, not permanently tied high as for I2C. Use 3.3 V logic and check breakout power labels; interrupts are optional for polling. Configure these SPI pins on ESP32 before creating the device. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's SPI pins/bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the SPI pins especially for ESP32 before creating the `SpiDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

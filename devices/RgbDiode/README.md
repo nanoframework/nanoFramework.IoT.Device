@@ -17,6 +17,19 @@ The binding supports the following sensor functions:
 
 * RgbDiode: Main class for RGB LED control
 
+## Wiring
+
+Example for a small **common-cathode RGB LED**:
+
+| LED connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| Red anode, through its own resistor | GPIO25 | GP16 (pin 21, PWM slice 0 A) | PB6 (TIM4 CH1) |
+| Green anode, through its own resistor | GPIO27 | GP18 (pin 24, PWM slice 1 A) | PB7 (TIM4 CH2) |
+| Blue anode, through its own resistor | GPIO26 | GP20 (pin 26, PWM slice 2 A) | PB8 (TIM4 CH3) |
+| Common cathode | GND | GND | GND |
+
+Size each series resistor for the LED forward voltage and a current safely below the GPIO limit. Use transistor drivers for higher-current LEDs. Common-anode LEDs require different polarity and control handling; do not copy this wiring unchanged. Update the pin arguments/PWM channels for the selected board. Pico/STM32 do not need ESP32-specific imports/configuration; use the firmware's PWM mapping.
+
 ## Usage
 
 ```csharp

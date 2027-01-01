@@ -12,6 +12,22 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 ![sensor](./sensor.jpg)
 
+## Wiring
+
+Example for an LM75 temperature module operated at 3.3 V:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND, A0-A2 | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+The all-low address straps select `0x48`; match the actual module straps to the constructor address. Keep I2C pull-ups at 3.3 V. OS is optional for polling. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's I2C pins/bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -44,7 +60,7 @@ using(Lm75 sensor = new Lm75(device))
 
 - SCL - SCL
 - SDA - SDA
-- VCC - 5V
+- VCC - 3.3V for the example above
 - GND - GND
 
 ### Code

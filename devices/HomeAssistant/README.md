@@ -13,6 +13,18 @@ This binding provides a Home Assistant MQTT integration for .NET nanoFramework. 
 - **HA restart detection** — re-publishes discovery and state when Home Assistant comes back online
 - **Sensor presets** — ready-made configurations for temperature, humidity, pressure, energy, and more
 
+## Wiring (sample)
+
+The ESP32 sprinkler sample described below uses the following connections:
+
+| Relay connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico W (RP2040) | STM32F769I-DISCOVERY |
+|---|---|---|---|
+| IN | GPIO15 (sample default) | GP14 (pin 19) | PA6 |
+| GND | Board and relay-supply GND | Board and relay-supply GND | Board and relay-supply GND |
+| VCC | Module's rated supply | Module's rated supply | Module's rated supply |
+
+The relay GPIO pin and active-high/active-low polarity are configurable from Home Assistant at runtime.
+
 ## Usage
 
 ### 1. Create device info
@@ -242,16 +254,6 @@ See the [repository sample](https://github.com/nanoframework/nanoFramework.IoT.D
 - Controlling a GPIO relay from HA switch commands
 - Configurable timer mode with ON/OFF duration entities
 - Detecting Home Assistant restarts and re-publishing state
-
-### Wiring (sample)
-
-| ESP32 pin | Connected to |
-| --- | --- |
-| GPIO15 (default) | Relay IN |
-| GND | Relay GND |
-| 3.3V / 5V | Relay VCC |
-
-The relay GPIO pin and active-high/active-low polarity are configurable from Home Assistant at runtime.
 
 ## References
 

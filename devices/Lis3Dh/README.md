@@ -12,6 +12,20 @@ Learn about this binding's technologies in the .NET nanoFramework [I2C guide](ht
 
 ## Wiring
 
+Example for a 3.3 V-compatible LIS3DH breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Supply | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+Hold CS high for I2C and use pull-ups to MCU-safe 3.3 V. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's assigned I2C pins and bus. The ESP32 configuration below applies only to the ESP32 column.
+
 Connect VIN and GND according to the breakout board requirements, then connect SDA and SCL to the selected I2C bus. Tie SDO/SA0 low to use `DefaultI2cAddress` (`0x18`) or high to use `SecondaryI2cAddress` (`0x19`).
 
 On ESP32, configure the I2C pins before creating the device:

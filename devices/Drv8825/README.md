@@ -22,7 +22,7 @@ You can find the [DRV8825 chip](https://www.ti.com/lit/ds/symlink/drv8825.pdf) o
 
 ## Connections
 
-VMOT - connect to 8-35V (motor supply voltage).
+VMOT - connect to a suitable 8.2-45 V motor supply, within the carrier's rating.
 
 GND - connect to GND.
 
@@ -32,16 +32,16 @@ DIR - connect to microcontroller output pin to control direction of stepping. In
 
 STEP - connect to microcontroller output pin to be able to perform the steps. Internal pulldown.
 
-RST — connect to microcontroller output pin or to 3.3-5V, active-low, reinitializes the indexer logic
+RST ï¿½ connect to microcontroller output pin or to 3.3-5V, active-low, reinitializes the indexer logic
 and disables H-bridge outputs. Internal pulldown.
 
 SLP - can be joined with RST, connect it to microcontroller output pin or to 3.3-5V.
 Logic high to enable driver, logic low to enter low-power sleep mode. Internal pulldown.
 
-FAULT — can be connected to microcontroller input pin with pullup.
+FAULT ï¿½ can be connected to microcontroller input pin with pullup.
 Logic low when driver in fault condition(overtemp, overcurrent). Not necessary connection.
 
-M0, M1, M2 — can be connected to microcontroller output pins to use microsteps,
+M0, M1, M2 ï¿½ can be connected to microcontroller output pins to use microsteps,
 it takes smoother movement of motor, but it not necessary connections.
 
 ![circuit](./Drv8825_circuit_bb.jpeg)
@@ -56,6 +56,21 @@ If you have long wires (more that few centimeters), it is recommended using a mi
 47uF electrolytic capacitor as close as possible to the VMOT and GND.
 
 Use a heat sink. The chip can get very hot before the temperature limiter kicks in.
+
+## Wiring
+
+Example full-step wiring:
+
+| Driver connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| STEP | GPIO26 | GP10 (pin 14) | PA0 |
+| DIR | GPIO25 | GP11 (pin 15) | PA1 |
+| SLEEP | GPIO27 | GP12 (pin 16) | PA4 |
+| RESET | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | Board and motor-supply GND | Board and motor-supply GND | Board and motor-supply GND |
+| VMOT | Separate rated motor supply | Separate rated motor supply | Separate rated motor supply |
+
+Connect motor winding pairs to A1/A2 and B1/B2, hold ENABLE low, and M0-M2 low for full steps. Set the current limit and fit the carrier's recommended bulk capacitor near VMOT/GND. A DRV8825 carrier does not use the A4988 VDD pin arrangement; follow its own pinout. Never hot-plug the motor. Update constructor pins for your board.
 
 ## Usage
 

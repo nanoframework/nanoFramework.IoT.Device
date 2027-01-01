@@ -10,6 +10,19 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 The datasheet in Chinese can be found [here](https://github.com/m5stack/M5-Schematic/blob/master/Core/IIC_IP5306_REG_V1.4.pdf).
 
+## Wiring
+
+On an M5Stack Core equipped with the **I2C-programmable IP5306 variant**, the PMIC is connected internally:
+
+| PMIC interface | M5Stack Core (ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus / 7-bit address | 1 / `0x75` | 1 / `0x75` | 1 / `0x75` |
+| Power, battery and ground | Prewired; use the board's documented power connections | External module: documented power/battery circuit and shared GND | External module: documented power/battery circuit and shared GND |
+
+No external charger wiring is needed. Check the board revision: not every IP5306 or M5Stack power system supports this interface. Never wire a bare charger from this control-interface table. For a documented external module on STM32 or Pico, verify its power/battery circuit and MCU-safe pull-ups, use the firmware's I2C pins and bus, and omit ESP32-specific imports/configuration.
+
 ## Usage
 
 As always when using I2C, you need to make sure you're using the right pins. En ESP32, you need the register the pins if not using the default one.
@@ -22,7 +35,7 @@ I2cDevice i2c = new(new I2cConnectionSettings(1, Ip5306.SecondaryI2cAddress));
 Ip5306 power = new(i2c);
 ```
 
-Note the default address of the IP5306 is 0xEA, the address used in M5Stack is 0x75 (here setup as `SecondaryI2cAddress`).
+`0xEA` is the 8-bit write-address representation of the 7-bit address `0x75`. Use `0x75` with `I2cConnectionSettings`, as in this M5Stack example using `SecondaryI2cAddress`.
 
 ### Getting access to the properties
 

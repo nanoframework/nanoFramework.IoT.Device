@@ -24,6 +24,20 @@ SK9822 | 15 MHz | 4.7 kHz
 - [Compare](https://www.instructables.com/id/Compare-SK6822-WS2813-APA102-SK9822/) SK6822 WS2813 APA102 SK9822 LED
 - [Difference](https://www.rose-lighting.com/the-difference-of-hd107s-apa107-sk9822led/) between APA102, APA107,HD107s and SK9822
 
+## Wiring
+
+Example for a 5 V APA102 strip, using a suitable 3.3 V-to-5 V logic buffer on both control lines:
+
+| Strip connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| DI (data input) | GPIO21 (MOSI), via buffer | GP19 (pin 25, MOSI), via buffer | PE6 (MOSI), via buffer |
+| CI (clock input) | GPIO23 (SCK), via buffer | GP18 (pin 24, SCK), via buffer | PE2 (SCK), via buffer |
+| GND | Board and strip-supply GND | Board and strip-supply GND | Board and strip-supply GND |
+| 5 V | Separate regulated 5 V supply | Separate regulated 5 V supply | Separate regulated 5 V supply |
+| nanoFramework SPI bus | 1 | 1 (SPI0 in the Pico pinout) | 4 (SPI4) |
+
+Connect to the strip's input end, following its arrows. Size the supply/wiring for the total LED current and provide the manufacturer's recommended decoupling and power injection. Do not power a strip from GPIOs. APA102 has no MISO or chip-select input; use `-1` for chip select. On Pico/STM32, omit ESP32-specific imports/configuration and use the firmware's SPI pins and bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the SPI pins especially for ESP32 before creating the `SpiDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -35,7 +49,7 @@ SK9822 | 15 MHz | 4.7 kHz
 Configuration.SetPinFunction(21, DeviceFunction.SPI1_MOSI);
 Configuration.SetPinFunction(22, DeviceFunction.SPI1_MISO);
 Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
-// Make sure as well you are using the right chip select
+// APA102 does not use a chip-select line.
 ```
 
 On STM32, Raspberry Pi Pico and other non-ESP32 boards, the `nanoFramework.Hardware.Esp32` package and pin configuration are not needed. Omit the ESP32 namespace import and `Configuration.SetPinFunction` calls. Use the SPI pins and bus number assigned by your board's firmware, and select an appropriate chip-select pin if required.
@@ -51,7 +65,7 @@ using Iot.Device.Apa102;
 
 var random = new Random();
 
-using SpiDevice spiDevice = SpiDevice.Create(new SpiConnectionSettings(1, 42)
+using SpiDevice spiDevice = SpiDevice.Create(new SpiConnectionSettings(1, -1)
 {
     ClockFrequency = 20_000_000,
     DataFlow = DataFlow.MsbFirst,

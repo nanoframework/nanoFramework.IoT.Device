@@ -11,6 +11,22 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 - [LIS3MDL datasheet](https://www.st.com/resource/en/datasheet/lis3mdl.pdf)
 - [B-L475E-IOT01A Discovery kit](https://www.st.com/en/evaluation-tools/b-l475e-iot01a.html)
 
+## Wiring
+
+Example for a 3.3 V-compatible external LIS3MDL breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Breakout connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Supply/VDDIO | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (physical pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (physical pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Hold CS high for I2C, use 3.3 V pull-ups and strap SDO/SA1 for the address selected in code (`0x1C` or `0x1E`). The on-board B-L475E-IOT01A sensor uses its internal sensor bus instead. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.
+
 ## Usage
 
 The on-board LIS3MDL on the B-L475E-IOT01A uses address `0x1E`, exposed as `SecondaryI2cAddress`. It is connected to the board's sensor I2C bus. The sample uses bus 2; adjust the bus number if your firmware maps that peripheral differently.

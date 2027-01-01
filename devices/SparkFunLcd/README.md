@@ -52,6 +52,22 @@ using (var i2cDevice = I2cDevice.Create(settings))
 }
 ```
 
+## Wiring
+
+Example for a SparkFun OpenLCD/SerLCD module specified for 3.3 V operation:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Module connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Supply | 3.3 V, within its current budget | 3V3(OUT), within its current budget | 3.3 V supply rated for the backlight |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Verify the exact LCD revision's supply voltage, address and pull-up voltage; this table is not for a generic 5 V HD44780 backpack. Use 3.3 V I2C pull-ups or appropriate level shifting. If using a separate supply, share ground. On Pico and STM32, omit ESP32-specific imports/configuration and use the firmware's I2C pins/bus.
+
 ### Important note on use of I2C pins
 
 **Important**: make sure chip pins are properly configured as I2C pins, for instance for ESP32,

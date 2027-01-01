@@ -12,6 +12,20 @@ Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide
 
 ![sensor](sensor.png)
 
+## Wiring
+
+Example for a DS1302 RTC module operated at 3.3 V:
+
+| Module connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| CLK | GPIO23 | GP10 (pin 14) | PA0 |
+| DAT/I/O | GPIO22 | GP11 (pin 15) | PA1 |
+| CE/RST | GPIO21 | GP12 (pin 16) | PA4 |
+
+The DS1302 uses a GPIO-driven three-wire protocol, not I2C or a standard SPI bus. DAT is bidirectional. Match the constructor order (clock, data, enable) to this table. The module must provide the required crystal; check its backup-battery/charging circuit before fitting a cell.
+
 ## Usage
 
 Connect sensor to the microcontroller.

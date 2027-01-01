@@ -6,6 +6,22 @@ The PCF85263 is a CMOS1 Real-Time Clock (RTC) and calendar optimized for low pow
 
 ![sensor](sensor.jpg)
 
+## Wiring
+
+Example for a PCF85263 RTC module specified for 3.3 V operation:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Module connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VDD | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Use 3.3 V pull-ups and the address from the driver. Follow the module schematic for its crystal and backup-battery connections; leave clock/interrupt outputs unconnected if unused. On Pico and STM32, omit ESP32-specific imports/configuration and use the firmware's I2C pins/bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

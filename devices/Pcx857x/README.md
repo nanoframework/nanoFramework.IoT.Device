@@ -15,6 +15,22 @@ PCX857X devices contain different markings to distinguish features like packagin
 * PCA8574 [datasheet](https://www.nxp.com/docs/en/data-sheet/PCA8574_PCA8574A.pdf)
 * PCA8575 [datasheet](https://www.nxp.com/docs/en/data-sheet/PCA8575.pdf)
 
+## Wiring
+
+Example for a PCF8574/PCF8575 GPIO-expander breakout operated at 3.3 V:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Device connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VDD | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Strap A0-A2 for the configured address and use 3.3 V pull-ups. Keep loads within the expander's current limits and add LED resistors where needed. A 5 V LCD backpack is a different case: use I2C level shifting if its pull-ups are at 5 V. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.
+
 ## Usage
 
 ```csharp

@@ -9,6 +9,21 @@ Learn how to connect and exchange data with this device in the .NET nanoFramewor
 
 ![ESP32 Breadboard diagram](./Schema_bb.png)
 
+## Wiring
+
+Example for a 5 V MAX7219 display module:
+
+| Module connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| DIN | GPIO21 (MOSI), via 3.3 V-to-5 V buffer | GP19 (pin 25, MOSI), via buffer | PE6 (MOSI), via buffer |
+| CLK | GPIO23 (SCK), via buffer | GP18 (pin 24, SCK), via buffer | PE2 (SCK), via buffer |
+| CS/LOAD | GPIO25, via buffer | GP17 (pin 22), via buffer | PE3, via buffer |
+| GND | Board and display-supply GND | Board and display-supply GND | Board and display-supply GND |
+| VCC | Regulated 5 V supply | Regulated 5 V supply | Regulated 5 V supply |
+| nanoFramework SPI bus | 1 | 1 (SPI0 in the Pico pinout) | 4 (SPI4) |
+
+The MAX7219's 5 V logic specification does not guarantee recognition of 3.3 V inputs; use a suitable logic buffer on DIN, CLK and LOAD. MISO is not needed. Size the supply for all cascaded displays and check module decoupling/current-setting resistors. The retained picture illustrates the signal routing but does not replace this level-translation requirement. Update the example's chip-select GPIO; on Pico/STM32 omit ESP32-specific imports/configuration and use the firmware's SPI pins/bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the SPI pins especially for ESP32 before creating the `SpiDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -25,7 +40,7 @@ Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
 
 For other devices like STM32, please make sure you're using the preset pins for the SPI bus you want to use. The chip select can as well be pre setup.
 
-You can use .NET Core to drive MAX7219 based Dot Matrix Modules.
+You can use .NET nanoFramework to drive MAX7219 based Dot Matrix Modules.
 
 These Modules can be cascaded to get a bigger matrix.
 

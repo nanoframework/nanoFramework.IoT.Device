@@ -10,6 +10,22 @@ Learn how to configure serial communication with this device in the .NET nanoFra
 
 [MH-Z19b Datasheet](https://www.winsen-sensor.com/d/files/infrared-gas-sensor/mh-z19b-co2-ver1_0.pdf)
 
+## Wiring
+
+The MH-Z19B gas module provides a UART interface with 3.3 V logic. Supply the module with regulated 5 V and share ground with the MCU.
+
+![Mhz19B_bb](https://user-images.githubusercontent.com/71304298/149633116-bc10424b-8d61-439c-b059-b305dd3fbf05.png)
+
+| MH-Z19B connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| Pin 6 (VIN) | Regulated 5 V supply | Regulated 5 V supply | Regulated 5 V supply |
+| Pin 7 (GND) | Supply and board GND | Supply and board GND | Supply and board GND |
+| Pin 2 (RXD, sensor input) | GPIO33 (MCU TX) | GP0 (pin 1, MCU TX) | PC12 (MCU TX) |
+| Pin 3 (TXD, sensor output) | GPIO32 (MCU RX) | GP1 (pin 2, MCU RX) | PD2 (MCU RX) |
+| nanoFramework serial port | COM2 | COM1 (UART0) | COM5 (UART5) |
+
+The ESP32 table matches the sample: GPIO32 is `COM2_RX` and GPIO33 is `COM2_TX`. Follow these assignments if the illustration uses different GPIOs. Use the selected column's COM name and UART pins. Pico/STM32 do not need the ESP32 hardware package, import or pin-function calls.
+
 ## Usage
 
 **Important**: Make sure you install the `nanoFramework.Hardware.ESP32 nuget` and properly setup the UART pins especially for ESP32 before creating the `Serialport`.
@@ -34,18 +50,6 @@ The sample application demonstrates the use of the binding API for sensor calibr
 **Note:** Refer to the datasheet for more details on sensor calibration **before** using the calibration API of the binding. You may decalibrate the sensor otherwise!
 
 ## Binding Notes
-
-The MH-Z19B gas module provides a serial communication interface (UART) which can be directly wired to a ESP32 board. The module is supplied with 5V. The UART level is at 3.3V and no level shifter is required.
-
-![Mhz19B_bb](https://user-images.githubusercontent.com/71304298/149633116-bc10424b-8d61-439c-b059-b305dd3fbf05.png)
-
-|Function| ESP32Pin| MH-Z19 pin|
-|--------|-----------|------------|
-|Vcc +5V |(+5V)      |6 (Vin)     |
-|GND	 |(GND)      |7 (GND)     |
-|UART    |32 (TXD2)  |2 (RXD)     |
-|UART    |33 (RXD2)  |3 (TXD)     |
-Table: MH-Z19B to ESP32 connection
 
 The binding supports the connection through an UART interface (e.g. ``COM2```) or (serial port) stream.
 When using the UART interface the binding instantiates the port with the required UART settings and opens it.

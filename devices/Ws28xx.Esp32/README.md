@@ -25,6 +25,18 @@ To see how to use the binding in code, see the [sample](samples/Program.cs).
 
 ![image](./WS2812B.png)
 
+## Wiring
+
+Example for a 5 V WS2812B strip on a classic ESP32 DevKit:
+
+| Strip connection | ESP32 connection |
+|---|---|
+| DIN | GPIO23, through a suitable 3.3 V-to-5 V logic buffer |
+| GND | Board and strip-supply GND |
+| 5 V | Separate regulated 5 V supply sized for the strip |
+
+Connect at the input end, following the strip arrows. Follow the manufacturer's data-resistor, decoupling and power-injection guidance; never power the strip from a GPIO. Other supported strips may require different supplies. This binding uses ESP32 RMT, not an SPI clock/CS connection. For STM32 or Pico, use the [generic binding](../Ws28xx/README.md#wiring) with firmware-supported SPI instead.
+
 ## Usage
 
 ```csharp
@@ -35,7 +47,7 @@ using System.Drawing;
 // Configure the count of pixels
 const int Count = 10;
 // Adjust the pin number
-const int Pin = 15;
+const int Pin = 23;
 
 // Use Ws2812 or SK6812 instead if needed
 Ws28xx neo = new Ws2808(Pin, Count);

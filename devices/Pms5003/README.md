@@ -10,18 +10,21 @@ Learn how to configure serial communication with this device in the .NET nanoFra
 
 - [PMS5003 data manual](https://www.digikey.com/htmldatasheets/production/2903006/0/0/1/pms5003-series-manual.html)
 
-## ESP32-C3 Super Mini wiring
+## Wiring
 
-| PMS5003 | ESP32-C3 Super Mini | Notes |
-|---|---|---|
-| Pin 1 VCC | 5V | Sensor power |
-| Pin 2 GND | GND | Common ground |
-| Pin 4 RXD | GPIO21 (TX) | Optional for active-reporting mode |
-| Pin 5 TXD | GPIO20 (RX) | Sensor data to ESP32 COM2 RX |
-| Pin 3 SET | GPIO3 | Driven high for normal operation |
-| Pin 6 RESET | GPIO2 | Driven high to keep the sensor out of reset |
+| PMS5003 | ESP32-C3 Super Mini | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY | Notes |
+|---|---|---|---|---|
+| Pin 1 VCC | Regulated 5 V supply | Regulated 5 V supply | Regulated 5 V supply | Sensor power |
+| Pin 2 GND | Supply and board GND | Supply and board GND | Supply and board GND | Common ground |
+| Pin 4 RXD | GPIO21 (TX) | GP0 (pin 1, TX) | PC12 (TX) | Optional for active-reporting mode |
+| Pin 5 TXD | GPIO20 (RX) | GP1 (pin 2, RX) | PD2 (RX) | Sensor data to MCU RX |
+| Pin 3 SET | GPIO3 | GP20 (pin 26) | PD3 | Driven high for normal operation |
+| Pin 6 RESET | GPIO2 | GP21 (pin 27) | PD4 | Driven high to keep the sensor out of reset |
+| nanoFramework serial port | COM2 | COM1 (UART0) | COM5 (UART5) | Update the sample's port name |
 
 The PMS5003 UART uses 9600 baud, 8 data bits, no parity, and one stop bit. Configure the ESP32 UART pin functions before opening `SerialPort`. After reset, allow 30 seconds for the fan and measurement chamber to stabilize before reading the first frame.
+
+Pico/STM32 use firmware-assigned UART pins and do not need ESP32-specific imports/configuration. Update the SET/RESET GPIOs and COM name to match the selected column.
 
 ## Usage
 

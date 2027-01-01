@@ -12,6 +12,21 @@ Learn how to configure serial communication with this device in the .NET nanoFra
 
 * The datasheet for this sensor can be found [here](https://sensirion.com/media/documents/8600FF88/616542B5/Sensirion_PM_Sensors_Datasheet_SPS30.pdf)
 
+## Wiring
+
+Example using the SPS30's 3.3 V-logic UART interface:
+
+| Sensor connection | Pycom WiPy (ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| VDD (pin 1) | Regulated 5 V supply | Regulated 5 V supply | Regulated 5 V supply |
+| TX (pin 2, sensor output) | P4 / GPIO15 (MCU RX) | GP1 (pin 2, MCU RX) | PD2 (MCU RX) |
+| RX (pin 3, sensor input) | P3 / GPIO4 (MCU TX) | GP0 (pin 1, MCU TX) | PC12 (MCU TX) |
+| SEL (pin 4) | Leave floating for UART | Leave floating for UART | Leave floating for UART |
+| GND (pin 5) | Supply GND and board GND | Supply GND and board GND | Supply GND and board GND |
+| nanoFramework serial port | COM2 | COM1 (UART0) | COM5 (UART5) |
+
+Check connector orientation in the datasheet; SEL connected to GND selects I2C instead. Use a supply rated for fan operation and do not obstruct the airflow. On STM32 or Pico, omit ESP32-specific imports/configuration and use the firmware's UART pins and COM port.
+
 ## Usage for the UART interface
 
 **Important**: make sure you properly setup the UART pins for ESP32 before creating the `SerialPort`. For this, make sure you install the `nanoFramework.Hardware.Esp32` NuGet and use the `Configuration` class to configure the pins:

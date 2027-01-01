@@ -16,6 +16,22 @@ The implementation supports the following devices:
 - BME280 temperature, barometric pressure and humidity sensor ([Datasheet](https://ae-bst.resource.bosch.com/media/_tech/media/datasheets/BST-BME280-DS002.pdf))
 - BME680 temperature, barometric pressure, humidity and VOC gas sensor ([Datasheet](https://ae-bst.resource.bosch.com/media/_tech/media/datasheets/BST-BME680-DS001.pdf))
 
+## Wiring
+
+Example for a 3.3 V-compatible BMP280/BME280/BME680 breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Supply | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDI/SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCK/SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+Hold CS/CSB high for I2C. Set SDO low for `0x76` or high for `0x77`, and match the constructor address. Keep pull-ups at 3.3 V; follow the breakout's supply requirements rather than connecting a bare chip to 5 V. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's I2C pins/bus. Preserve the existing ESP32 diagram as an alternative example.
+
 ## Usage
 
 ### BME280

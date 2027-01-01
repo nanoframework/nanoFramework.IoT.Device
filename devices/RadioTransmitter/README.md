@@ -10,6 +10,10 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 - KT0803 radio transmitter [datasheet](https://cdn.datasheetspdf.com/pdf-down/K/T/0/KT0803L-KTMicro.pdf)
 
+## Wiring
+
+For a KT0803 module, use the [device-specific wiring example](./Devices/Kt0803/README.md#wiring), which covers Raspberry Pi Pico and STM32 boards. Other transmitter modules must follow their own supply, address and audio/antenna requirements.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

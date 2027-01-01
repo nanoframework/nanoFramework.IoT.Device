@@ -29,16 +29,19 @@ The reader repeats the frame while a tag remains in the field, typically about e
 
 Connect the reader's TX output to the microcontroller UART RX input. The reader does not require a connection to the microcontroller UART TX output.
 
-| RDM6300 | ESP32 example | Description |
-| --- | --- | --- |
-| TX | GPIO16 (COM2 RX) | Tag data from the reader |
-| RX | Not connected | Reserved; no host commands are required |
-| GND | GND | Common ground |
-| +5V | 5V | Module power |
-| ANT1, ANT2 | Antenna | External 125 kHz antenna |
-| LED | Optional GPIO input | Status output; normally high and briefly active low when a tag is read |
+| RDM6300 | ESP32 example | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY | Description |
+|---|---|---|---|---|
+| TX | GPIO16 (RX) | GP1 (pin 2, RX) | PD2 (RX) | Tag data from the reader |
+| RX | Not connected | Not connected | Not connected | Reserved; no host commands are required |
+| GND | Supply and board GND | Supply and board GND | Supply and board GND | Common ground |
+| +5V | Regulated 5 V supply | Regulated 5 V supply | Regulated 5 V supply | Module power |
+| ANT1, ANT2 | Antenna | Antenna | Antenna | External 125 kHz antenna |
+| LED | Optional GPIO input | Optional GPIO input | Optional GPIO input | Status output; normally high and briefly active low when a tag is read |
+| nanoFramework serial port | COM2 | COM1 (UART0) | COM5 (UART5) | Update the sample's port name |
 
 Check the logic voltage of your module variant before connecting TX. Use a level shifter or voltage divider when its output exceeds the microcontroller input rating.
+
+On Pico/STM32, omit ESP32-specific imports/configuration and use the UART pins and COM name from the selected column.
 
 ## Usage
 

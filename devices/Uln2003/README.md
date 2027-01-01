@@ -24,16 +24,16 @@ The illustration shows an ESP32 controlling a 28BYJ-48 stepper motor through a U
 
 ![ULN2003 driver connected to an ESP32 and 5 V motor supply](./esp32-uln2003-wiring.svg)
 
-| Driver board | ESP32 or supply |
-|---|---|
-| IN1 (blue coil) | GPIO4 |
-| IN2 (pink coil) | GPIO18 |
-| IN3 (yellow coil) | GPIO27 |
-| IN4 (orange coil) | GPIO22 |
-| Motor supply + | Regulated 5 V supply |
-| Motor supply - | Supply GND and ESP32 GND |
+| Driver board | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| IN1 (blue coil) | GPIO4 | GP10 (pin 14) | PA0 |
+| IN2 (pink coil) | GPIO18 | GP11 (pin 15) | PA1 |
+| IN3 (yellow coil) | GPIO27 | GP12 (pin 16) | PA4 |
+| IN4 (orange coil) | GPIO22 | GP13 (pin 17) | PA5 |
+| Motor supply + | Regulated 5 V supply | Regulated 5 V supply | Regulated 5 V supply |
+| Motor supply - | Supply and board GND | Supply and board GND | Supply and board GND |
 
-Connect the motor to the driver board's motor connector. Use a supply rated for the motor current; do not power the 5 V motor from 9 V or from a GPIO pin. Verify the input-to-coil order for your driver board.
+Connect the motor to the driver board's motor connector. Use a supply rated for the motor current; do not power the 5 V motor from 9 V or from a GPIO pin. Verify the input-to-coil order for your driver board. Update the four constructor pins for Pico/STM32.
 
 The example avoids GPIO16 and GPIO17, which can be reserved for PSRAM on ESP32 module variants. Check your board's pinout and choose available output-capable pins; see [Espressif's GPIO restrictions](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html).
 

@@ -36,6 +36,26 @@ You need to choose the class depending on the sensor type.
 |Aht20|Aht20          |
 |AHT21|Aht21          |
 
+## Wiring
+
+Example for an AHTxx module specified for 3.3 V operation:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+Check the exact sensor/module supply range and keep I2C pull-ups at 3.3 V. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware-assigned SDA/SCL pins and bus.
+
+The AHTxx sensor is wired to the I2C interface (SCL/SDA) of the MCU. The sensor is supplied with 3.3V to comply with the 3.3V interface level of the MCU.
+
+![Sample wiring](./Ahtxx_sample.png)
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -70,9 +90,3 @@ public void GetMeasurements(out Temperature temperature, out RelativeHumidity hu
 ```
 
 Use `GetMeasurements` to obtain both values from one conversion. Allow at least one second between conversions to limit self-heating. See the [sample application](./samples/Program.cs).
-
-## Wiring
-
-The AHTxx sensor is wired to the I2C interface (SDC/SDA) of the MCU. The sensor is supplied with 3.3V to comply with the 3.3V interface level of the MCU.
-
-![Sample wiring](./Ahtxx_sample.png)

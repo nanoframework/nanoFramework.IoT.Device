@@ -19,6 +19,22 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 - [Datasheet](https://www.st.com/resource/en/datasheet/hts221.pdf)
 
+## Wiring
+
+Example for an HTS221 breakout using I2C:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Device connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VDD/VDDIO | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (physical pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (physical pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Hold CS high for I2C, use pull-ups to 3.3 V and address `0x5F`. Leave the data-ready output unconnected if unused. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus. For an on-board sensor, use that board's internal bus instead of these external-module connections.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

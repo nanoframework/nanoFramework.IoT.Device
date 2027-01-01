@@ -14,6 +14,19 @@ The `Location`class is also aligned with the [MAUI class](https://learn.microsof
 
 ## Connections
 
+Example for a GNSS module with a 3.3 V-compatible TTL UART:
+
+| Module connection | ESP32-S3 DevKitC-1 | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| TX (module output) | GPIO9 (MCU RX) | GP1 (pin 2, MCU RX) | PD2 (MCU RX) |
+| RX (module input) | GPIO8 (MCU TX) | GP0 (pin 1, MCU TX) | PC12 (MCU TX) |
+| GND | Module supply and board GND | Module supply and board GND | Module supply and board GND |
+| nanoFramework serial port | COM2 | COM1 (UART0) | COM5 (UART5) |
+
+The ESP32-S3 example uses the sample's COM2 pins. Do not copy GPIO8/9 to a classic ESP32, where they are normally connected to flash.
+
+Power the module at its specified voltage, check antenna requirements, and translate UART signals if they exceed MCU limits. Do not connect an RS-232 output directly to TTL GPIOs. On Pico or STM32, omit ESP32-specific imports/configuration and use the firmware's UART pins and COM port. Change the port name in the example to match the selected column.
+
 There are only 4 wires required:
 
 | GPS/GNSS module | MCU Header |
@@ -29,7 +42,7 @@ It is important to check which voltage is required for your module.
 
 ```csharp
 // Some modules like ESP32 requires to setup serial pins
-// Configure GPIOs 16 and 17 to be used in UART2 (that's refered as COM3)
+// Configure the ESP32 UART pins from the table above.
 Configuration.SetPinFunction(9, DeviceFunction.COM2_RX);
 Configuration.SetPinFunction(8, DeviceFunction.COM2_TX);
 
