@@ -5,7 +5,7 @@ using System.Diagnostics;
 using Iot.Device.Uln2003;
 
 // Pinout for ESP32-WROOM-32E
-const int BluePin = 4;
+const int BluePin = 16;
 const int PinkPin = 17;
 const int YellowPin = 27;
 const int OrangePin = 22;

@@ -34,7 +34,7 @@ Use a **bidirectional level shifter designed for I2C**, with pull-ups on both si
 
 **Raspberry Pi Pico and Pico W (RP2040) GPIOs are also not 5 V-tolerant.** Use the same level-shifting arrangement for a 5 V backpack, replacing the ESP32 GPIO connections with your firmware's assigned Pico I2C SDA/SCL pins. The Pico's VBUS/VSYS power pins do not make its GPIOs 5 V-tolerant.
 
-**Raspberry Pi Pico 2 and Pico 2 W (RP2350) are 5 V-tolerabt**. So, leveler is not needed.
+**For Raspberry Pi Pico 2 and Pico 2 W (RP2350), use the level shifter with a 5 V backpack as well.** GPIO26-GPIO29 are not 5 V-tolerant; other GPIOs tolerate 5 V only while the I/O supply is powered. Do not apply 5 V to them when the board is unpowered. A direct connection requires suitable pins and controlled power sequencing, so the level shifter is recommended for this wiring. See the [RP2350 datasheet](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf) for the electrical limits.
 
 ### Alternative: a 3.3 V-compatible LCD and backpack
 
