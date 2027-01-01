@@ -33,6 +33,8 @@ Configuration.SetPinFunction(16, DeviceFunction.COM3_RX);
 Configuration.SetPinFunction(17, DeviceFunction.COM3_TX);
 ```
 
+On STM32, Raspberry Pi Pico and other non-ESP32 boards, the `nanoFramework.Hardware.Esp32` package and pin configuration are not needed. Omit the ESP32 namespace import and `Configuration.SetPinFunction` calls. Check that your firmware supports `OneWireHost`, and use its assigned serial port and RX/TX pins; do not assume the ESP32 pin or port assignments apply.
+
 ### Library supports three approaches to read the data from Ds18b20 sensors:
 
 1. Reading from first found sensor on OneWire bus or sensor with address passed as second parameter to the constructor:

@@ -20,7 +20,6 @@ One thing to be aware of is the wiring as the servo motor connector is usually a
 - [Hobby Servo Tutorial](https://learn.sparkfun.com/tutorials/hobby-servo-tutorial/all)
 - [How Servo Motors Work & How To Control Servos Using Arduino](https://howtomechatronics.com/how-it-works/how-servo-motors-work-how-to-control-servos-using-arduino/)
 - [Arduino Servo Library](https://www.arduino.cc/en/Reference/Servo)
-- [Raspberry Pi Lesson 28: Controlling a Servo on Raspberry Pi with Python](http://www.toptechboy.com/raspberry-pi/raspberry-pi-lesson-28-controlling-a-servo-on-raspberry-pi-with-python/)
 
 There are many servo motor sizes available that offer both standard and continuous rotation.  Below are a few links where to purchase servo motors.
 
@@ -63,6 +62,8 @@ For example, the [Hitec HS-300BB](https://servodatabase.com/servo/hitec/hs-300bb
 - MinimumPulseWidthMicroseconds = 900
 - MaximumPulseWidthMicroseconds = 2100
 - Frequency 50Hz; Period 20000uS
+
+On ESP32, use `nanoFramework.Hardware.Esp32` for the pin configuration below. On STM32, Raspberry Pi Pico and other non-ESP32 boards, this package and pin configuration are not needed: omit the ESP32 namespace import and `Configuration.SetPinFunction` call. Use the PWM pin and associated PWM timer/channel supported by your board's firmware instead of assuming GPIO21 and PWM1 apply.
 
 ```csharp
 using System.Threading;

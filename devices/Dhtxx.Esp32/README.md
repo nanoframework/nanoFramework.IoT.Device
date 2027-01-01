@@ -3,8 +3,8 @@
 [![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Dhtxx.Esp32.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Dhtxx.Esp32/)
 Learn about this binding's technologies in the .NET nanoFramework [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html), [GPIO guide](https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html) and [ESP32 RMT samples](https://docs.nanoframework.net/samplesdetails/Hardware.Esp32.Rmt/README.html).
 
-> **IMPORTANT** This implementation will only work on with ESP32. Don't use this implementation for those MCU.
-> This implementation requires 2 pins. One is used to write to the sensor and the other is used to read the data using RMT.
+> **IMPORTANT** This binding is for ESP32. For other MCUs, see the [generic Dhtxx binding](../Dhtxx/README.md).
+> The single-wire protocol uses two ESP32 pins connected to the same data line: one for output and one for RMT input. I2C uses SDA and SCL instead.
 
 The DHT temperature and humidity sensors are very popular. This projects support DHT10, DHT11, DHT12, DHT21(AM2301), DHT22(AM2302).
 
@@ -30,8 +30,8 @@ The DHT temperature and humidity sensors are very popular. This projects support
 ### 1-Wire Protocol
 
 ```csharp
-// GPIO Pin
-using (Dht11 dht = new Dht11(12, 24))
+// RMT input GPIO25, trigger output GPIO26
+using (Dht11 dht = new Dht11(25, 26))
 {
     var temperature = dht.Temperature;
     var humidity = dht.Humidity;
@@ -54,10 +54,7 @@ using (Dht11 dht = new Dht11(12, 24))
 }
 ```
 
-**Note:** _On the RPi with any of the DHT sensor, 1-Wire works using Raspian but not with Windows 10 IoT Core. The device has to switch the 1-wire pin between input and output and vice versa. It seems that Windows IoT Core OS can't switch the pin direction quick enough. There have been suggestions for using two pins; one for input and one for output. This solution has not been implemented here, but these are some handy links that may help setting that up:_
-
-* <https://github.com/ms-iot/samples/tree/develop/GpioOneWire>
-* And on Hackster.io: <https://www.hackster.io/porrey/go-native-c-with-the-dht22-a8e8eb>
+Connect both GPIO25 and GPIO26 to the sensor's data line, with a pull-up to 3.3 V as described below.
 
 ### I2C Protocol
 
@@ -71,12 +68,10 @@ Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
 ```
 
-For other devices like STM32, please make sure you're using the preset pins for the I2C bus you want to use.
-
-Only DHT12 can use I2C protocol.
+DHT10 and DHT12 support I2C. The following example uses a DHT12.
 
 ```csharp
-I2cConnectionSettings settings = new I2cConnectionSettings(1, DhtSensor.DefaultI2cAddressDht12);
+I2cConnectionSettings settings = new I2cConnectionSettings(1, Dht12.DefaultI2cAddress);
 I2cDevice device = I2cDevice.Create(settings);
 
 using (Dht12 dht = new Dht12(device))
@@ -151,26 +146,23 @@ if (dht.IsLastReadSuccessful)
 
 #### 1-Wire Protocol Circuit
 
-Simply connect your DHTxx data pin to GPIO12 and GPIO14, the ground to the ground and the VCC to +3.3V.
+Connect the sensor's data pin to GPIO25 (RMT input) and GPIO26 (trigger output), ground to GND, and VCC to 3.3 V. Connect a 10 kΩ pull-up resistor between data and 3.3 V unless the module already includes one. Check the pinout of your particular sensor or module.
 
-![schema](./dht22.png)
+The following diagram instead uses GPIO12 and GPIO14, as in the separate sample application. GPIO12 is a bootstrapping pin on classic ESP32 boards; its pull-up can affect boot. Use GPIO25 and GPIO26 as described above to avoid this issue.
 
-Some sensors are already sold with the 10K resistor. Connect the both GPIO12 and GPIO14 to the *data* pin, its position can vary depending on the integrator.
+![DHT22 connected to an ESP32 using GPIO12 and GPIO14](./dht22.png)
 
 #### I2C Protocol Circuit
 
-![schematics](./DHT12_circuit_bb.png)
+For the I2C configuration above, connect SDA to GPIO21, SCL to GPIO22, VCC to 3.3 V, and GND to GND. Use SDA and SCL pull-ups to 3.3 V if the module does not already provide them.
 
-* SCL - SCL
-* SDA - SDA
-* VCC - 5V
-* GND - GND
+![DHT12 I2C wiring to an ESP32](./esp32-dht12-i2c.svg)
 
 ### Code
 
 ```csharp
-// GPIO Pin
-using (Dht11 dht = new Dht11(26))
+// RMT input GPIO25, trigger output GPIO26
+using (Dht11 dht = new Dht11(25, 26))
 {
     var temperature = dht.Temperature;
     var humidity = dht.Humidity;
@@ -215,7 +207,7 @@ var pinTrigger = 14;
 var device = 5;
 ```
 
-This samples uses the pins 12 and 14. If you want to use the pin 26 and 10, then adjust the `pinEcho` and `pinTrigger` variables. This will then create a DHT22 sensor attached to pin 26 and start the measurement.
+The sample uses GPIO12 for input and GPIO14 for output. Wire both pins to the data line, and adjust `pinEcho` and `pinTrigger` if using different pins. GPIO12 is a bootstrapping pin on classic ESP32 boards; check your board's boot requirements or use GPIO25 and GPIO26 as above.
 
 Please note that the few first measurements won't be correct, that's totally normal and related to the fact the sensor needs a bit of time to warm up and give data. Those sensors are very sensitive and too long wires, many perturbations, code compile as debug will increase the numbers of bad readings.
 

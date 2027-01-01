@@ -12,7 +12,7 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 ## Sensor Image
 
-![Illustration of wiring from a Raspberry Pi device](./device.png)
+![MCP9600 connected to an ESP32](./device.png)
 
 ## Documentation
 
@@ -30,7 +30,7 @@ Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
 ```
 
-For other devices like STM32, please make sure you're using the preset pins for the I2C bus you want to use.
+On STM32, Raspberry Pi Pico and other non-ESP32 boards, the `nanoFramework.Hardware.Esp32` package and pin configuration are not needed. Omit the ESP32 namespace import and `Configuration.SetPinFunction` calls. Use the I2C SDA/SCL pins and bus number assigned by your board's firmware.
 The sample reads two temperatures. One is a connected thermocouple reading which can be read using the  ```GetTemperature``` command and the other is the temperature of the device itself which can be read using the ```GetColdJunctionTemperature``` command. The Cold Junction Temperature is used internally to increase the accuracy of the thermocouple.
 
 ```csharp

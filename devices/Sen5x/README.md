@@ -41,12 +41,14 @@ Use a suitable sensor cable and check the connector orientation against the [dat
 
 ## Usage
 
-The example project is built for ESP32 and therefor it uses the `nanoFramework.Hardware.Esp32` package to configure the correct pins for the I2C interface:
+The example project is built for ESP32 and therefore uses the `nanoFramework.Hardware.Esp32` package to configure the correct pins for the I2C interface:
 
 ```csharp
 Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
 ```
+
+On STM32, Raspberry Pi Pico and other non-ESP32 boards, the `nanoFramework.Hardware.Esp32` package and pin configuration are not needed. Omit the ESP32 namespace import and `Configuration.SetPinFunction` calls. Use the I2C SDA/SCL pins and bus number assigned by your board's firmware.
 
 Create the `I2cConnectionSettings` using correct I2C bus, address and speed. You can use the constants on the `Sen5xSensor` class for the defaults. Create the `I2cDevice` and pass that to the `Sen5xSensor` to create the instance to work with:
 

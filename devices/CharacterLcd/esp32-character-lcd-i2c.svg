@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="480" viewBox="0 0 1000 480">
+  <title>ESP32 to a 5 V character LCD with an I2C backpack</title>
+  <desc>GPIO21 connects through LV1 and HV1 of a bidirectional I2C level shifter to SDA. GPIO22 connects through LV2 and HV2 to SCL. LV uses 3.3 V; HV and the LCD backpack use regulated 5 V. All grounds are connected.</desc>
+  <rect width="1000" height="480" fill="white"/>
+  <g font-family="sans-serif" font-size="18" fill="#222">
+    <text x="25" y="35" font-size="22" font-weight="bold">ESP32 and a 5 V character LCD I2C backpack</text>
+    <rect x="30" y="75" width="200" height="250" rx="8" fill="#eaf6eb" stroke="#264"/>
+    <text x="50" y="110" font-weight="bold">ESP32</text>
+    <text x="50" y="155">GPIO21 (SDA)</text>
+    <text x="50" y="205">GPIO22 (SCL)</text>
+    <text x="50" y="255">GND</text>
+    <text x="50" y="305">3.3 V</text>
+    <rect x="380" y="75" width="240" height="255" rx="8" fill="#fdf4df" stroke="#986b18"/>
+    <text x="395" y="105" font-weight="bold">Bidirectional I2C</text>
+    <text x="395" y="130" font-weight="bold">level shifter</text>
+    <text x="395" y="160">LV1</text><text x="565" y="160">HV1</text>
+    <text x="395" y="210">LV2</text><text x="565" y="210">HV2</text>
+    <text x="395" y="255">GND</text>
+    <text x="415" y="310">LV</text><text x="555" y="310">HV</text>
+    <rect x="760" y="75" width="210" height="250" rx="8" fill="#eaf3fb" stroke="#246"/>
+    <text x="775" y="105" font-weight="bold">HD44780 LCD</text>
+    <text x="775" y="130">+ PCF8574 backpack</text>
+    <text x="780" y="160">SDA</text>
+    <text x="780" y="210">SCL</text>
+    <text x="780" y="255">GND</text>
+    <text x="780" y="305">VCC (5 V)</text>
+    <rect x="760" y="350" width="210" height="70" rx="8" fill="#f3f3f3" stroke="#555"/>
+    <text x="775" y="378">Regulated 5 V supply</text>
+    <text x="775" y="405">+5 V</text><text x="905" y="405">GND</text>
+    <text x="250" y="145" font-size="16">3.3 V logic</text>
+    <text x="640" y="145" font-size="16">5 V logic</text>
+    <text x="30" y="455" font-size="16">Use I2C pull-ups to 3.3 V on the LV side and to 5 V on the HV side. Never apply 5 V to ESP32 GPIOs.</text>
+  </g>
+  <g fill="none" stroke-width="3">
+    <path d="M230 150 H380 M620 150 H760" stroke="#3269b3"/>
+    <path d="M230 200 H380 M620 200 H760" stroke="#d77819"/>
+    <path d="M230 250 H380 M620 250 H760 M700 250 V430 H930 V420" stroke="#333"/>
+    <path d="M230 300 H290 V365 H430 V330" stroke="#8b4098"/>
+    <path d="M570 330 V395 H760 M690 395 V300 H760" stroke="#c33"/>
+  </g>
+  <g fill="#333">
+    <circle cx="700" cy="250" r="4"/>
+  </g>
+  <g fill="#c33">
+    <circle cx="690" cy="395" r="4"/>
+  </g>
+</svg>

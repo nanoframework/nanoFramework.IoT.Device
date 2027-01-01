@@ -22,7 +22,7 @@ Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
 ```
 
-For other devices like STM32, please make sure you're using the preset pins for the I2C bus you want to use.
+On STM32, Raspberry Pi Pico and other non-ESP32 boards, the `nanoFramework.Hardware.Esp32` package and pin configuration are not needed. Omit the ESP32 namespace import and `Configuration.SetPinFunction` calls. Use the I2C SDA/SCL pins and bus number assigned by your board's firmware.
 
 An example on how to use this device binding is available in the [samples](samples) folder.
 
@@ -65,6 +65,15 @@ altValue = i2cBmp280.ReadAltitude(WeatherHelper.MeanSeaLevel);
 Debug.WriteLine($"Altitude: {altValue:0.##}m");
 ```
 
-The following fritzing diagram illustrates one way to wire up the BMP180 with an MCU like ESP32 using I2C.
+For the ESP32 I2C configuration above, connect a 3.3 V-compatible BMP180 breakout as follows:
 
-![ESP32 Breadboard diagram](./rpi-bmp180_i2c_bb.png)
+![BMP180 connected to an ESP32](./esp32-bmp180_i2c_bb.png)
+
+| BMP180 | ESP32 |
+|---|---|
+| VCC | 3.3 V |
+| GND | GND |
+| SDA | GPIO21 |
+| SCL | GPIO22 |
+
+Use I2C pull-ups to 3.3 V if they are not already fitted to the breakout.

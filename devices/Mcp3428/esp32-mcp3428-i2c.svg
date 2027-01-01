@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320">
+  <rect width="900" height="320" fill="white"/>
+  <g font-family="sans-serif" font-size="18" fill="#222">
+    <text x="25" y="30" font-size="22" font-weight="bold">ESP32 and MCP3428</text>
+    <rect x="30" y="65" width="220" height="205" rx="8" fill="#eaf6eb" stroke="#264"/>
+    <text x="50" y="95" font-weight="bold">ESP32</text>
+    <text x="50" y="135">3.3 V</text><text x="50" y="175">GND</text>
+    <text x="50" y="215">GPIO21 (SDA)</text><text x="50" y="255">GPIO22 (SCL)</text>
+    <rect x="555" y="65" width="240" height="205" rx="8" fill="#eaf3fb" stroke="#246"/>
+    <text x="575" y="95" font-weight="bold">MCP3428</text>
+    <text x="575" y="135">VDD</text><text x="575" y="175">VSS, ADR0, ADR1</text>
+    <text x="575" y="215">SDA</text><text x="575" y="255">SCL</text>
+    <text x="710" y="215">CH1+</text><text x="710" y="255">CH1-</text>
+    <text x="825" y="215">Signal +</text><text x="825" y="255">Signal -</text>
+    <text x="25" y="305" font-size="16">Observe ADC input limits. Add 3.3 V I2C pull-ups as needed.</text>
+  </g>
+  <g fill="none" stroke-width="4">
+    <path d="M250 130 H555" stroke="#c33"/><path d="M250 170 H555" stroke="#333"/>
+    <path d="M250 210 H555" stroke="#2673b8"/><path d="M250 250 H555" stroke="#df8c17"/>
+    <path d="M795 210 H820 M795 250 H820" stroke="#777"/>
+  </g>
+</svg>

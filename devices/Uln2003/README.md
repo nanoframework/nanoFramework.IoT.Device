@@ -16,17 +16,34 @@ The 28BYJ-48 is a small stepper motor suitable for a large range of applications
 
 ## Board
 
-![Uln2003](./Uln2003.png)
+![ESP32 connected to a ULN2003 driver board and 28BYJ-48 stepper motor; the pictured 9 V supply is unsuitable for the 5 V motor](./Uln2003.png)
 
-On schematics ULN2003APG driver is being used. You can use  external power (9V as on scheme above) or just 5V Rapberry Pi PIN instead (Physical pin 2,4).
+The illustration shows an ESP32 controlling a 28BYJ-48 stepper motor through a ULN2003 driver board. Four GPIO connections control the motor coils through the driver, while a separate supply powers the motor. The ESP32, driver board and motor supply share a common ground.
+
+**Do not use the 9 V battery shown in this illustration with the 5 V motor.** Use a regulated 5 V supply rated for the motor current instead. Follow the corrected wiring diagram and GPIO assignments below, which match the code example:
+
+![ULN2003 driver connected to an ESP32 and 5 V motor supply](./esp32-uln2003-wiring.svg)
+
+| Driver board | ESP32 or supply |
+|---|---|
+| IN1 (blue coil) | GPIO4 |
+| IN2 (pink coil) | GPIO18 |
+| IN3 (yellow coil) | GPIO27 |
+| IN4 (orange coil) | GPIO22 |
+| Motor supply + | Regulated 5 V supply |
+| Motor supply - | Supply GND and ESP32 GND |
+
+Connect the motor to the driver board's motor connector. Use a supply rated for the motor current; do not power the 5 V motor from 9 V or from a GPIO pin. Verify the input-to-coil order for your driver board.
+
+The example avoids GPIO16 and GPIO17, which can be reserved for PSRAM on ESP32 module variants. Check your board's pinout and choose available output-capable pins; see [Espressif's GPIO restrictions](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html).
 
 ## Usage
 
 ```csharp
 // Pinout for MCU please adapt depending on your MCU
-// Any regular GPIO will work
+// Choose available output-capable GPIO pins on your board.
 const int bluePin = 4;
-const int pinkPin = 17;
+const int pinkPin = 18;
 const int yellowPin = 27;
 const int orangePin = 22;
 

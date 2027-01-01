@@ -6,7 +6,7 @@ APA102 is a intelligent control LED light source that the control circuit and RG
 
 Learn how to connect and exchange data with this device in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html).
 
-It's different from WS2812. In addition to the data line, it has a clock line. So APA102 has no strict requirements for timing. It's more friendly to devices such as Raspberry Pi that can't precisely control the timing of data lines.
+Unlike WS2812, APA102 has a clock line in addition to the data line. This allows an SPI peripheral on an ESP32 or another supported MCU to clock the data, rather than relying on precisely timed GPIO pulses.
 
 There are other models like APA107, HD107s, SK9822, etc. The controls are exactly the same.
 
@@ -38,7 +38,7 @@ Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
 // Make sure as well you are using the right chip select
 ```
 
-For other devices like STM32, please make sure you're using the pre-set pins for the SPI bus you want to use. The chip select can as well be pre setup.
+On STM32, Raspberry Pi Pico and other non-ESP32 boards, the `nanoFramework.Hardware.Esp32` package and pin configuration are not needed. Omit the ESP32 namespace import and `Configuration.SetPinFunction` calls. Use the SPI pins and bus number assigned by your board's firmware, and select an appropriate chip-select pin if required.
 
 Here is an example how to use the APA102:
 
