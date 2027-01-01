@@ -10,12 +10,52 @@ Please make sure you are using the [latest nuget](https://www.nuget.org/packages
 
 ## Documentation
 
-This binding ~~should work and~~ is in **preview** ~~has been tested~~ with a variety of 16x2 and 20x4 displays both in 4bit and 8bit mode and via i2C adapters (such as on the CrowPi). It should work with any character LCD with a 5x8 size character. Common names are 1602LCD and 2004LCD. Also supports [Grove - LCD RGB Backlight](http://wiki.seeedstudio.com/Grove-LCD_RGB_Backlight/).
+This binding should work with a variety of 16x2 and 20x4 displays both in 4bit and 8bit mode and via i2C adapters (such as on the CrowPi). It should work with any character LCD with a 5x8 size character. Common names are 1602LCD and 2004LCD. Also supports [Grove - LCD RGB Backlight](http://wiki.seeedstudio.com/Grove-LCD_RGB_Backlight/).
 
-- [Very complete tutorial](https://learn.adafruit.com/drive-a-16x2-lcd-directly-with-a-raspberry-pi/overview) on how to connect and work with one of these displays.
 - [Good guide](http://www.site2241.net/november2014.htm) explaining how the device works internally
 - Seeedstudio, Grove - [LCD RGB Backlight library](https://github.com/Seeed-Studio/Grove_LCD_RGB_Backlight)
 - [PCF8574T information](https://alselectro.wordpress.com/2016/05/12/serial-lcd-i2c-module-pcf8574/)
+
+## Wiring an I2C LCD to an ESP32
+
+The diagram below shows a typical 5 V HD44780 LCD with a PCF8574 I2C backpack. It applies to the I2C examples below, not the parallel GPIO or Grove RGB connections.
+
+![ESP32 connected to a 5 V character LCD I2C backpack through a bidirectional I2C level shifter](./esp32-character-lcd-i2c.svg)
+
+| Connection | Wiring |
+|---|---|
+| SDA | ESP32 GPIO21 to level shifter LV1; HV1 to backpack SDA |
+| SCL | ESP32 GPIO22 to level shifter LV2; HV2 to backpack SCL |
+| Level shifter LV | ESP32 3.3 V |
+| Level shifter HV and backpack VCC | Regulated 5 V supply |
+| GND | Common ground for ESP32, level shifter, backpack and supply |
+
+Use a **bidirectional level shifter designed for I2C**, with pull-ups on both sides to their respective supply voltages. Many 5 V backpacks pull SDA and SCL up to 5 V: do not connect these directly to ESP32 GPIOs.
+
+**Raspberry Pi Pico and Pico W (RP2040) GPIOs are also not 5 V-tolerant.** Use the same level-shifting arrangement for a 5 V backpack, replacing the ESP32 GPIO connections with your firmware's assigned Pico I2C SDA/SCL pins. The Pico's VBUS/VSYS power pins do not make its GPIOs 5 V-tolerant.
+
+**Raspberry Pi Pico 2 and Pico 2 W (RP2350) are 5 V-tolerabt**. So, leveler is not needed.
+
+### Alternative: a 3.3 V-compatible LCD and backpack
+
+You can omit the level shifter if **both the LCD and its I2C backpack are specified to operate at 3.3 V**, with SDA and SCL pulled up only to 3.3 V. Connect them directly:
+
+| LCD backpack | ESP32 |
+|---|---|
+| VCC | 3.3 V supply rated for the LCD and backlight current |
+| GND | GND (also connect the supply ground if using a separate supply) |
+| SDA | GPIO21 |
+| SCL | GPIO22 |
+
+Check the complete module's specifications, not just the PCF8574 chip: a 5 V LCD may not operate correctly at 3.3 V. Ensure the SDA/SCL pull-ups are present and connected to 3.3 V, never 5 V.
+
+This direct 3.3 V connection is also suitable for Raspberry Pi Pico and Pico W: use the Pico's 3V3(OUT) supply pin (within its available current budget), GND and your firmware's assigned I2C SDA/SCL pins instead of the ESP32 connections above.
+
+On ESP32, use the `nanoFramework.Hardware.Esp32` package to configure GPIO21 as `DeviceFunction.I2C1_DATA` and GPIO22 as `DeviceFunction.I2C1_CLOCK` using `Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+On STM32, Raspberry Pi Pico and other non-ESP32 boards, this package and pin configuration are not needed. Omit the ESP32 namespace import and `Configuration.SetPinFunction` calls. Use the I2C SDA/SCL pins and bus number assigned by your board's firmware.
+
+Verify the backpack address (often `0x27` or `0x3F`) and adjust its contrast potentiometer if the text is not visible.
 
 ## Usage
 
@@ -24,10 +64,10 @@ These devices are controlled purely by GPIO (except Grove LCD RGB Backlight). Th
 Here is a Hello World example of how to consume this binding:
 
 ```csharp
-            using LcdInterface lcdInterface = LcdInterface.CreateI2c(_i2cDevice, false);
-            using Hd44780 lcd = new Lcd1602(lcdInterface);
-            lcd.UnderlineCursorVisible = false;
-            lcd.Write("Hello World!");
+using LcdInterface lcdInterface = LcdInterface.CreateI2c(_i2cDevice, false);
+using Hd44780 lcd = new Lcd1602(lcdInterface);
+lcd.UnderlineCursorVisible = false;
+lcd.Write("Hello World!");
 ```
 
 Grove LCD RGB Backlight uses two i2c devices:

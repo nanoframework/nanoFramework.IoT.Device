@@ -14,10 +14,6 @@ Learn about this binding's technologies in the .NET nanoFramework [SPI guide](ht
 
 ![Sensor picture](./sensor.jpg)
 
-Note: the following diagram uses a Raspberry Pi. This can be achieved with any MCU having 2 available SPI.
-
-![Connection Diagram](./NRF_circuit_bb.jpg)
-
 ## Usage
 
 ### Hardware Required
@@ -25,53 +21,51 @@ Note: the following diagram uses a Raspberry Pi. This can be achieved with any M
 - nRF24L01 × 2
 - Male/Female Jumper Wires
 
-### Connection for nRF1
+### ESP32 connections
 
-- VCC - 3.3V (Best)
-- GND - GND
-- MOSI - SPI0 MOSI (GPIO 10)
-- MISO - SPI0 MISO (GPIO 9)
-- SCK - SPI0 SCLK (GPIO 11)
-- CSN - SPI0 CS0 (GPIO 8)
-- CE - GPIO 23
-- IRQ - GPIO 24
+The example uses two radios on separate SPI buses on a classic ESP32. GPIO numbers are examples; check the available pins and SPI buses on your board.
 
-### Connection for nRF2
+![Two nRF24L01 radios connected to an ESP32](./esp32-nrf24l01-wiring.svg)
 
-- VCC - 3.3V (Best)
-- GND - GND
-- MOSI - SPI1 MOSI (GPIO 20)
-- MISO - SPI1 MISO (GPIO 19)
-- SCK - SPI1 SCLK (GPIO 21)
-- CSN - SPI1 CS0 (GPIO 16)
-- CE - GPIO 5
-- IRQ - GPIO 6
+| Radio pin | Sender (SPI1) | Receiver (SPI2) |
+|---|---|---|
+| VCC | 3.3 V | 3.3 V |
+| GND | GND | GND |
+| MOSI | GPIO23 | GPIO13 |
+| MISO | GPIO19 | GPIO27 |
+| SCK | GPIO18 | GPIO14 |
+| CSN | GPIO21 | GPIO22 |
+| CE | GPIO25 | GPIO26 |
+| IRQ | GPIO32 | GPIO33 |
+
+Use a stable 3.3 V supply sized for both modules and connect all grounds together. A local decoupling capacitor at each module can help with supply fluctuations.
 
 ### Code
 
-**Important**: make sure you properly setup the SPI pins especially for ESP32 before creating the `SpiDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
+For ESP32, install the `nanoFramework.Hardware.Esp32` NuGet package and configure both buses before creating the `SpiDevice` instances:
 
 ```csharp
-//////////////////////////////////////////////////////////////////////
-// when connecting to an ESP32 device, need to configure the SPI GPIOs
-// used for the bus
-Configuration.SetPinFunction(21, DeviceFunction.SPI1_MOSI);
-Configuration.SetPinFunction(22, DeviceFunction.SPI1_MISO);
-Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
-// Make sure as well you are using the right chip select
+using nanoFramework.Hardware.Esp32;
+
+Configuration.SetPinFunction(23, DeviceFunction.SPI1_MOSI);
+Configuration.SetPinFunction(19, DeviceFunction.SPI1_MISO);
+Configuration.SetPinFunction(18, DeviceFunction.SPI1_CLOCK);
+Configuration.SetPinFunction(13, DeviceFunction.SPI2_MOSI);
+Configuration.SetPinFunction(27, DeviceFunction.SPI2_MISO);
+Configuration.SetPinFunction(14, DeviceFunction.SPI2_CLOCK);
 ```
 
-For other devices like STM32, please make sure you're using the preset pins for the SPI bus you want to use. The chip select can as well be pre setup.
+On STM32, Raspberry Pi Pico and other non-ESP32 boards, the `nanoFramework.Hardware.Esp32` package and pin configuration are not needed. Omit the ESP32 namespace import and `Configuration.SetPinFunction` calls. Use the SPI pins and bus numbers assigned by your board's firmware, and select appropriate GPIOs for chip select, CE and IRQ. For this two-bus example, check that your firmware exposes both SPI buses.
 
 ```csharp
 
-SpiConnectionSettings senderSettings = new SpiConnectionSettings(1, 42)
+SpiConnectionSettings senderSettings = new SpiConnectionSettings(1, 21)
 {
     ClockFrequency = Nrf24l01.SpiClockFrequency,
     Mode = Nrf24l01.SpiMode
 };
 
-SpiConnectionSettings receiverSettings = new SpiConnectionSettings(2, 44)
+SpiConnectionSettings receiverSettings = new SpiConnectionSettings(2, 22)
 {
     ClockFrequency = Nrf24l01.SpiClockFrequency,
     Mode = Nrf24l01.SpiMode
@@ -80,9 +74,9 @@ var senderDevice = SpiDevice.Create(senderSettings);
 var receiverDevice = SpiDevice.Create(receiverSettings);
 
 // SPI Device, CE Pin, IRQ Pin, Receive Packet Size
-using (Nrf24l01 sender = new Nrf24l01(senderDevice, 23, 24, 20))
+using (Nrf24l01 sender = new Nrf24l01(senderDevice, 25, 32, 20))
 {
-    using (Nrf24l01 receiver = new Nrf24l01(receiverDevice, 5, 6, 20))
+    using (Nrf24l01 receiver = new Nrf24l01(receiverDevice, 26, 33, 20))
     {
         // Set sender send address, receiver pipe0 address (Optional)
         byte[] receiverAddress = Encoding.UTF8.GetBytes("NRF24");
@@ -95,7 +89,7 @@ using (Nrf24l01 sender = new Nrf24l01(senderDevice, 23, 24, 20))
         // Loop
         while (true)
         {
-            sender.Send(Encoding.UTF8.GetBytes("Hello! .NET Core IoT"));
+            sender.Send(Encoding.UTF8.GetBytes("Hello! nanoFramework"));
 
             Thread.Sleep(2000);
         }
@@ -105,7 +99,7 @@ using (Nrf24l01 sender = new Nrf24l01(senderDevice, 23, 24, 20))
 private static void Receiver_ReceivedData(object sender, DataReceivedEventArgs e)
 {
     var raw = e.Data;
-    var msg = Encoding.UTF8.GetString(raw);
+    var msg = Encoding.UTF8.GetString(raw, 0, raw.Length);
 
     Debug.Write("Received Raw Data: ");
     foreach (var item in raw)

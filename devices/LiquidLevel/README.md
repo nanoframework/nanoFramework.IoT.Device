@@ -34,6 +34,23 @@ An example on how to use the specific LLC200D3SH device binding is available in 
 
 ## LLC200D3SH Circuit
 
-The following fritzing diagram illustrates one way to wire up the Optomax LLC200D3SH digital liquid level switch with a MCU.
+![ESP32 and a liquid-level sensor connected through a breadboard; supply and output protection must be adapted for the LLC200D3SH](./esp32-llc200d3sh-breadboard.png)
 
-![MCU Breadboard diagram](./rpi-llc200d3sh_bb.png)
+This illustration shows an ESP32 connected to a three-wire liquid-level sensor: supply, ground and a digital output indicating the presence of liquid. The [Fritzing source](./esp32-llc200d3sh-breadboard.fzz) is also available.
+
+**For the LLC200D3SH, do not copy the illustrated direct connection.** Use the supply and output protection shown in the corrected wiring diagram below.
+
+The LLC200D3SH requires at least 4.5 V and has a push-pull output that can rise to its supply voltage. Do not connect its output directly to an ESP32 GPIO.
+
+For the GPIO23 example above, use a regulated 5 V sensor supply and a voltage divider:
+
+![LLC200D3SH connected to an ESP32 with a voltage divider](./esp32-llc200d3sh-wiring.svg)
+
+| Connection | Wiring |
+|---|---|
+| Sensor supply (red) | Regulated 5 V |
+| Sensor ground (blue/black) | Supply GND and ESP32 GND |
+| Sensor output | 10 kΩ resistor to GPIO23 |
+| GPIO23 | 15 kΩ resistor to GND |
+
+The divider reduces a 5 V output to approximately 3 V. Verify the actual GPIO voltage remains within the ESP32 input limits across the supply's operating range, and check the sensor's datasheet for the wire colors of your version.

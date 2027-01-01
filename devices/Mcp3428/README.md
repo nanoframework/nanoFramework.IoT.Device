@@ -16,40 +16,41 @@ The  3 devices differ only in addressing capability and channel number. The libr
 
 ## Board
 
-![MCU Breadboard diagram](./rpi_led_adc_i2c.png)
+![ESP32 and MCP3428 on a breadboard, measuring the voltage across an LED](./esp32-mcp3428-breadboard.png)
+
+This Fritzing diagram shows an ESP32 powering the MCP3428 from 3.3 V, with SDA connected to GPIO21 and SCL to GPIO22. Channel 1 measures the voltage across an LED powered through a series resistor.
+
+The diagram does not show I2C pull-up resistors; add pull-ups from SDA and SCL to 3.3 V unless already provided. At gain X1 the differential measurement range is +/-2.048 V, so check the LED's forward voltage against this limit.
+
+For an ESP32 using I2C bus 1, connect the MCP3428 VDD to 3.3 V, VSS to GND, SDA to GPIO21, and SCL to GPIO22. Connect ADR0 and ADR1 to GND for the first example. Add I2C pull-ups to 3.3 V if needed, and keep analog input voltages within the limits in the datasheet.
+
+![MCP3428 I2C wiring to an ESP32](./esp32-mcp3428-i2c.svg)
 
 ## Usage
 
-Simple example for measuring LED forward voltage using the MCP3428 ADC and a MCU.
+For ESP32, install the `nanoFramework.Hardware.Esp32` NuGet package and configure the I2C pins before creating the device. Connect the signal across channel 1's positive and negative inputs. Observe the input voltage and differential range limits in the datasheet.
+
+On STM32, Raspberry Pi Pico and other non-ESP32 boards, this package and pin configuration are not needed. Omit the ESP32 namespace import and `Configuration.SetPinFunction` calls in the example below. Use the I2C SDA/SCL pins and bus number assigned by your board's firmware.
 
 ```csharp
-// I2C addres based on pin configuration
-var addr = Mcp3428.AddressFromPins(PinState.Low, PinState.Low);
+using nanoFramework.Hardware.Esp32;
+
+Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);
+Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
+
+// I2C address based on pin configuration
+var addr = Mcp3428.I2CAddressFromPins(PinState.Low, PinState.Low);
 var options = new I2cConnectionSettings(1, addr);
 
-using (var dev = new UnixI2cDevice(options))
-using (var adc = new Mcp3428(dev, ModeEnum.OneShot, ResolutionEnum.Bit16, GainEnum.X1))
+using (var dev = I2cDevice.Create(options))
+using (var adc = new Mcp3428(dev, AdcMode.OneShot, AdcResolution.Bit16, AdcGain.X1))
 {
     var ch1 = adc.ReadChannel(0);
 
-    Debug.WriteLine($"LED forward voltage value: {ch1} V");
+    Debug.WriteLine($"ADC channel value: {ch1} V");
 }
 ```
 
-On the MCP3428 you can select 8 different I2C addresses that the device answers on. It's done by connecting two pins, Adr0 and Adr1 to supply voltage or ground or leaving then floating. The library has a helper method to choose the address based on pin states.
+The MCP3428 has eight possible I2C addresses selected by the ADR0 and ADR1 pins. The example uses both pins connected to GND; consult the datasheet for other configurations.
 
-With this instantiating the device and reading the first channel is done like this:
-
-```csharp
-var options = new I2cConnectionSettings(1,
-    Mcp3428.AddressFromPins(PinState.Low, PinState.Floating));
-using (var dev = new UnixI2cDevice(options))
-using (var adc = new Mcp3428(dev)) // Default settings
-{
-    var ch1 = adc.ReadChannel(0);
-
-    Debug.WriteLine($"ADC Channel value: {ch1} V");
-}
-```
-
-The library provides an async API as reading with 16 bit resolution can take up to 60-80ms. It's in a separate class called `Mcp3428Async`.
+Reading with 16-bit resolution can take up to 60–80 ms.

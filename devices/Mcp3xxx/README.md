@@ -2,26 +2,17 @@
 
 [![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Mcp3xxx.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Mcp3xxx/)
 
-Some devices like the Raspberry Pi cannot read analog values directly so rely on  [analog to digital converters](https://en.wikipedia.org/wiki/Analog-to-digital_converter), like the ones available from Microchip in the Mcp3000, Mcp3200 and Mcp3300 ranges. These chips can be accessed as an [SPI device](https://en.wikipedia.org/wiki/Serial_Peripheral_Interface) or manually via raw GPIO pins. Normally all MCU has an analogic capability but the number of pins can be limited. This is typically useful when you want your MCU to have more than the number of ADC available. Another case is if you need a different resolution or voltage reference.
+External analog-to-digital converters, such as the Microchip MCP3000, MCP3200 and MCP3300 families, provide additional analog inputs or a different resolution or voltage reference for an MCU such as an ESP32. These devices communicate over [SPI](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html).
 
-Learn about this binding's technologies in the .NET nanoFramework [SPI guide](https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html) and [ADC guide](https://docs.nanoframework.net/content/getting-started-guides/adc-explained.html).
+For ADC principles, see the .NET nanoFramework [ADC beginner's guide](https://docs.nanoframework.net/content/getting-started-guides/adc-explained.html), which focuses on MCU ADC pins.
 
 You can use these converters in your project to access analog devices.
 
-The following fritzing diagram illustrates one way to wire up the Mcp3008, with an ESP32 and a potentiometer.
-
-![ESP32 Breadboard diagram](./rpi-trimpot_spi.png)
-
 ## Documentation
 
-The sample is based on following resources:
+The sample is based on [Adafruit's MCP3008 Python implementation](https://github.com/adafruit/Adafruit_Python_MCP3008/blob/master/Adafruit_MCP3008/MCP3008.py), ported to C#.
 
-- [Analog Inputs for Raspberry Pi Using the MCP3008](https://learn.adafruit.com/reading-a-analog-in-and-controlling-audio-volume-with-the-raspberry-pi)
-- [Raspberry Pi Analog to Digital Converters](https://learn.adafruit.com/raspberry-pi-analog-to-digital-converters).
-- [Raspbery Pi Analog Input with MCP3008](https://gist.github.com/ladyada/3151375)
-- [MCP3008.py](https://github.com/adafruit/Adafruit_Python_MCP3008/blob/master/Adafruit_MCP3008/MCP3008.py)
-
-Major thanks to [Adafruit](https://adafruit.com) for providing python implementations, which were ported to C# for this sample.
+- [ESP32 and MCP3008 SPI guide](https://ctrlaltbrian.com/tutorials/esp32-mcp3008-spi-adc/) (Arduino; different pin assignments, not bench-tested).
 
 ## Usage
 
@@ -31,13 +22,12 @@ Major thanks to [Adafruit](https://adafruit.com) for providing python implementa
 //////////////////////////////////////////////////////////////////////
 // when connecting to an ESP32 device, need to configure the SPI GPIOs
 // used for the bus
-Configuration.SetPinFunction(21, DeviceFunction.SPI1_MOSI);
-Configuration.SetPinFunction(22, DeviceFunction.SPI1_MISO);
-Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
-// Make sure as well you are using the right chip select
+Configuration.SetPinFunction(13, DeviceFunction.SPI1_MOSI);
+Configuration.SetPinFunction(19, DeviceFunction.SPI1_MISO);
+Configuration.SetPinFunction(18, DeviceFunction.SPI1_CLOCK);
 ```
 
-For other devices like STM32, please make sure you're using the preset pins for the SPI bus you want to use. The chip select can as well be pre setup.
+On STM32, Raspberry Pi Pico and other non-ESP32 boards, the `nanoFramework.Hardware.Esp32` package and pin configuration are not needed. Omit the ESP32 namespace import and `Configuration.SetPinFunction` calls. Use the SPI pins and bus number assigned by your board's firmware, and select an appropriate chip-select GPIO.
 
 ### Hardware elements
 
@@ -48,12 +38,10 @@ The following elements are used in this sample:
 
 ### Accessing the MCP3008 via SPI
 
-The MCU has support for SPI. 
-
-You can use the following code to [access the MCP3008 via hardware SPI](./samples/Program.cs):
+The following example uses hardware SPI on an ESP32. Adapt the pins and chip select to your board; the separate [sample](./samples/Program.cs) must also be configured for its wiring.
 
 ```csharp
-var hardwareSpiSettings = new SpiConnectionSettings(1, 42)
+var hardwareSpiSettings = new SpiConnectionSettings(1, 5)
 {
     ClockFrequency = 1000000
 };
@@ -72,52 +60,29 @@ using (Mcp3008 mcp = new Mcp3008(spi))
 }
 ```
 
-The following pin layout can be used:
+Wire the MCP3008 and potentiometer as follows:
 
-- MCP3008 VDD to MCU 3.3V
-- MCP3008 VREF to MCU 3.3V
-- MCP3008 AGND to MCU GND
-- MCP3008 DGND to MCU GND
-- MCP3008 CLK to MCU SCLK
-- MCP3008 DOUT to MCU MISO
-- MCP3008 DIN to MCU MOSI
-- MCP3008 CS/SHDN to MCU CE0
+![MCP3008 and potentiometer connected to an ESP32](./esp32-trimpot_spi.png)
 
-![ESP32 Breadboard diagram](./rpi-trimpot_spi.png)
+[Fritzing source for this ESP32 wiring](./esp32-trimpot-spi.fzz).
 
-### Accessing the MCP3008 via GPIO
+| MCP3008 | ESP32 or potentiometer |
+|---|---|
+| VDD, VREF | 3.3 V |
+| AGND, DGND | GND |
+| CLK | GPIO18 |
+| DOUT | GPIO19 (MISO) |
+| DIN | GPIO13 (MOSI) |
+| CS/SHDN | GPIO5 |
+| CH0 | Potentiometer wiper |
 
-You can also access the MCP3008 via GPIO pins, implementing SPI manually. This method is referred to as [bit-banging](https://en.wikipedia.org/wiki/Serial_Peripheral_Interface#Example_of_bit-banging_the_master_protocol).
+Connect the potentiometer's outer terminals to 3.3 V and GND. Keep the analog input within the MCP3008 supply and reference limits. GPIO5 is a bootstrapping pin on classic ESP32; check your board's boot requirements or choose another output and update the chip select.
 
-You can use the following code to [access the MCP3008 via GPIO](./samples/Program.cs):
+The following alternative diagram uses GPIO22 for CLK, GPIO21 for DOUT, GPIO19 for DIN, and GPIO5 for CS. Update the SPI configuration to match if using this wiring.
 
-```csharp
-using (SpiDevice spi = new SoftwareSpi(clk: 18, miso: 23, mosi: 24, cs: 25))
-using (Mcp3008 mcp = new Mcp3008(spi))
-{
-    while (true)
-    {
-        double value = mcp.Read(0);
-        value = value / 10.24;
-        value = Math.Round(value);
-        Debug.WriteLine($"{value}%");
-        Thread.Sleep(500);
-    }
-}
-```
+![Alternative MCP3008 and potentiometer wiring to an ESP32](./esp32-trimpot_alternate.png)
 
-The following pin layout can be used:
-
-- MCP3008 VDD to MCU 3.3V
-- MCP3008 VREF to MCU 3.3V
-- MCP3008 AGND to MCU GND
-- MCP3008 DGND to MCU GND
-- MCP3008 CLK to any valid GPIO on the MCU
-- MCP3008 DOUT to any valid GPIO on the MCU
-- MCP3008 DIN to any valid GPIO on the MCU
-- MCP3008 CS/SHDN to any valid GPIO on the MCU
-
-![ESP32 Breadboard diagram](./rpi-trimpot_gpio.png)
+[Fritzing source for the alternative ESP32 wiring](./esp32-trimpot_alternate.fzz).
 
 ### Processing the data
 

@@ -43,7 +43,7 @@ Check the voltage and wiring requirements for your exact strip; other supported 
 
 ## Usage
 
-Install `nanoFramework.Iot.Device.Ws28xx` and, for the ESP32 pin configuration below, `nanoFramework.Hardware.Esp32`. On other boards, use the SPI bus and pins supported by your firmware and omit the ESP32 configuration calls. This SPI bus should be dedicated to the LEDs, since they have no chip select to ignore other transfers.
+Install `nanoFramework.Iot.Device.Ws28xx` and, for the ESP32 pin configuration below, `nanoFramework.Hardware.Esp32`. On STM32, Raspberry Pi Pico and other non-ESP32 boards, the ESP32 package and pin configuration are not needed: omit the ESP32 namespace import and `Configuration.SetPinFunction` calls, and use the SPI pins and bus number assigned by your board's firmware. This SPI bus should be dedicated to the LEDs, since they have no chip select to ignore other transfers.
 
 ```csharp
 using System.Device.Spi;

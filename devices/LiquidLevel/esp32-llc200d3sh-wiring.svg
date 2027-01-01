@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340">
+  <rect width="900" height="340" fill="white"/>
+  <g font-family="sans-serif" font-size="18" fill="#222">
+    <text x="24" y="30" font-size="22" font-weight="bold">LLC200D3SH and ESP32</text>
+    <rect x="30" y="75" width="220" height="165" rx="8" fill="#eaf3fb" stroke="#246"/>
+    <text x="48" y="105" font-weight="bold">LLC200D3SH</text>
+    <text x="48" y="145">Supply</text><text x="48" y="185">Output</text><text x="48" y="225">Ground</text>
+    <rect x="650" y="75" width="220" height="165" rx="8" fill="#eaf6eb" stroke="#264"/>
+    <text x="668" y="105" font-weight="bold">ESP32</text>
+    <text x="668" y="185">GPIO23</text><text x="668" y="225">GND</text>
+    <text x="342" y="129">Regulated 5 V</text>
+    <text x="329" y="165">10 kΩ</text><text x="481" y="252">15 kΩ</text>
+    <text x="30" y="300" font-size="16">Common ground required. Verify GPIO voltage across the supply's operating range.</text>
+  </g>
+  <g fill="none" stroke-width="4">
+    <path d="M250 140 H330" stroke="#c33"/>
+    <path d="M250 180 H320 M410 180 H650" stroke="#2673b8"/>
+    <rect x="320" y="172" width="90" height="16" stroke="#2673b8" fill="white"/>
+    <path d="M500 180 V210 M500 250 V270 H580 V220" stroke="#2673b8"/>
+    <rect x="492" y="210" width="16" height="40" stroke="#2673b8" fill="white"/>
+    <path d="M250 220 H650" stroke="#333"/>
+  </g>
+  <circle cx="500" cy="180" r="5" fill="#2673b8"/><circle cx="580" cy="220" r="5" fill="#333"/>
+</svg>

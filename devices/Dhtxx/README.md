@@ -83,7 +83,7 @@ Configuration.SetPinFunction(Gpio.IO21, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(Gpio.IO22, DeviceFunction.I2C1_CLOCK);
 ```
 
-Choose pins supported by your board. See the [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) for details.
+On STM32, Raspberry Pi Pico and other non-ESP32 boards, the `nanoFramework.Hardware.Esp32` package and pin configuration are not needed. Omit the ESP32 namespace import and `Configuration.SetPinFunction` calls. Use the I2C SDA/SCL pins and bus number assigned by your board's firmware. See the [I2C guide](https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html) for details. This setup guidance does not change the binding's testing status stated above.
 
 ```csharp
 using System.Device.I2c;
