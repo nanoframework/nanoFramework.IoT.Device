@@ -4,7 +4,7 @@
 
 `Iot.Device.Common.WeatherHelper` calculates weather-related quantities from sensor readings: dew point, heat index, vapor pressure, altitude and sea-level pressure. It uses nanoFramework `UnitsNet` quantities so input and output units are explicit.
 
-The helper performs calculations only; it does not read sensors or require wiring. See [Bmxx80](../Bmxx80/README.md) for an example using temperature and pressure measurements from a sensor.
+The helper performs calculations only; it does not read sensors or require wiring. See [Bmxx80](https://github.com/nanoframework/nanoFramework.IoT.Device/blob/main/devices/Bmxx80/README.md) for an example using temperature and pressure measurements from a sensor.
 
 ## Usage
 

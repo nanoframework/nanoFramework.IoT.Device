@@ -2,7 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Common.NumberHelper.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.Iot.Device.Common.NumberHelper/)
 
-`Iot.Device.Common.NumberHelper` converts integers to and from packed binary-coded decimal (BCD). This is useful for device registers such as the time and date fields in [RTC bindings](../Rtc/README.md).
+`Iot.Device.Common.NumberHelper` converts integers to and from packed binary-coded decimal (BCD). This is useful for device registers such as the time and date fields in [RTC bindings](https://github.com/nanoframework/nanoFramework.IoT.Device/blob/main/devices/Rtc/README.md).
 
 Each byte stores two decimal digits: for example, decimal `45` is encoded as `0x45`, not the ordinary binary representation `0x2D`. No hardware connection is needed to use the helper itself.
 

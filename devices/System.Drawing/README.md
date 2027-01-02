@@ -2,7 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/nanoFramework.System.Drawing.svg?label=NuGet&style=flat&logo=nuget)](https://www.nuget.org/packages/nanoFramework.System.Drawing/)
 
-This library provides `System.Drawing.Color` for .NET nanoFramework device bindings, including named colors, ARGB components and hexadecimal color parsing. It is useful for passing colors to LED and display bindings such as [RgbDiode](../RgbDiode/README.md).
+This library provides `System.Drawing.Color` for .NET nanoFramework device bindings, including named colors, ARGB components and hexadecimal color parsing. It is useful for passing colors to LED and display bindings such as [RgbDiode](https://github.com/nanoframework/nanoFramework.IoT.Device/blob/main/devices/RgbDiode/README.md).
 
 It is a color compatibility library, not the desktop `System.Drawing` graphics stack: it does not provide `Graphics`, `Bitmap` or drawing surfaces.
 
