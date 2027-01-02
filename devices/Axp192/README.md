@@ -59,6 +59,10 @@ Debug.WriteLine($"  Voltage      : {power.GetBatteryVoltage().Volts} V");
 Debug.WriteLine($"  Is battery   : {power.IsBatteryConnected()} ");
 ```
 
+Instantaneous battery power is reported in milliwatts. Earlier versions returned
+an unscaled, truncated register value; remove any manual correction applied to
+that value when upgrading.
+
 ### Advanced features
 
 The AXP192 can charge the battery, get and set charging current, cut off voltage, has protection for temperature. Most feature can be access or setup. You can check out the [sample](./samples) to get more details on how to set those advance features.
@@ -82,11 +86,20 @@ Debug.WriteLine($"  USB Curr  : {power.GetUsbCurrentInput().Milliamperes} mA");
 
 ### Coulomb counter
 
-The AXP192 has a Coulomb counter where the value is in mili Amperes per hour (this one is not yet using UnitsNet). You first have to enable the Counter and then you can read the value. It is recommended to let some time between the moment you enable and read the data. Features to reset, stop the count are available as well
+The AXP192 Coulomb counter reports net charge in milliampere-hours (mAh); this
+value does not yet use UnitsNet. `GetCoulomb()` uses the configured ADC frequency
+for its calculation. Enable the counter and allow some time to pass before
+reading it. Features to reset and stop the count are also available.
 
 ```csharp
 power.EnableCoulombCounter();
 // Do something here
 // You can then read periodically the Coulomb counter:
-Debug.WriteLine($"Coulomb: {power.GetCoulomb()} mA/h");
+Debug.WriteLine($"Coulomb: {power.GetCoulomb()} mAh");
 ```
+
+### Tests
+
+Run the host-side simulated-I2C regression checks with
+`dotnet run --project tests/Axp192.HostTests.csproj` from the binding directory.
+These checks do not replace testing on nanoFramework hardware.
