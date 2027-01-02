@@ -208,7 +208,7 @@ namespace Iot.Device.Axp192
         /// <summary>
         /// Gets Coulomb.
         /// </summary>
-        /// <returns>The mA per hour.</returns>
+        /// <returns>The net charge in milliampere-hours.</returns>
         public double GetCoulomb()
         {
             uint coin = GetCoulombCharge();
@@ -229,9 +229,25 @@ namespace Iot.Device.Axp192
                 valueDifferent = coout - coin;
             }
 
+            double adcRate;
+            switch (AdcFrequency)
+            {
+                case AdcFrequency.Frequency25Hz:
+                    adcRate = 25.0;
+                    break;
+                case AdcFrequency.Frequency50Hz:
+                    adcRate = 50.0;
+                    break;
+                case AdcFrequency.Frequency100Hz:
+                    adcRate = 100.0;
+                    break;
+                default:
+                    adcRate = 200.0;
+                    break;
+            }
+
             // c = 65536 * current_LSB * (coin - coout) / 3600 / ADC rate
-            // Adc rate can be read from 84H, change this variable if you change the ADC reate
-            double ccc = (65536 * 0.5 * valueDifferent) / 3600.0 / 200.0;  // Note the ADC has defaulted to be 200 Hz
+            double ccc = (65536 * 0.5 * valueDifferent) / 3600.0 / adcRate;
 
             if (bIsNegative)
             {
@@ -367,11 +383,10 @@ namespace Iot.Device.Axp192
         /// <returns>The power consumption.</returns>
         public Power GetBatteryInstantaneousPower()
         {
-            uint power = 0;
             byte[] buf = new byte[3];
             I2cRead(Register.BatteryInstantaneousPower1, buf);
-            power = (ushort)((buf[0] << 16) | (buf[1] << 8) | buf[2]);
-            return new Power(power, PowerUnit.Milliwatt);
+            uint power = (uint)((buf[0] << 16) | (buf[1] << 8) | buf[2]);
+            return new Power(power * 1.1 * 0.5 / 1000.0, PowerUnit.Milliwatt);
         }
 
         /// <summary>
@@ -1038,7 +1053,7 @@ namespace Iot.Device.Axp192
             Span<byte> buffer = new byte[4];
             _i2c.WriteByte((byte)command);
             _i2c.Read(buffer);
-            return (uint)(buffer[0] << 24 | buffer[1] << 16 | buffer[2] << 8 | buffer[1]);
+            return (uint)(buffer[0] << 24 | buffer[1] << 16 | buffer[2] << 8 | buffer[3]);
         }
     }
 }
