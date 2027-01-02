@@ -16,6 +16,22 @@ You will find this device as ["Distance Sensor"](https://www.dexterindustries.co
 
 ![VL53L0X](./VL53L0X.jpg)
 
+## Wiring
+
+Example for a VL53L0X breakout with a regulator and 3.3 V-compatible I2C interface:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Breakout connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VIN | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+The default address is `0x29`. Use the breakout's pull-ups and keep their MCU-side voltage at 3.3 V. Follow its schematic for XSHUT and GPIO1: bare-sensor control pins can have lower voltage limits than VIN. For multiple sensors, control each XSHUT safely and assign distinct addresses. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

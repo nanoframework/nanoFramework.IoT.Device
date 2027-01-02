@@ -16,6 +16,19 @@ You can find this display as [Grove](http://wiki.seeedstudio.com/Grove-4-Digit_D
 
 Testing was performed with a [HiLetgo part](https://www.amazon.com/dp/B01DKISMXK?psc=1&ref=ppx_yo2_dt_b_product_details). 
 
+## Wiring
+
+Example for a TM1637 display module with verified 3.3 V-compatible power and logic:
+
+| Module connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| CLK | GPIO23 | GP10 (pin 14) | PA0 |
+| DIO | GPIO22 | GP11 (pin 15) | PA1 |
+
+TM1637 uses its own GPIO-driven protocol, not I2C; DIO is bidirectional. Many 5 V modules pull CLK/DIO up to 5 V, so use appropriate level shifting unless the complete module is specified for 3.3 V operation. Update the constructor's clock/data pins to match.
+
 ## Usage
 
 You need to create a ```Tm1637``` class with 2 pins, the clock one and the data one.

@@ -10,14 +10,15 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 - [PMSA003 series data manual](https://cdn-shop.adafruit.com/product-files/4632/4505_PMSA003I_series_data_manual_English_V2.6.pdf)
 
-## ESP32-C3 Super Mini wiring
+## Wiring
 
-| PMSA003I breakout | ESP32-C3 Super Mini | Notes |
-|---|---|---|
-| VIN | Board supply | Follow the breakout board's supply specification |
-| GND | GND | Common ground |
-| SDA | GPIO6 | I2C1 data |
-| SCL | GPIO7 | I2C1 clock |
+| PMSA003I breakout | ESP32-C3 Super Mini | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC | Notes |
+|---|---|---|---|---|
+| VIN | Board supply | Board supply | Board supply | Follow the breakout board's supply specification |
+| GND | GND | GND | GND | Common ground |
+| SDA | GPIO6 | GP4 (pin 6) | PB9 | I2C1 data |
+| SCL | GPIO7 | GP5 (pin 7) | PB8 | I2C1 clock |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) | Register control |
 
 The fixed 7-bit I2C address is `0x12`. Configure the ESP32 I2C pin functions before creating `I2cDevice`.
 

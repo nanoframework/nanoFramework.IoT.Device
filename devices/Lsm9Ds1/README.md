@@ -15,6 +15,22 @@ and therefore functionality has been split into 2 classes which allows using the
 
 - You can find the datasheet [here](https://www.st.com/resource/en/datasheet/lsm9ds1.pdf)
 
+## Wiring
+
+Example for a 3.3 V-compatible LSM9DS1 breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Breakout connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Supply/VDDIO | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (physical pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (physical pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Hold both CS_AG and CS_M high for I2C. Strap SDO_AG and SDO_M to match the two addresses supplied to the driver; both subsystems share SDA/SCL. Use 3.3 V pull-ups and leave unused interrupt outputs unconnected. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

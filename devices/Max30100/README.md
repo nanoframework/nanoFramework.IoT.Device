@@ -18,15 +18,16 @@ The sensor must be [calibrated](#oxygen-saturation-calibration) against a suitab
 - MAX30100 breakout module
 - Jumper wires
 
-## ESP32 wiring
+## Wiring
 
-| MAX30100 | ESP32 |
-| --- | --- |
-| VIN | 3.3 V |
-| GND | GND |
-| SDA | GPIO21 |
-| SCL | GPIO22 |
-| INT | Not required by this sample |
+| MAX30100 | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VIN | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| INT | Not required by this sample | Not required by this sample | Not required by this sample |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
 
 Use 3.3 V logic. Some breakout boards include voltage regulators and I2C pull-ups; check the specifications of your module before connecting it.
 
@@ -57,13 +58,16 @@ The board must run the **ESP32-S3 OCTAL** .NET nanoFramework firmware variant bu
 
 Connect the external MAX30100 separately:
 
-| MAX30100 | ESP32-S3-BOX-Lite |
-| --- | --- |
-| VIN | 3.3 V |
-| GND | GND |
-| SDA | GPIO41 (PMOD1 IO8) |
-| SCL | GPIO40 (PMOD1 IO7) |
-| INT | Not required by this sample |
+| MAX30100 | ESP32-S3-BOX-Lite | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VIN | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO41 (PMOD1 IO8) | GP4 (pin 6) | PB9 |
+| SCL | GPIO40 (PMOD1 IO7) | GP5 (pin 7) | PB8 |
+| INT | Not required | Not required | Not required |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+The Pico/STM32 columns are alternative sensor connections, not replacements for the BOX-Lite's built-in screen. Omit ESP32-specific imports/configuration and adapt the sample's display initialization if using another board.
 
 GPIO40 and GPIO41 do not conflict with the built-in display. The sample configures them as I2C bus 1 immediately before creating the MAX30100 device. The BOX-Lite does not populate I2C pull-up resistors on these PMOD pins, so the MAX30100 breakout must provide pull-ups or external pull-ups must be added to SDA and SCL. Incomplete I2C transfers and sensor reset timeouts are treated as disconnection: the screen reports that the sensor is unplugged, processing is reset, and the sample retries the complete identity-check, reset, and configuration sequence once per second.
 

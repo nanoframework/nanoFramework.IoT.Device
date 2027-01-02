@@ -9,6 +9,18 @@ An even bigger challenge is that the scheme (at least in its basic form) only al
 
 [Show dotnet: Animating 40 LEDs with charlieplexing](https://devblogs.microsoft.com/dotnet/show-dotnet-animating-40-leds-with-charlieplexing/) demonstrates using this binding.
 
+## Wiring
+
+Example for six LEDs driven from three GPIO nodes:
+
+| Circuit node | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| A | GPIO23 | GP10 (pin 14) | PA0 |
+| B | GPIO22 | GP11 (pin 15) | PA1 |
+| C | GPIO21 | GP12 (pin 16) | PA4 |
+
+Connect two oppositely oriented LEDs between each pair A-B, B-C and A-C, with suitable current-limiting resistors in the current paths. Do not connect the nodes directly to VCC or GND; the driver switches them between output and high-impedance input modes. Update the pin array and use the binding's layout description to map LED indices.
+
 ## Usage
 
 The following code sample demonstrates addressing 6 LEDs with 3 pins.

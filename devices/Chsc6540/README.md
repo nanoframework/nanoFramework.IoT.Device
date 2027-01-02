@@ -10,6 +10,20 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 - [More information](https://github.com/m5stack/M5Tough/blob/master/src/M5Touch.cpp) on the touch controller, unfortunately, the datasheet isn't available from the manufacturer. Only an incomplete shadow copy from a content provider [here](https://szzxv.com/static/upload/file/20220301/1646141990530969.pdf).
 
+## Wiring
+
+Example connections for the touch interface:
+
+| Touch connection | M5Stack Tough (ESP32) | Raspberry Pi Pico (RP2040), external compatible panel | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDA | GPIO21, prewired | GP4 (pin 6) | PB9 |
+| SCL | GPIO22, prewired | GP5 (pin 7) | PB8 |
+| Interrupt | GPIO39, prewired | GP20 (pin 26) | PA0 |
+| nanoFramework I2C bus | 1 | 1 (I2C0 in the Pico pinout) | 1 (I2C1) |
+| Power/GND | Internal board supply/ground | Panel's specified supply / shared GND | Panel's specified supply / shared GND |
+
+The Tough needs no external touch wiring. An external panel needs a suitable connector/breakout, its documented power/reset sequence, and MCU-safe 3.3 V I2C/interrupt levels; do not connect an unknown panel flex directly to GPIOs. Provide appropriate pull-ups if absent. On Pico/STM32, omit ESP32-specific imports/configuration and use the firmware's I2C pins/bus; replace the Tough-specific interrupt pin and initialization.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -22,7 +36,7 @@ Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
 ```
 
-For other devices like STM32, please make sure you're using the preset pins for the I2C bus you want to use.
+On STM32, Pico and other non-ESP32 boards, omit the ESP32 hardware package/import and pin-function calls, and use the firmware-assigned I2C pins and bus.
 
 > Note: this sample requires a M5Stack Tough.
 > If you want to use another device, just remove all the related NuGet packages.

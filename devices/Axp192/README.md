@@ -9,6 +9,19 @@ Learn about this binding's technologies in the .NET nanoFramework [I2C guide](ht
 -Registers can be found [here](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/core/AXP192_datasheet_cn.pdf) (Chineese only, note: bing translator make miracle).
 - This sensor is used in the [M5Stick](https://docs.m5stack.com/en/core/m5stickc). Initialization code for this device can be found [here](https://github.com/m5stack/M5StickC/blob/master/src/AXP192.cpp).
 
+## Wiring
+
+On an AXP192-equipped M5StickC, the PMIC is already connected internally:
+
+| PMIC interface | M5StickC (ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+| Power, battery and ground | Prewired by the board; use its documented USB/battery connections | External module: documented power/battery circuit and shared GND | External module: documented power/battery circuit and shared GND |
+
+No external PMIC wiring is needed. Other M5Stick revisions may use a different power-management chip; check the exact board schematic. Do not copy this table as a bare-chip battery/charger circuit. For a documented external AXP192 module on STM32 or Pico, verify its supply, battery protection, charge settings and MCU-safe I2C pull-ups, use the firmware-assigned SDA/SCL pins and bus, and omit ESP32-specific imports/configuration.
+
 ## Usage
 
 ```csharp

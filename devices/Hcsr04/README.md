@@ -12,11 +12,32 @@ Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide
 
 * [HC-SR04 data sheet](https://components101.com/sites/default/files/component_datasheet/HCSR04%20Datasheet.pdf)
 
+## Hardware Required
+
+* HC-SR04
+* Male/Female Jumper Wires
+* A suitable level shifter or two resistors for the Echo voltage divider when using a GPIO that is not 5 V tolerant
+
+## Circuit
+
+| HC-SR04 pin | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC | Regulated 5 V supply | Regulated 5 V supply | Regulated 5 V supply |
+| GND | Board and supply GND | Board and supply GND | Board and supply GND |
+| Trig | GPIO4 (output) | GP14 (pin 19, output) | PA6 (output) |
+| Echo | GPIO17, via level shifting | GP15 (pin 20), via level shifting | PA7, via level shifting |
+
+The standard HC-SR04 uses a 5 V supply and produces a 5 V Echo signal. **Do not connect Echo directly to a GPIO that is not 5 V tolerant.** Use a suitable level shifter or a voltage divider, for example:
+
+![HC-SR04 Echo connected through 1 kOhm to the board Echo GPIO, with 2 kOhm from that junction to common ground](./echo-voltage-divider.svg)
+
+This divider reduces a nominal 5 V Echo signal to approximately 3.3 V. Check your board's input voltage limits and logic thresholds. A single series resistor is not a voltage divider and does not by itself provide the required level conversion. Keep the sensor, board, and any external supply grounds connected.
+
 ## Usage
 
 This example uses the generic `nanoFramework.Iot.Device.Hcsr04` binding. For the ESP32 RMT binding, use the `Iot.Device.Hcsr04.Esp32` namespace and see its [sample](../Hcsr04.Esp32/samples/Program.cs).
 
-Pass the Trigger GPIO number first and the Echo GPIO number second. The example uses GPIO4 for Trigger and GPIO17 for Echo; choose pins supported by your board and firmware.
+Pass the Trigger GPIO number first and the Echo GPIO number second. The code uses the ESP32 column; update the pins for Pico/STM32.
 
 ```csharp
 using System.Diagnostics;
@@ -40,30 +61,3 @@ using (var sonar = new Hcsr04(4, 17))
 ```
 
 > Note: it is possible to use the same pin for both Trigger and Echo but it's not recommended.
-
-### Hardware Required
-
-* HC-SR04
-* Male/Female Jumper Wires
-* A suitable level shifter or two resistors for the Echo voltage divider when using a GPIO that is not 5 V tolerant
-
-### Circuit
-
-| HC-SR04 pin | Connection |
-| --- | --- |
-| VCC | 5 V supply |
-| GND | Board and power supply ground |
-| Trig | GPIO4 in the example (output) |
-| Echo | GPIO17 in the example (input), through level shifting if not 5 V tolerant |
-
-The standard HC-SR04 uses a 5 V supply and produces a 5 V Echo signal. **Do not connect Echo directly to a GPIO that is not 5 V tolerant.** Use a suitable level shifter or a voltage divider, for example:
-
-```text
-HC-SR04 Echo ---- 1 kOhm ----+---- Board Echo GPIO
-                           |
-                        2 kOhm
-                           |
-                          GND
-```
-
-This divider reduces a nominal 5 V Echo signal to approximately 3.3 V. Check your board's input voltage limits and logic thresholds. A single series resistor is not a voltage divider and does not by itself provide the required level conversion. Keep the sensor, board, and any external supply grounds connected.

@@ -18,10 +18,11 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 The Waveshare ESP32-S3-Touch-LCD-2 already connects the controller to these pins:
 
-| Signal | ESP32-S3 GPIO |
-| --- | --- |
-| SDA | GPIO48 |
-| SCL | GPIO47 |
+| Signal | ESP32-S3 example | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDA | GPIO48 | GP4 (pin 6) | PB9 |
+| SCL | GPIO47 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
 
 These are board-specific pins. Always set them up on ESP32.
 The vendor's example polls the controller and does not configure a touch reset GPIO

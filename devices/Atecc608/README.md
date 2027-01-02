@@ -31,6 +31,22 @@ The [ATECC608](https://www.microchip.com/en-us/product/atecc608b) is a Microchip
 - [ATECC608B Summary Datasheet (HTML)](https://onlinedocs.microchip.com/g/GUID-5C346303-A9CB-4341-B67F-4354AB92FE04)
 - [ATECC608B Summary Datasheet (PDF)](https://ww1.microchip.com/downloads/aemDocuments/documents/SCBU/ProductDocuments/DataSheets/ATECC608B-CryptoAuthentication-Device-Summary-Data-Sheet-DS40002239B.pdf)
 
+## Wiring
+
+Example for an accessible ATECC608 I2C breakout at 3.3 V:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus / speed | 1 / 100 kHz | 1 (I2C0) / 100 kHz | 1 (I2C1) / 100 kHz |
+
+Keep pull-ups at 3.3 V and match the device's provisioned address (`0x60` is the generic default). On a Core2 for AWS the secure element is already wired internally and uses `0x35`; do not rewire it or assume its provisioning can be changed. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's bus pins. The wake sequence below still applies.
+
 ## Usage
 
 **Important**: Make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`. Install the `nanoFramework.Hardware.ESP32` NuGet:

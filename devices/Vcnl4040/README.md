@@ -13,13 +13,14 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 ## Wiring
 
-| VCNL4040 | ESP32 |
-|---|---|
-| VIN | 3.3 V |
-| GND | GND |
-| SDA | GPIO21 |
-| SCL | GPIO22 |
-| INT | Any input GPIO (optional) |
+| VCNL4040 | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VIN | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| INT | Any input GPIO (optional) | GP20 (pin 26), optional | PA0, optional |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
 
 Configure ESP32 I2C pins before creating the device. Other targets use their board-specific I2C pins.
 

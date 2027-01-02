@@ -33,6 +33,27 @@ the [AMG88](https://industrial.panasonic.com/cdbs/www-data/pdf/ADI8000/ADI8000CO
 The sensor is equipped with an on-chip thermistor which can be read out.
 The thermistor has a measurement range of -20...80°C at a resolution of 0.0625°C.
 
+## Wiring
+
+Example for a 3.3 V-compatible AMG88xx breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Supply | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+Keep I2C pull-ups at 3.3 V and set AD_SELECT for the address passed to the constructor (`0x68` or `0x69`). INT and the indicator LED below are optional; choose available GPIOs, provide any required interrupt pull-up, and use a series resistor for the LED. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's bus pins.
+
+For demonstration purpose the INT-pin of the sensor is connected to a valid GPIO PIN of the MCU. Additionally an LED is connected to another valid GPIO PIN of the MCU. The LED signals the occurrence of an interrupt.
+The resistor depends on the LED type; however 150R-220R is a safe choice for a standard red LED. Or precisely: `R = (3,3V -  U LED,forward) / I LED, forward`
+
+![Wiring of a sensor breakout and LED for the sample](./AMG88xxSample.png)
+
 ## Binding Notes
 
 The Amg88xx binding provides a lean interface to retrieve the pixel array and to control the sensor. All sensor functions are covered. Any further processing, e.g. pattern recognition, is beyond the scope of the binding.
@@ -219,10 +240,3 @@ The [sample application](https://github.com/dotnet/iot/tree/main/src/devices/Amg
 There are AMG88xx breakout boards available from a variety of vendors. You can use any of them as long as it provides access to the I2C interface of the sensor.
 
 **Note:** There are also boards available with additional interfaces or even with an integrated Arduino or compatible circuit. You can use this binding only if the boards gives you access to the I2C interface only.
-
-### Wiring
-
-For demonstration purpose the INT-pin of the sensor is connected to a valid GPIO PIN of the MCU. Additionally an LED is connected to another valid GPIO PIN of the MCU. The LED signals the occurrence of an interrupt.
-The resistor depends on the LED type; however 150R-220R is a safe choice for a standard red LED. Or precisely: `R = (3,3V -  U LED,forward) / I LED, forward`
-
-![Wiring of a sensor breakout and LED for the sample](./AMG88xxSample.png)

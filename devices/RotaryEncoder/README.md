@@ -16,6 +16,18 @@ Typically a quadrature rotary encoder will have two outputs A and B, perhaps cal
 
 From above if we look at Pin B (data) at the time of a falling edge on Pin A (clk) then the if the value of pin P is 1 then the direction is clockwise and if it is 0 then the rotation is counter clockwise.
 
+## Wiring
+
+Example for a passive mechanical encoder:
+
+| Encoder connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| A/CLK | GPIO23 | GP14 (pin 19) | PA6 |
+| B/DT | GPIO22 | GP15 (pin 20) | PA7 |
+| Common terminal | GND | GND | GND |
+
+Pull A and B up to 3.3 V using external resistors if not already provided by the module. For powered encoder modules, verify their output levels and do not apply 5 V to these GPIOs. Update `pinA`/`pinB` and the encoder's pulses-per-rotation setting.
+
 ## Usage
 
 This sample shows how to implement an FM radio tuner control using the `ScaledQuadradureEncoder` binding. It simply prints the tuner value to the console as the knob is turned.

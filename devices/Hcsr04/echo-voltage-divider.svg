@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" role="img" aria-labelledby="title description">
+  <title id="title">HC-SR04 Echo voltage divider</title>
+  <desc id="description">The HC-SR04 Echo output connects through a 1 kOhm resistor to the board's Echo GPIO. A 2 kOhm resistor connects that GPIO junction to common ground, reducing a nominal 5 V pulse to approximately 3.3 V.</desc>
+  <rect width="900" height="360" fill="white"/>
+  <g font-family="sans-serif" fill="#222">
+    <text x="30" y="36" font-size="24" font-weight="bold">HC-SR04 Echo voltage divider</text>
+    <g font-size="18">
+      <text x="45" y="100">HC-SR04 Echo (5 V)</text>
+      <text x="290" y="100">1 kOhm</text>
+      <text x="665" y="100">Board Echo GPIO</text>
+      <text x="565" y="160">About 3.3 V</text>
+      <text x="540" y="215">2 kOhm</text>
+      <text x="435" y="310">Common GND</text>
+    </g>
+    <text x="30" y="345" font-size="16">Use the Echo GPIO from the wiring table. Connect sensor, board and supply grounds together.</text>
+  </g>
+  <g fill="none" stroke="#2673b8" stroke-width="3" stroke-linejoin="round">
+    <path d="M65 130 H270 M360 130 H815 M500 130 V180 M500 230 V270"/>
+    <rect x="270" y="120" width="90" height="20" fill="white"/>
+    <rect x="490" y="180" width="20" height="50" fill="white"/>
+    <circle cx="65" cy="130" r="5" fill="white"/>
+    <circle cx="815" cy="130" r="5" fill="white"/>
+  </g>
+  <circle cx="500" cy="130" r="5" fill="#2673b8"/>
+  <path d="M470 270 H530 M480 280 H520 M490 290 H510" fill="none" stroke="#333" stroke-width="3"/>
+</svg>

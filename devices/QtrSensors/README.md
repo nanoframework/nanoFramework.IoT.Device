@@ -16,6 +16,21 @@ Official documentation can be fond [here](https://www.pololu.com/category/123/po
 
 You will find different implementation of those. All implementations from Pololu have aligned sensors. Some others may have different implementation. The present implementation is only for analogic sensors. It will not only work with Pololu sensors but with any analogic sensors. They have to have 1 or 2 common emitters. 
 
+## Wiring
+
+Example for a three-channel **analog** QTR array operated at 3.3 V:
+
+| Sensor connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F769I-DISCOVERY |
+|---|---|---|---|
+| VCC | 3.3 V, if supported by the array | 3V3(OUT), if supported by the array | 3.3 V, if supported by the array |
+| GND | GND | GND | GND |
+| Analog outputs 1-3 | GPIO32, 33, 34 (ADC1) | GP26, 27, 28 (pins 31, 32, 34; ADC0-2) | PA6, PA4, PC2 (ADC channels 0-2) |
+| Emitter-enable input, if present | GPIO25 | GP20 (pin 26) | PB8 |
+
+The constructor's `sensors` array takes **ADC channel numbers, not GPIO numbers**: for the Pico and STM32 connections above use channels 0, 1 and 2. The STM32 mapping follows the [target ADC configuration](https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/ST_STM32F769I_DISCOVERY/target_system_device_adc_config.cpp). Resolve the channel numbers corresponding to GPIO32/33/34 from your ESP32 firmware's ADC map.
+
+Choose an array specified for 3.3 V operation and keep every analog output within the MCU ADC range. If a module requires 5 V, provide appropriate analog attenuation rather than connecting its outputs directly. Size the supply for emitter current. The Pico has only three externally accessible ADC inputs: do not copy the five-channel ESP32 example unchanged. Adapt the driver arrays and verify firmware ADC/PWM support.
+
 ## Usage
 
 You can create q QtrAnalog sensor with an array of GPIO for the individual sensors and an array of 0 or 1 or 2 GPIO for the emitter.

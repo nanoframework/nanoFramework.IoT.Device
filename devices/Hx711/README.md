@@ -13,6 +13,21 @@ Learn about this binding's technologies in the .NET nanoFramework [SPI guide](ht
 * The module documentation can be found [here](https://docs.m5stack.com/en/unit/weight).
 * Datasheet for the Hx711 ADC can be found [here](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/HX711_en.pdf).
 
+## Wiring
+
+Example for an HX711 breakout with a 3.3 V-compatible digital interface:
+
+| Breakout signal | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| Digital supply | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| PD_SCK | GPIO23 (SPI MOSI) | GP19 (pin 25, SPI MOSI) | PE6 (SPI MOSI) |
+| DOUT | GPIO19 (SPI MISO) | GP16 (pin 21, SPI MISO) | PE5 (SPI MISO) |
+| SPI SCK | GPIO18, not connected to HX711 | GP18 (pin 24), not connected to HX711 | PE2, not connected to HX711 |
+| nanoFramework SPI bus | 1 | 1 (hardware SPI0) | 4 (SPI4) |
+
+This binding generates PD_SCK using **MOSI**, not the SPI clock pin; no chip select is connected. Check the module's analog/digital supply arrangement and load-cell excitation voltage. Connect the load cell to E+/E- and A+/A- according to its datasheet. A module with 5 V DOUT needs level translation. Update the SPI configuration to match; on Pico or STM32, omit ESP32-specific imports/configuration and use the firmware's SPI pins/bus.
+
 ## Usage
 
 ### Signals and connections
@@ -49,7 +64,7 @@ Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
 > **Warning**
 > Make sure to follow the instructions above. At first glance they can look contrary to the naming of the signals and schematics in M5Stack documentation. That's because the GROVE connectors are meant to use I2C and their implementation of the driver is different from ours.
 
-For other devices, like STM32, please make sure you're using the pins for the UART you want to use.
+For non-ESP32 devices, use the firmware's SPI pins and bus, not UART pins.
 
 ### Configuring SPI
 

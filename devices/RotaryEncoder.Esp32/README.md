@@ -18,6 +18,18 @@ Typically a quadrature rotary encoder will have two outputs A and B, perhaps cal
 
 From above if we look at Pin B (data) at the time of a falling edge on Pin A (clk) then the if the value of pin P is 1 then the direction is clockwise and if it is 0 then the rotation is counter clockwise.
 
+## Wiring
+
+Example for a passive encoder on an ESP32 DevKit:
+
+| Encoder connection | ESP32 |
+|---|---|
+| A/CLK | GPIO23 |
+| B/DT | GPIO22 |
+| Common terminal | GND |
+
+Use pull-ups to 3.3 V, not 5 V, and update `pinA`/`pinB` to match. This ESP32-specific binding uses the hardware pulse counter. For STM32 or Pico boards, use the [generic rotary encoder binding](../RotaryEncoder/README.md#wiring) instead.
+
 ## Usage
 
 This sample shows how to implement an FM radio tuner control using the `ScaledQuadradureEncoder` binding. It simply prints the tuner value to the console as the knob is turned.

@@ -19,6 +19,20 @@ Please refer to the [sample](./samples/Program.cs) to see how to connect it.
 otherwise excessive heat or damage may occur which may reduce life-time of the H-bridge.
 It may also cause increased energy consumption due to energy being converted into heat.
 
+## Wiring
+
+Example for three-pin control of an H-bridge with 3.3 V-compatible inputs:
+
+| H-bridge connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| EN/PWM | GPIO25 | GP16 (pin 21, PWM slice 0 A) | PB7 (TIM4 CH2) |
+| IN1 | GPIO27 | GP20 (pin 26) | PD4 |
+| IN2 | GPIO22 | GP21 (pin 27) | PD7 |
+| GND | Board and motor-supply GND | Board and motor-supply GND | Board and motor-supply GND |
+| Motor supply | Separate supply rated for the motor/driver | Separate supply rated for the motor/driver | Separate supply rated for the motor/driver |
+
+Connect the motor to the H-bridge outputs, never GPIOs. Follow the driver's logic-supply, flyback-protection and current/thermal requirements; remove any enable jumper that would conflict with PWM. This table is an alternative to the sample's pin assignments: update all constructor pins and select a firmware-supported PWM channel. Pico/STM32 do not need ESP32-specific imports/configuration.
+
 ## Usage
 
 [See full sample](./samples/Program.cs) for more details.

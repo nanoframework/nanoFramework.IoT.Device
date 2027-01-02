@@ -10,6 +10,24 @@ Learn about this binding's technologies in the .NET nanoFramework [I2C guide](ht
 
 - MFRC5222 [Datasheet](https://www.nxp.com/docs/en/data-sheet/MFRC522.pdf)
 
+## SPI wiring
+
+The following ESP32 wiring matches the code below. These GPIO assignments are examples, not fixed defaults; use pins supported by your board and firmware.
+
+| MFRC522 module pin | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| 3.3V / VCC | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA / SS / NSS (SPI chip select) | GPIO22 | GP17 (pin 22) | PE3 |
+| SCK | GPIO19 | GP18 (pin 24) | PE2 |
+| MOSI | GPIO23 | GP19 (pin 25) | PE6 |
+| MISO | GPIO25 | GP16 (pin 21) | PE5 |
+| RST | GPIO21 | GP20 (pin 26) | PD3 |
+| IRQ | Not connected | Not connected | Not connected |
+| nanoFramework SPI bus | 1 | 1 (SPI0) | 4 (SPI4) |
+
+Check your module's pin labels and interface configuration before connecting it. Use 3.3 V logic and do not connect 5 V signals to the reader.
+
 ## Usage
 
 MFRC522 supports SPI, I2C and UART (Serial Port). You can create the reader with any of those protocols.
@@ -23,23 +41,6 @@ MFRC522 supports SPI, I2C and UART (Serial Port). You can create the reader with
 | SPI | Thoroughly tested |
 | I2C | Barely tested due to limited hardware availability |
 | UART | Barely tested due to limited hardware availability |
-
-### SPI wiring
-
-The following ESP32 wiring matches the code below. These GPIO assignments are examples, not fixed defaults; use pins supported by your board and firmware.
-
-| MFRC522 module pin | ESP32 connection |
-| --- | --- |
-| 3.3V / VCC | 3.3 V |
-| GND | GND |
-| SDA / SS / NSS | GPIO22 (SPI chip select, not I2C SDA in SPI mode) |
-| SCK | GPIO19 (SPI1 clock) |
-| MOSI | GPIO23 (SPI1 MOSI) |
-| MISO | GPIO25 (SPI1 MISO) |
-| RST | GPIO21 (hardware reset) |
-| IRQ | Not connected in this example |
-
-Check your module's pin labels and interface configuration before connecting it. Use 3.3 V logic and do not connect 5 V signals to the reader.
 
 ### Creating the reader
 

@@ -20,6 +20,22 @@ Note: TCS34721 and TCS34723 have a default I2C address which is 0x39 while TCS34
 
 ![image](./Tcs34725Fitzing.png)
 
+## Wiring
+
+Example for a TCS3472x breakout specified for 3.3 V power and logic:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Breakout connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Supply | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Use 3.3 V pull-ups and the address for your exact variant. Check the breakout's illumination-LED circuit; an unused INT output may remain unconnected. Do not assume every bare chip or breakout accepts the same supply voltage. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.
+
 ## Usage
 
 Create a ```Tcs3472xSensor``` class and pass the I2C device. Please see above for the default address depending on the chip you are using. The default one provided in the class is for the most popular ones so TCS34725 and TCS34727.

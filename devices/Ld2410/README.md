@@ -17,6 +17,20 @@ Learn how to configure serial communication with this device in the .NET nanoFra
 
 ---
 
+## Wiring
+
+Example for an HLK-LD2410B module with 3.3 V UART logic:
+
+| Module connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| VCC | Regulated 5 V supply | Regulated 5 V supply | Regulated 5 V supply |
+| GND | Supply GND and board GND | Supply GND and board GND | Supply GND and board GND |
+| TX (module output) | GPIO32 (MCU RX) | GP1 (pin 2, MCU RX) | PD2 (MCU RX) |
+| RX (module input) | GPIO33 (MCU TX) | GP0 (pin 1, MCU TX) | PC12 (MCU TX) |
+| nanoFramework serial port | COM2 | COM1 (UART0) | COM5 (UART5) |
+
+Check the exact LD2410 variant's connector pinout and supply-current requirement. OUT is an optional presence indication and is not needed by this UART binding. On ESP32, configure GPIO32 as `COM2_RX` and GPIO33 as `COM2_TX` before opening the port. On STM32 or Pico, omit ESP32-specific imports/configuration and use the firmware's UART pins and COM port; change the constructor's port name accordingly.
+
 ## Usage
 
 Initialize the radar module:

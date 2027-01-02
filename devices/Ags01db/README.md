@@ -16,6 +16,23 @@ Datasheet in [Chinese](http://www.aosong.com/userfiles/files/media/AGS01DB%E6%B0
 
 ![sensor](./sensor.jpg)
 
+## Wiring
+
+Example using a 5 V AGS01DB module with a bidirectional I2C level shifter:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDA, through level shifter | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL, through level shifter | GPIO22 | GP5 (pin 7) | PB8 |
+| Sensor VCC / shifter HV | Regulated 5 V | Regulated 5 V | Regulated 5 V |
+| Shifter LV | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | Sensor supply, shifter and board GND | Sensor supply, shifter and board GND | Sensor supply, shifter and board GND |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+Provide pull-ups on each side to its respective voltage. Use the sensor's specified low I2C clock rate (check its datasheet and your firmware's supported rates). Do not assume 5 V module pull-ups are GPIO-safe. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware-assigned I2C pins/bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

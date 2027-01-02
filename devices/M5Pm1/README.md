@@ -30,6 +30,19 @@ This binding covers the **I2C control plane** and exposes the telemetry and cont
 | Power source | register `0x04`, bits 2:0 |
 | Reliability init | I2C sleep off (`0x09` = `0x00`), watchdog off (`0x0A` = `0x00`) |
 
+## Wiring
+
+The M5StickS3's PMIC is already wired on its internal bus:
+
+| PMIC interface | M5StickS3 (ESP32-S3) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDA | GPIO47 | GP4 (pin 6) | PB9 |
+| SCL | GPIO48 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus / speed | 1 / 100 kHz | 1 / 100 kHz | 1 / 100 kHz |
+| Power, battery and ground | Internal connections; use the board's documented power inputs | External module: documented power/battery circuit and shared GND | External module: documented power/battery circuit and shared GND |
+
+No external PMIC wiring is needed. Do not use this control-bus table as a bare-chip charger schematic or rewire internal power gates. For a documented external module on STM32 or Pico, verify its supplies, protection/charging circuit and MCU-safe pull-ups, omit ESP32-specific imports/configuration, and use the firmware's I2C pins and bus.
+
 ## Usage
 
 **Important**: on the M5StickS3 the M5PM1 is on the internal I2C bus (SDA = GPIO47, SCL = GPIO48). Configure those pins before creating the `I2cDevice`.

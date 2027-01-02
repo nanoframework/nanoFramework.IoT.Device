@@ -28,14 +28,15 @@ There are three variants at the time of this writing:
 
 Connect the SEN5x to an I2C bus as follows. The ESP32 pins match the example below; for other boards, use their I2C bus pins.
 
-| SEN5x pin | Signal | Connection |
-| --- | --- | --- |
-| 1 | VDD | Regulated 5 V supply (4.5-5.5 V) |
-| 2 | GND | Board and power supply ground |
-| 3 | SDA | I2C data; GPIO21 on the example ESP32 |
-| 4 | SCL | I2C clock; GPIO22 on the example ESP32 |
-| 5 | SEL | GND to select I2C |
-| 6 | NC | Leave unconnected |
+| SEN5x connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Pin 1 (VDD) | Regulated 5 V supply (4.5-5.5 V) | Regulated 5 V supply (4.5-5.5 V) | Regulated 5 V supply (4.5-5.5 V) |
+| Pin 2 (GND) | Board and supply GND | Board and supply GND | Board and supply GND |
+| Pin 3 (SDA) | GPIO21 | GP4 (pin 6) | PB9 |
+| Pin 4 (SCL) | GPIO22 | GP5 (pin 7) | PB8 |
+| Pin 5 (SEL) | GND to select I2C | GND to select I2C | GND to select I2C |
+| Pin 6 (NC) | Leave unconnected | Leave unconnected | Leave unconnected |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
 
 Use a suitable sensor cable and check the connector orientation against the [datasheet](https://sensirion.com/media/documents/6791EFA0/62A1F68F/Sensirion_Datasheet_Environmental_Node_SEN5x.pdf); do not rely on wire colors for an unidentified cable. The sensor requires a 5 V supply, not 3.3 V. Ensure SDA and SCL have appropriate I2C pull-ups to a voltage compatible with both the sensor and board (for example, 3.3 V for a 3.3 V ESP32), and check any pull-ups already present on an adapter. Use a level shifter if signal levels are incompatible.
 

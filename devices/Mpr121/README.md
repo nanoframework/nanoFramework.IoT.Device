@@ -10,6 +10,22 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 * MPR121 [datasheet](https://www.sparkfun.com/datasheets/Components/MPR121.pdf)
 
+## Wiring
+
+Example for a 3.3 V-compatible MPR121 breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Breakout connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Supply | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Attach touch electrodes to ELE0-ELE11, not to MCU GPIOs. Set ADDR for the configured address and use I2C pull-ups to 3.3 V. The binding polls the device: call `ReadChannelStatuses()` manually or set a positive `periodRefresh` to enable timer polling and `ChannelStatusesChanged` notifications. IRQ can remain unconnected for these modes. Any GPIO interrupt handling must be implemented separately by the application; the constructor has no IRQ pin parameter. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

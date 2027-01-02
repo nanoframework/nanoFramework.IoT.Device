@@ -16,19 +16,20 @@ This binding should work with a variety of 16x2 and 20x4 displays both in 4bit a
 - Seeedstudio, Grove - [LCD RGB Backlight library](https://github.com/Seeed-Studio/Grove_LCD_RGB_Backlight)
 - [PCF8574T information](https://alselectro.wordpress.com/2016/05/12/serial-lcd-i2c-module-pcf8574/)
 
-## Wiring an I2C LCD to an ESP32
+## Wiring an I2C LCD
 
 The diagram below shows a typical 5 V HD44780 LCD with a PCF8574 I2C backpack. It applies to the I2C examples below, not the parallel GPIO or Grove RGB connections.
 
 ![ESP32 connected to a 5 V character LCD I2C backpack through a bidirectional I2C level shifter](./esp32-character-lcd-i2c.svg)
 
-| Connection | Wiring |
-|---|---|
-| SDA | ESP32 GPIO21 to level shifter LV1; HV1 to backpack SDA |
-| SCL | ESP32 GPIO22 to level shifter LV2; HV2 to backpack SCL |
-| Level shifter LV | ESP32 3.3 V |
-| Level shifter HV and backpack VCC | Regulated 5 V supply |
-| GND | Common ground for ESP32, level shifter, backpack and supply |
+| Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDA | GPIO21 to shifter LV1; HV1 to backpack SDA | GP4 (pin 6) to shifter LV1; HV1 to backpack SDA | PB9 to shifter LV1; HV1 to backpack SDA |
+| SCL | GPIO22 to shifter LV2; HV2 to backpack SCL | GP5 (pin 7) to shifter LV2; HV2 to backpack SCL | PB8 to shifter LV2; HV2 to backpack SCL |
+| Level shifter LV | 3.3 V | 3V3(OUT) | 3.3 V |
+| Level shifter HV and backpack VCC | Regulated 5 V supply | Regulated 5 V supply | Regulated 5 V supply |
+| GND | Board, shifter, backpack and supply GND | Board, shifter, backpack and supply GND | Board, shifter, backpack and supply GND |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
 
 Use a **bidirectional level shifter designed for I2C**, with pull-ups on both sides to their respective supply voltages. Many 5 V backpacks pull SDA and SCL up to 5 V: do not connect these directly to ESP32 GPIOs.
 
@@ -40,14 +41,15 @@ Use a **bidirectional level shifter designed for I2C**, with pull-ups on both si
 
 You can omit the level shifter if **both the LCD and its I2C backpack are specified to operate at 3.3 V**, with SDA and SCL pulled up only to 3.3 V. Connect them directly:
 
-| LCD backpack | ESP32 |
-|---|---|
-| VCC | 3.3 V supply rated for the LCD and backlight current |
-| GND | GND (also connect the supply ground if using a separate supply) |
-| SDA | GPIO21 |
-| SCL | GPIO22 |
+| LCD backpack | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC | Rated 3.3 V supply | Rated 3.3 V supply | Rated 3.3 V supply |
+| GND | Board and LCD supply GND | Board and LCD supply GND | Board and LCD supply GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
 
-Check the complete module's specifications, not just the PCF8574 chip: a 5 V LCD may not operate correctly at 3.3 V. Ensure the SDA/SCL pull-ups are present and connected to 3.3 V, never 5 V.
+Check the complete module's specifications, not just the PCF8574 chip: a 5 V LCD may not operate correctly at 3.3 V. Size the supply for the LCD and backlight current. Ensure the SDA/SCL pull-ups are present and connected to 3.3 V, never 5 V.
 
 This direct 3.3 V connection is also suitable for Raspberry Pi Pico and Pico W: use the Pico's 3V3(OUT) supply pin (within its available current budget), GND and your firmware's assigned I2C SDA/SCL pins instead of the ESP32 connections above.
 

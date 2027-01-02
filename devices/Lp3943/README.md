@@ -13,6 +13,22 @@ Learn about this binding's technologies in the .NET nanoFramework [I2C guide](ht
 ![Lp3943 eval board example back side](./Lp3943_eval_back.png)
 ![Lp3943 eval board example front side](./Lp3943_eval_front.png)
 
+## Wiring
+
+Example using an LP3943 LED-driver breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Device connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VDD | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (physical pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (physical pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Use 3.3 V pull-ups and strap the address pins to match the code. Connect each LED anode through its own current-limiting resistor to a suitable supply, and its cathode to an LED-driver output. Observe the per-output and total current limits. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

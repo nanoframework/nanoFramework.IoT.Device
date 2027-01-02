@@ -44,6 +44,19 @@ The AXP2101 is an advanced power management IC (PMIC) manufactured by X-Powers, 
 | CPUSLDO | 500-1400 mV | 50 mV |
 | DLDO1-2 | 500-3400 mV | 100 mV |
 
+## Wiring
+
+The M5Stack CoreS3's AXP2101 is already connected internally:
+
+| PMIC interface | M5Stack CoreS3 (ESP32-S3) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDA | GPIO12 | GP4 (pin 6) | PB9 |
+| SCL | GPIO11 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus / address | 1 / `0x34` | 1 / `0x34` | 1 / `0x34` |
+| Supply, battery and ground | Prewired; use the board's documented USB/battery inputs | External module: documented power/battery circuit and shared GND | External module: documented power/battery circuit and shared GND |
+
+No external PMIC wiring is needed. These are ESP32-S3 board-specific pins, not a classic-ESP32 mapping. Do not copy the rail profile onto another board or treat it as a bare-chip charger schematic. For a documented external module on STM32 or Pico, verify the full power/protection circuit and MCU-safe pull-ups, omit ESP32-specific imports/configuration, and use the firmware-assigned I2C pins/bus.
+
 ## Usage
 
 ```csharp

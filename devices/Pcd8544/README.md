@@ -10,7 +10,24 @@ Learn about this binding's technologies in the .NET nanoFramework [SPI guide](ht
 
 - Nokia5110 [datasheet](https://www.sparkfun.com/datasheets/LCD/Monochrome/Nokia5110.pdf)
 
-## Circuit
+## Wiring
+
+Example for a Nokia 5110/PCD8544 module using 3.3 V logic:
+
+| Display signal | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| VCC | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| DIN | GPIO23 | GP19 (pin 25) | PE6 |
+| CLK | GPIO18 | GP18 (pin 24) | PE2 |
+| CE/CS | GPIO25 | GP17 (pin 22) | PE3 |
+| DC | GPIO26 | GP20 (pin 26) | PD3 |
+| RST | GPIO27 | GP21 (pin 27) | PD4 |
+| nanoFramework SPI bus | 1 | 1 (hardware SPI0) | 4 (SPI4) |
+
+No MISO connection is needed. Supply the backlight through the module's required current-limiting circuit; do not assume it can be driven directly from a GPIO. Update the code's pins/bus to match. On ESP32, configure SPI before creating the device; on Pico or STM32, omit ESP32-specific imports/configuration and use the firmware's assigned SPI pins and bus.
+
+### Existing circuit example
 
 ![Connecting ESP32 & Pcd8544](./ESP32-PCD8544_bb.png)
 
@@ -22,7 +39,9 @@ In this schema, the Chip Select (active low) is most of the time called CE. The 
 
 Reset pin is sometimes called RST.
 
-Supply voltage can vary, 3.3 or 5V, up to 7V is acceptable. Make sure that there is a current limiting resistor between the brightness led and the controller you'll plug. Most of the kits you buy have it. If you don't add one, you will damage the external brightness leds.
+Use the display module's specified supply; the PCD8544 logic requires a low-voltage supply and must not be powered directly from 5 V or 7 V. A regulated breakout may accept a higher VIN, but check its schematic and GPIO levels. Supply the backlight through its required current-limiting resistor/driver; its supply rating is separate from the controller's.
+
+## Usage
 
 The following example shows how to setup the screen with a PWM to control the brightness:
 

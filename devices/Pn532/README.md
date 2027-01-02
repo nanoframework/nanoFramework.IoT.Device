@@ -11,6 +11,22 @@ Learn about this binding's technologies in the .NET nanoFramework [I2C guide](ht
 - Official documentation can be fond [here](https://www.nxp.com/docs/en/user-guide/141520.pdf)
 - Check out the [sample]'./samples) which contains more detailed on how to read other type of cards like [Ultralight](../Card/Ultralight/)
 
+## Wiring
+
+Example using a PN532 breakout in **I2C mode**, with verified 3.3 V-compatible supply and pull-ups:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Breakout connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| GND | GND | GND | GND |
+| Supply | 3.3 V, if supported by the breakout | 3V3(OUT), if supported by the breakout | 3.3 V, if supported by the breakout |
+| nanoFramework I2C bus | 1 | 1 (I2C0 in the Pico pinout) | 1 (I2C1) |
+
+Set the breakout's switches/jumpers to I2C **before powering it**; use its pinout, not another module's switch positions. The PN532 I2C address is `0x24` in 7-bit form. Keep SDA/SCL pull-ups at 3.3 V, or use a bidirectional level shifter for a 5 V-pulled-up module. Follow the module's reset requirements. This table requires the binding's I2C constructor rather than the UART constructor below. Pico/STM32 do not need ESP32-specific imports/configuration; use the firmware-assigned I2C pins/bus. For SPI or UART, select that mode and follow the corresponding nanoFramework guide above.
+
 ## Usage
 
 You first need to create the class thru I2C, SPI or Serial.

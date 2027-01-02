@@ -12,6 +12,22 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 Original code was written for ESP32
 
+## Wiring
+
+Example using a DS1621:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Device connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VDD | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (physical pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (physical pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Use 3.3 V pull-ups and strap A0-A2 to match the configured address. TOUT is a thermostat output, not the I2C data line; leave it unconnected if unused. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.
+
 ## Usage
 
 **Important**: Make sure you properly setup the I2C pins for ESP32 before creating the `I2cDevice`. For this, make sure you install the `nanoFramework.Hardware.Esp32` NuGet and use the `Configuration` class to configure the pins:
@@ -78,7 +94,7 @@ while (true)
         alarmState = string.Empty;
     }
 
-    Debug.WriteLine($"{DateTime.UtcNow} : {temperature.DegreesCelsius:F1}°C / {temperature.DegreesFahrenheit:F1}°F {alarmState}");
+    Debug.WriteLine($"{DateTime.UtcNow} : {temperature.DegreesCelsius:F1}ï¿½C / {temperature.DegreesFahrenheit:F1}ï¿½F {alarmState}");
 
     Thread.Sleep(1000);
 }

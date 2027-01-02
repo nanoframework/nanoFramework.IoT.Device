@@ -15,6 +15,22 @@ This implementation supports the following devices:
 - AT24C128 : ([Datasheet](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/AT24C128C-AT24C256C-Data-Sheet-DS20006270B.pdf))
 - AT24C256 : ([Datasheet](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/At24c256C-AT24C256C-Data-Sheet-DS20006270B.pdf))
 
+## Wiring
+
+Example for a 3.3 V-compatible AT24Cxx EEPROM:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| EEPROM connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (physical pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (physical pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Use I2C pull-ups to 3.3 V. Strap A0-A2 to select the address used by the code (all low commonly selects `0x50`); connect WP to GND to allow writes or VCC to protect the memory. Check the selected EEPROM's voltage range and pinout. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.
+
 ## Usage
 
 **Important**: I2C pins for the ESP32 must be properly setup the before creating the `I2cDevice`. For this, make sure you install the `nanoFramework.Hardware.Esp32` NuGet and use the `Configuration` class to configure the pins:

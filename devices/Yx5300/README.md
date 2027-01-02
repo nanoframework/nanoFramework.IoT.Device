@@ -22,6 +22,21 @@ GD3300D-based boards can be sold as Serial MP3 Player V1.3.2, but should not be 
 
 See the [Keyestudio YX5200-24SS documentation](https://wiki.keyestudio.com/KS0387_keyestudio_YX5200-24SS_MP3_Module) and the [YX5300/YX6300 protocol documentation](https://majicdesigns.github.io/MD_YX5300/) for module details.
 
+## Wiring
+
+Example for a UART MP3 player module with 3.3 V-compatible serial signals:
+
+| Module connection | ESP32 DevKit (ESP32-WROOM, no PSRAM) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| Module TX | GPIO16 (MCU RX) | GP1 (pin 2, MCU RX) | PD2 (MCU RX) |
+| Module RX | GPIO17 (MCU TX) | GP0 (pin 1, MCU TX) | PC12 (MCU TX) |
+| GND | Module supply GND and board GND | Module supply GND and board GND | Module supply GND and board GND |
+| nanoFramework serial port | COM2 | COM1 (UART0) | COM5 (UART5) |
+
+The ESP32 column matches the sample's `COM2_RX`/`COM2_TX` configuration. GPIO16/17 can be reserved for PSRAM on other ESP32 boards; choose available pins and update the configuration on those boards.
+
+Power the module from its specified supply (commonly regulated 5 V), sized for audio-current peaks. Check its RX series-resistor/level requirements and translate any 5 V UART output. Connect speakers only to the specified speaker terminals; a bridged SPK- output must not be grounded. Update the example's COM port and UART configuration to match. On STM32 or Pico, omit ESP32-specific imports/configuration and use the firmware's UART pins/port.
+
 ## Usage
 
 Folders should be named `01`, `02`, `03`, etc., with files named `001.mp3`, `002.mp3`, etc.
@@ -44,7 +59,7 @@ const int FileNumber = 1;
 const bool SelectFolderBeforeCounting = true;
 Yx5300 mp3Player;
 
-// Set GPIO functions for COM2 (this is UART2 on ESP32)
+// Set GPIO functions for COM2
 Configuration.SetPinFunction(Gpio.IO17, DeviceFunction.COM2_TX);
 Configuration.SetPinFunction(Gpio.IO16, DeviceFunction.COM2_RX);
 

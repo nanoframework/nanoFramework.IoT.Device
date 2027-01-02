@@ -11,6 +11,22 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 * The 4 Relay Module documentation can be found [here](https://docs.m5stack.com/en/module/4relay)
 * The 4 Relay Unit documentation can be found [here](https://docs.m5stack.com/en/unit/4relay)
 
+## Wiring
+
+Example for an external Unit 4 Relay:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Unit connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| GND | Board and unit-supply GND | Board and unit-supply GND | Board and unit-supply GND |
+| VCC | Regulated 5 V supply, as specified for the unit | Regulated 5 V supply, as specified for the unit | Regulated 5 V supply, as specified for the unit |
+| nanoFramework I2C bus | 1 | 1 (I2C0 in the Pico pinout) | 1 (I2C1) |
+
+Check the unit revision, connector polarity and I2C pull-up voltage; use a bidirectional level shifter if SDA/SCL are pulled up to 5 V. Size the supply for all energized relays. The stackable Module 4 Relay instead uses the M5Stack's internal connector. Use only suitably rated low-voltage loads for a beginner example and keep contact wiring separate from MCU signals. Pico/STM32 do not need the ESP32 hardware package/import or pin-function calls.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -23,7 +39,7 @@ Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
 ```
 
-For other devices like STM32, please make sure you're using the preset pins for the SPI bus you want to use. The chip select can as well be pre setup.
+On STM32, Pico and other non-ESP32 boards, omit ESP32-specific imports/configuration and use the firmware-assigned I2C SDA/SCL pins and bus. This relay does not use SPI or chip select.
 
 ```csharp
 using Iot.Device.Relay;

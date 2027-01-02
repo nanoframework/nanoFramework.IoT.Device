@@ -23,6 +23,21 @@ You can also use any compatible GPIO controller like [Mcp23xxx](../Mcp23xxx) ins
 - [How Key Matrices works](http://pcbheaven.com/wikipages/How_Key_Matrices_Works/)
 - [4x4 Keypad](https://www.waveshare.com/wiki/4x4_Keypad)
 
+## Wiring
+
+For a passive 4x4 keypad, connect R1-R4 to the four `outputs` pins and C1-C4 to the four `inputs` pins, in array order. The original GPIO example below uses outputs 26, 19, 13, 6 and inputs 21, 20, 16, 12; use those connections only with a GPIO controller that provides these pins.
+
+These original pin numbers are **not a classic ESP32 pinout**: GPIO6 is normally connected to flash, GPIO20 does not exist, and GPIO16 can be reserved for PSRAM. The following table gives board-specific alternatives; adapt the pin arrays locally when using one of these boards.
+
+| Keypad connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Row outputs R1-R4 | GPIO23, 22, 21, 19 | GP10, 11, 12, 13 (pins 14-17) | PA0, PA1, PA4, PA5 |
+| Column inputs C1-C4 | GPIO32, 33, 34, 35 | GP14, 15, 16, 17 (pins 19-22) | PA6, PA7, PB0, PB1 |
+
+Verify row/column order with the keypad schematic or continuity testing. Add pull-down resistors from each column to GND; classic ESP32 GPIO34/35 have no internal pull-downs. A passive matrix needs no VCC connection.
+
+With an MCP23017, use expander-local GPIO numbers 0-15 rather than MCU pin numbers. For example, wire R1-R4 to GPA0-GPA3 (0-3) and C1-C4 to GPA4-GPA7 (4-7). The original arrays retained in the MCP23017 snippet below exceed that range and must be adapted before running it.
+
 ## Usage
 
 You need to create 2 lists of int, one for the input and one for the output.

@@ -12,6 +12,18 @@ Piezo buzzers with three pins supported as well as piezo buzzers with two pins.
 
 This binding was tested on two types of piezo buzzers. First type of buzzer has two pins *vcc* and *gnd*. Second type of buzzers has addition *signal* pin.
 
+## Wiring
+
+Example for a passive buzzer module with a **3.3 V-compatible control input**:
+
+| Module connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| Signal/PWM | GPIO21 | GP16 (pin 21, PWM slice 0 A) | PB7 (TIM4 CH2) |
+| GND | Board and supply GND | Board and supply GND | Board and supply GND |
+| VCC | Module's rated supply | Module's rated supply | Module's rated supply |
+
+Use a module or transistor driver when buzzer current exceeds GPIO limits. A small two-terminal piezo can be connected through a suitable series resistor only if its loading is safe for the GPIO; magnetic buzzers need an appropriate driver and inductive protection. Active buzzers usually cannot reproduce arbitrary pitches. Update the pin/PWM channel for your board. Pico/STM32 do not need ESP32-specific imports/configuration; use the firmware-supported PWM pin and timer/channel.
+
 ## Usage
 
 The  `Buzzer`  class can use either software or hardware PWM. This is done fully transparently by the initialization.
@@ -67,9 +79,9 @@ This example will play tone with frequency 440 for a second and then will play t
 ### Schematic
 
 You have 2 types of buzzers. Those with 2 pins only and those with 3 pins.
-For buzzer with 3 pins: simply connect *signal* pin of buzzer to commutation pin (any valid GPIO), *vcc* pin to *+5v*, *gnd* pin to ground. For buzzer with 2 pins: connect *vcc* pin of buzzer to commutation pin (any valid GPIO) and *gnd* to ground.
+For a three-pin module, connect its 3.3 V-compatible *signal* input to the selected PWM GPIO, *vcc* to the module's rated supply and *gnd* to shared ground. For a two-pin buzzer, use a suitable driver unless its electrical loading is explicitly safe for direct GPIO drive; see the wiring precautions above. The picture is illustrative and does not establish voltage/current compatibility.
 
-You could use any types of buzzers in any order. No changes to code are required.
+Use a passive buzzer for variable-pitch melodies; active buzzers generate their own fixed tone.
 
 ![schema](./Buzzer.Samples.wiring.png)
 

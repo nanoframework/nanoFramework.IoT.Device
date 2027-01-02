@@ -15,6 +15,21 @@ The [binding](Sn74hc595.cs) abstracts the interaction with the data register, th
 * [Adafruit](https://www.adafruit.com/product/450)
 * [Tutorial](https://www.youtube.com/watch?v=6fVbJbNPrEU)
 
+## Wiring
+
+Example for GPIO control of a SN74HC595 at 3.3 V:
+
+| Chip connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SER (pin 14) | GPIO23 | GP10 (pin 14) | PA0 |
+| SRCLK (pin 11) | GPIO22 | GP11 (pin 15) | PA1 |
+| RCLK (pin 12) | GPIO21 | GP12 (pin 16) | PA4 |
+| VCC (pin 16) | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND (pin 8), active-low OE (pin 13) | GND | GND | GND |
+| Active-low SRCLR (pin 10) | 3.3 V | 3V3(OUT) | 3.3 V |
+
+Fit a decoupling capacitor between VCC/GND and a series resistor for each LED. Stay within per-output and total-chip current limits; use external drivers for larger loads. At 5 V, an HC chip may not recognize 3.3 V inputs, so use appropriate level translation or a suitable HCT variant instead. Create a pin mapping matching the table; `Minimal`/`Complete` defaults are not universal board wiring. For SPI, use the [generic shift-register guidance](../ShiftRegister/README.md#using-spi) and firmware-supported bus pins.
+
 ## Usage
 
 The following example code demonstrates how to use the SN74HC595 with its most basic functions.

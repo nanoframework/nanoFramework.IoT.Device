@@ -14,6 +14,22 @@ Learn how to connect and exchange data with this device in the .NET nanoFramewor
 
 * Max31856 [datasheet](https://datasheets.maximintegrated.com/en/ds/Max31856.pdf)
 
+## Wiring
+
+Example for a 3.3 V-compatible MAX31856 thermocouple breakout:
+
+| Breakout signal | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| Supply | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDI/MOSI | GPIO23 | GP19 (pin 25) | PE6 |
+| SDO/MISO | GPIO19 | GP16 (pin 21) | PE5 |
+| SCK | GPIO18 | GP18 (pin 24) | PE2 |
+| CS | GPIO25 | GP17 (pin 22) | PE3 |
+| nanoFramework SPI bus | 1 | 1 (hardware SPI0) | 4 (SPI4) |
+
+Connect the thermocouple to T+ and T-, respecting polarity. Leave unused fault/data-ready outputs unconnected. These are example assignments: update the SPI configuration and chip select in the code to match. On ESP32, configure SPI before creating the device; on Pico or STM32, omit ESP32-specific imports/configuration and use the firmware's SPI pins and bus.
+
 ## Usage
 
 **Important**: make sure you properly setup the SPI pins especially for ESP32 before creating the `SpiDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:

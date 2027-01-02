@@ -10,6 +10,22 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 [Datasheet](https://cdn-shop.adafruit.com/datasheets/BST-BMP180-DS000-09.pdf) for the BMP180.
 
+## Wiring
+
+For the ESP32 I2C configuration below, connect a 3.3 V-compatible BMP180 breakout as follows:
+
+![BMP180 connected to an ESP32](./esp32-bmp180_i2c_bb.png)
+
+| BMP180 | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+Use I2C pull-ups to 3.3 V if they are not already fitted to the breakout.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -64,16 +80,3 @@ Debug.WriteLine($"Pressure: {preValue.Hectopascals:0.##}hPa");
 altValue = i2cBmp280.ReadAltitude(WeatherHelper.MeanSeaLevel);
 Debug.WriteLine($"Altitude: {altValue:0.##}m");
 ```
-
-For the ESP32 I2C configuration above, connect a 3.3 V-compatible BMP180 breakout as follows:
-
-![BMP180 connected to an ESP32](./esp32-bmp180_i2c_bb.png)
-
-| BMP180 | ESP32 |
-|---|---|
-| VCC | 3.3 V |
-| GND | GND |
-| SDA | GPIO21 |
-| SCL | GPIO22 |
-
-Use I2C pull-ups to 3.3 V if they are not already fitted to the breakout.

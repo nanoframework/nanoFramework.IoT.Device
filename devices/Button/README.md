@@ -12,6 +12,17 @@ Learn how to read and control digital pins in the .NET nanoFramework [GPIO guide
 Documentation for the M5StickC Plus, including pin mapping, can be [found here](https://docs.m5stack.com/en/core/m5stickc_plus). 
 Information regarding standard mouse events, used as inspiration for the button events, can be [found here](https://docs.microsoft.com/en-us/dotnet/desktop/winforms/input-mouse/events?view=netdesktop-5.0#standard-click-event-behavior). 
 
+## Wiring
+
+Example for a normally open push button with `InputPullUp`:
+
+| Button terminal | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Signal | GPIO23 | GP14 (pin 19) | PA6 |
+| Other terminal | GND | GND | GND |
+
+Pressing the button connects the input to ground. Enable the input pull-up or fit an external pull-up to 3.3 V; no 5 V connection is needed. Check which legs of a four-leg tactile switch are internally joined. Update `buttonPin` to match the table.
+
 ## Usage
 
 You can find an example in the [samples](./Samples/Program.cs) directory.

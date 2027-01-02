@@ -17,7 +17,17 @@ int vocIndex = voc.Process(vocRaw);
 int noxIndex = nox.Process(noxRaw);
 ```
 
-## ESP32 wiring
+## Wiring
+
+Example for a regulated 3.3 V-compatible SGP41 breakout, not a bare chip:
+
+| Breakout connection | ESP32-S3 DevKitC-1 | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Supply | Rated 3.3 V supply | Rated 3.3 V supply | Rated 3.3 V supply |
+| GND | Board and supply GND | Board and supply GND | Board and supply GND |
+| SDA | GPIO8 | GP4 (pin 6) | PB9 |
+| SCL | GPIO9 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
 
 Connect the breakout's GND to ESP32 GND, its regulated 3.3 V supply to ESP32 3V3, SDA to GPIO 8, and SCL to GPIO 9. The sample uses the same pins as the shared ESP32 configuration; change them in `samples\Program.cs` if your board uses different pins. Confirm that GPIO 8/9 are available on your ESP32 variant and that the module's supply and I2C voltage are 3.3 V compatible. Breakouts normally have I2C pull-ups: verify this for your module. Do not connect a bare SGP41 directly to 3.3 V; consult the datasheet for its supply requirements.
 
@@ -30,7 +40,7 @@ Configuration.SetPinFunction(8, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(9, DeviceFunction.I2C1_CLOCK);
 ```
 
-Choose pins supported by your board. On other devices, such as STM32, use the preset pins for the selected I2C bus.
+Choose pins supported by your board. On Pico/STM32, omit the ESP32 hardware package/import and pin-function calls; use the firmware-assigned pins and bus from the table.
 
 Open `Sgp41.sln`, select the sample as startup project, deploy it to an ESP32 running nanoFramework, and watch the debug output. The sample conditions the sensor for approximately ten seconds and then reads once per second. Conditioning ends by starting measurement mode so the heater is not left in conditioning mode. After power-up or `TurnHeaterOff`, condition again before measuring. Do not extend conditioning beyond ten seconds.
 

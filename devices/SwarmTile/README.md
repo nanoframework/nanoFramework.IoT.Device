@@ -14,6 +14,19 @@ Learn how to configure serial communication with this device in the .NET nanoFra
 - Swarm Tile Product Manual [datasheet](https://swarm.space/wp-content/uploads/2021/11/Swarm-Tile-Product-Manual.pdf)
 - Swarm Evaluation Kit Guide [datasheet](https://swarm.space/wp-content/uploads/2021/09/Swarm-Eval-Kit-Quickstart-Guide.pdf)
 
+## Wiring
+
+Example UART connections:
+
+| Tile connection | Swarm Evaluation Kit (ESP32-S2 Feather S2) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| Tile TX to MCU RX | Prewired in the kit | GP1 (pin 2, MCU RX) | PD2 |
+| Tile RX from MCU TX | Prewired in the kit | GP0 (pin 1, MCU TX) | PC12 |
+| GND | Kit ground | Board and peripheral-supply GND | Tile supply GND and board GND |
+| nanoFramework serial port | COM1, as in the kit sample | COM1 (UART0) | COM5 (UART5) |
+
+Use the kit's documented power system. For a separate Tile, provide its specified supply with sufficient transmit-current capacity and verify its UART logic levels before connection. Fit the specified antenna and follow the product's installation guidance. On STM32 or Pico, omit ESP32-specific pin configuration and use the firmware's UART pins and COM port. These connections are alternatives to, not changes to, the supplied kit.
+
 ## Usage
 
 ### Hardware Required

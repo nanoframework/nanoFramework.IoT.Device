@@ -22,6 +22,23 @@ The driver does a best of 3 average, thanks Paul Stoffregen for the suggestion v
 
 Datasheet - https://www.waveshare.com/wiki/File:XPT2046-EN.pdf
 
+## Wiring
+
+Example for a 3.3 V XPT2046 interface. The ESP32 column matches the Cheap Yellow Display pin assignments below; the Pico column is for an external module:
+
+| Touch-controller signal | ESP32 Cheap Yellow Display | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
+|---|---|---|---|
+| VCC | Board's existing 3.3 V supply | 3V3(OUT) | 3.3 V |
+| GND | Board's existing GND | GND | GND |
+| DIN/MOSI | GPIO32 | GP19 (pin 25) | PE6 |
+| DOUT/MISO | GPIO39 | GP16 (pin 21) | PE5 |
+| CLK | GPIO25 | GP18 (pin 24) | PE2 |
+| CS | GPIO33 | GP17 (pin 22) | PE3 |
+| PENIRQ | GPIO36 | GP20 (pin 26) | PD3 |
+| nanoFramework SPI bus | 1 | 1 (hardware SPI0) | 4 (SPI4) |
+
+Use a 3.3 V pull-up on PENIRQ if the module does not provide one, and connect the resistive panel to the controller's X+/X-/Y+/Y- terminals. Update constructor pins and bus when using the Pico/STM32 examples. On Pico or STM32, omit the ESP32 hardware import and `Configuration.SetPinFunction` calls; use the firmware's SPI pins and bus.
+
 ## Usage
 
 See TouchDemo for a complete example of usage based on the ESP32 and a cheap yellow display module.
@@ -44,8 +61,8 @@ using nanoFramework.Hardware.ESP32;
 
     // If you're using an ESP32, use nanoFramework.Hardware.Esp32 to remap the SPI pins
     Configuration.SetPinFunction(XPT2046_COPI, DeviceFunction.SPI1_MOSI);
-    Configuration.SetPinFunction(XPT2046_CIPO, DeviceFunction.SPI1_CLOCK);
-    Configuration.SetPinFunction(XPT2046_CLK, DeviceFunction.SPI1_MISO);
+    Configuration.SetPinFunction(XPT2046_CIPO, DeviceFunction.SPI1_MISO);
+    Configuration.SetPinFunction(XPT2046_CLK, DeviceFunction.SPI1_CLOCK);
 ```
 
 ```csharp

@@ -18,6 +18,22 @@ The binding supports all functionalities for MAX1704x family. Implemented based 
 * Max17049 - class for MAX17049
 * Max1704x - base class for all max IC
 
+## Wiring
+
+Example for a MAX1704x battery-gauge breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Breakout connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| GND | Board and battery negative | Board and battery negative | Board and battery negative |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| I2C pull-up supply | 3.3 V | 3V3(OUT) | 3.3 V |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Connect battery positive and any separate gauge supply to the terminals specified by your module. MAX17043/48 and MAX17044/49 target different cell configurations; do not interchange their battery wiring or exceed their limits. Verify that SDA/SCL are pulled up to 3.3 V, not the battery voltage, and do not connect a battery directly to MCU power/GPIO pins. On Pico and STM32, omit ESP32-specific imports/configuration and use the firmware's I2C pins/bus.
+
 ## Usage
 
 ```csharp

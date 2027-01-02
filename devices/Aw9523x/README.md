@@ -11,6 +11,23 @@ Learn about this binding's technologies in the .NET nanoFramework [I2C guide](ht
 - [AW9523X datasheet](https://www.awinic.com/en/searchAll?keyword=AW9523)
 - M5Stack CoreS3 [reference implementation](https://github.com/m5stack/M5Unified/blob/master/src/utility/Power_Class.cpp) (Power class)
 
+## Wiring
+
+CoreS3 doesn't need any wiring.
+Example for an external AW9523X breakout, not the CoreS3's internally wired expander:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Device connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VDD | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Use 3.3 V pull-ups, set the address straps and hold reset inactive. Connect LEDs with the current-control circuit specified by the module. Pico and STM32 do not need ESP32-specific imports or pin configuration; use their firmware's I2C pins and bus. Do not copy CoreS3 power-control bit assignments to an unrelated breakout.
+
 ## Usage
 
 ```csharp

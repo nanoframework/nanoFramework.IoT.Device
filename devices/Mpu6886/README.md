@@ -14,6 +14,22 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 - [Datasheet](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/core/MPU-6886-000193%2Bv1.1_GHIC_en.pdf), register descriptions start at page 32.
 - This sensor is used in for example the [M5StickC Plus development kit](https://shop.m5stack.com/products/m5stickc-plus-esp32-pico-mini-iot-development-kit), initialization code can be found [here](https://github.com/m5stack/M5StickC/blob/3e00ecfa0897a432995a3f80874715cbe6ad60ee/src/utility/MPU6886.cpp#L32).
 
+## Wiring
+
+Example for a 3.3 V-compatible external MPU6886 breakout:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| Breakout connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| Supply/VDDIO | 3.3 V | 3V3(OUT) | 3.3 V |
+| GND | GND | GND | GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 | 1 |
+
+Use 3.3 V pull-ups, select I2C mode and match the address strap to the code. Leave unused interrupt outputs unconnected. An integrated M5Stack sensor already has its own supply and internal bus wiring. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.
+
 ## Usage
 
 Create the `Mpu6886` class and pass the I2C device. By default the I2C address for this sensor is `0x68`.

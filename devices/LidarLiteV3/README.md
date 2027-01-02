@@ -13,6 +13,36 @@ Learn about this binding's technologies in the .NET nanoFramework [I2C guide](ht
 
 [Official Manual and Technical Spec](http://static.garmin.com/pumac/LIDAR_Lite_v3_Operation_Manual_and_Technical_Specifications.pdf)
 
+## MCU Wiring
+
+Example I2C wiring:
+
+On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+
+| LIDAR-Lite v3 connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| 5 V (red) | Separate regulated 5 V supply | Separate regulated 5 V supply | Separate regulated 5 V supply |
+| GND (black) | Supply and board GND | Supply and board GND | Supply and board GND |
+| SDA (blue) | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL (green) | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+Size the supply for measurement-current peaks and fit the manufacturer's recommended supply capacitor. Use MCU-safe I2C pull-ups, with a level shifter if required by an adapter. Leave the optional power-enable/mode-control wires as documented for I2C operation; do not drive them at an unknown voltage. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware-assigned I2C pins/bus.
+
+The device communicates over I2C and while there's a PWN mode supported by the device, it is not
+implemented.
+
+I2C Wiring on the MCU:
+
+| LidarLiteV3 Wire      | MCU GPIO Pin (Physical Numbering) |
+|-----------------------|--------------------------------------------|
+| 5V (red)              | 5V                                 |
+| Ground (black)        | Ground                             |
+| Power enable (orange) | Optional, an available IO pin    |
+| Mode control (yellow) | Not used                                   |
+| I2C SCL (green)       | SCL                                 |
+| I2C SDA (blue)        | SDA                                 |
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -184,19 +214,3 @@ using (var llv3 = new LidarLiteV3(CreateI2cDevice()))
     llv3.AlgorithmBypassThreshold = 32
 }
 ```
-
-## MCU Wiring
-
-The device communicates over I2C and while there's a PWN mode supported by the device, it is not
-implemented.
-
-I2C Wiring on the MCU:
-
-| LidarLiteV3 Wire      | MCU GPIO Pin (Physical Numbering) |
-|-----------------------|--------------------------------------------|
-| 5V (red)              | 5V                                 |
-| Ground (black)        | Ground                             |
-| Power enable (orange) | Optional, an available IO pin    |
-| Mode control (yellow) | Not used                                   |
-| I2C SCL (green)       | SCL                                 |
-| I2C SDA (blue)        | SDA                                 |

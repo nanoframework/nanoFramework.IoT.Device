@@ -11,6 +11,20 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 - You can find [the registers here](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/core/Ft6336GU_Firmware%20%E5%A4%96%E9%83%A8%E5%AF%84%E5%AD%98%E5%99%A8_20151112-%20EN.xlsx).
 - [More information](https://www.buydisplay.com/download/ic/FT6236-FT6336-FT6436L-FT6436_Datasheet.pdf) on the touch controller, events, gesture.
 
+## Wiring
+
+Example connections for the touch interface:
+
+| Touch connection | M5Stack Core2 (ESP32) | Raspberry Pi Pico (RP2040), external compatible panel | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| SDA | GPIO21, prewired | GP4 (pin 6) | PB9 |
+| SCL | GPIO22, prewired | GP5 (pin 7) | PB8 |
+| Interrupt | GPIO39, prewired | GP20 (pin 26) | PA0 |
+| nanoFramework I2C bus | 1 | 1 (I2C0 in the Pico pinout) | 1 (I2C1) |
+| Power/GND | Internal board supply/ground | Panel's specified supply / shared GND | Panel's specified supply / shared GND |
+
+No external wiring is needed on the Core2. An external panel needs a compatible breakout, the specified supplies/reset sequence, and 3.3 V-safe I2C/interrupt signals, with suitable pull-ups. Do not wire an unknown flex connector directly to GPIOs. On Pico/STM32, omit ESP32-specific imports/configuration, use the firmware's I2C pins/bus, and replace the Core2-specific screen initialization and interrupt GPIO.
+
 ## Usage
 
 **Important**: make sure you properly setup the I2C pins especially for ESP32 before creating the `I2cDevice`, make sure you install the `nanoFramework.Hardware.ESP32 nuget`:
@@ -23,7 +37,7 @@ Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
 ```
 
-For other devices like STM32, please make sure you're using the preset pins for the I2C bus you want to use.
+On STM32, Pico and other non-ESP32 boards, omit the ESP32 hardware package/import and pin-function calls, and use the firmware-assigned I2C pins and bus.
 
 > Note: this sample requires a M5Core2.
 > If you want to use another device, just remove all the related nugets.

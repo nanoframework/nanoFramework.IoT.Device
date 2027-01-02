@@ -35,6 +35,18 @@ Connect the sensor's data pin to a GPIO pin, ground to the board's ground, and V
 
 For DHT10 and DHT12, connect SDA and SCL to the board's I2C data and clock pins, ground to ground, and VCC to a suitable supply. Use appropriate I2C pull-up resistors if they are not already present on the module or board. Select the bus and pins supported by your board and firmware.
 
+Illustrative I2C connections (these do not change the testing status above):
+
+| Sensor connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
+|---|---|---|---|
+| VCC | Sensor/module's specified supply | Sensor/module's specified supply | Sensor/module's specified supply |
+| GND | Board and sensor-supply GND | Board and sensor-supply GND | Board and sensor-supply GND |
+| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SCL | GPIO22 | GP5 (pin 7) | PB8 |
+| nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
+
+Keep MCU-side pull-ups at 3.3 V; use a bidirectional level shifter if required. Only ESP32 needs the pin configuration shown below; Pico/STM32 use firmware-assigned pins and buses.
+
 ## Usage
 
 Install the `nanoFramework.Iot.Device.Dhtxx` NuGet package in your nanoFramework application.
