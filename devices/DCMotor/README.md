@@ -25,9 +25,9 @@ Example for three-pin control of an H-bridge with 3.3 V-compatible inputs:
 
 | H-bridge connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
 |---|---|---|---|
-| EN/PWM | GPIO25 | GP16 (pin 21, PWM slice 0 A) | PB6 (TIM4 CH1) |
-| IN1 | GPIO27 | GP20 (pin 26) | PA4 |
-| IN2 | GPIO22 | GP21 (pin 27) | PA5 |
+| EN/PWM | GPIO25 | GP16 (pin 21, PWM slice 0 A) | PB7 (TIM4 CH2) |
+| IN1 | GPIO27 | GP20 (pin 26) | PD4 |
+| IN2 | GPIO22 | GP21 (pin 27) | PD7 |
 | GND | Board and motor-supply GND | Board and motor-supply GND | Board and motor-supply GND |
 | Motor supply | Separate supply rated for the motor/driver | Separate supply rated for the motor/driver | Separate supply rated for the motor/driver |
 

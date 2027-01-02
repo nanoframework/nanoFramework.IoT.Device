@@ -18,13 +18,13 @@ Example for **Modbus RTU over RS-485**, using a transceiver module with 3.3 V-co
 |---|---|---|---|
 | DI (driver input) | GPIO17 (MCU TX) | GP0 (pin 1, MCU TX) | PC12 (MCU TX) |
 | RO (receiver output) | GPIO16 (MCU RX) | GP1 (pin 2, MCU RX) | PD2 (MCU RX) |
-| DE and active-low RE | GPIO18 (COM2 RTS) | GP20 (pin 26), for half-duplex direction control | PC8, for half-duplex direction control |
+| DE and active-low RE | GPIO18 (COM2 RTS) | Managed by automatic-direction module; no MCU GPIO | Managed by automatic-direction module; no MCU GPIO |
 | Logic supply/GND | 3.3 V/GND | 3V3(OUT)/GND | 3.3 V/GND |
 | nanoFramework serial port | COM2 | COM1 (UART0) | COM5 (UART5) |
 
 The ESP32 column matches the sample's COM2 configuration, including RTS for RS-485 direction control. GPIO16/17 can be reserved for PSRAM on other ESP32 boards; choose available pins and update the configuration on those boards.
 
-Connect A/B to the RS-485 pair, not directly to UART GPIOs. Follow the transceiver's polarity labels, grounding/isolation, biasing and end-of-bus termination requirements. Configure the driver's direction-control pin to match the table, or use a compatible automatic-direction module. On STM32 or Pico, omit ESP32-specific imports/configuration and use the firmware's UART pins/port. Modbus TCP uses networking instead and needs no RS-485 wiring.
+Connect A/B to the RS-485 pair, not directly to UART GPIOs. Follow the transceiver's polarity labels, grounding/isolation, biasing and end-of-bus termination requirements. The binding uses `SerialPort.Mode` for direction control; it does not drive a separate GPIO. For the Pico and STM32 examples, use a compatible automatic-direction module and pass `mode: SerialMode.Normal` instead of the default `SerialMode.RS485`. Follow the module's instructions for DE/RE connections. On STM32 or Pico, omit ESP32-specific imports/configuration and use the firmware's UART pins/port. Modbus TCP uses networking instead and needs no RS-485 wiring.
 
 ## Usage
 
@@ -53,6 +53,15 @@ client.Raw(2, FunctionCode.Diagnostics, new byte[] {0x01,0x01,0x01,0x01 });
 
 var data1 = client.ReadHoldingRegisters(2,0x7,4);
 var data2 = client.ReadCoils(2,0x23,2);
+```
+
+For the automatic-direction modules in the Pico/STM32 wiring examples, initialize the client instead with:
+
+```csharp
+using System.IO.Ports;
+
+// Pico: COM1. STM32F429I-DISCOVERY: use COM5 instead.
+var client = new ModbusClient("COM1", mode: SerialMode.Normal);
 ```
 
 As shown in the sample, you have the possibility to write multiple registers, use raw function and also ready multiple registers.

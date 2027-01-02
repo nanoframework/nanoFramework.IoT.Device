@@ -36,7 +36,7 @@ Example for a hobby servo accepting a 3.3 V PWM signal:
 
 | Servo connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
 |---|---|---|---|
-| Signal | GPIO21 (PWM1 in the ESP32 example) | GP16 (pin 21, PWM slice 0 A) | PB6 (TIM4 CH1) |
+| Signal | GPIO21 (PWM1 in the ESP32 example) | GP16 (pin 21, PWM slice 0 A) | PB7 (TIM4 CH2) |
 | Supply | Separate supply rated for the servo | Separate supply rated for the servo | Separate supply rated for the servo |
 | Ground | Servo supply GND and board GND | Servo supply GND and board GND | Servo supply GND and board GND |
 

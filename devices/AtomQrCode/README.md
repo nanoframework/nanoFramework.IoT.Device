@@ -19,7 +19,7 @@ Example for the ATOMIC QR reader's TTL UART interface:
 | Reader connection | M5Stack ATOM QR kit (ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
 |---|---|---|---|
 | Reader TX to MCU RX | GPIO22 (kit wiring) | GP1 (pin 2, MCU RX) | PD2 |
-| Reader RX from MCU TX | GPIO19 (kit wiring) | GP1 (pin 2, MCU RX) | PC12 |
+| Reader RX from MCU TX | GPIO19 (kit wiring) | GP0 (pin 1, MCU TX) | PC12 |
 | GND | Kit ground | Board and peripheral-supply GND | Board and reader supply GND |
 | nanoFramework serial port | COM2 | COM1 (UART0) | COM5 (UART5) |
 

@@ -21,7 +21,7 @@ Example UART connections:
 | Tile connection | Swarm Evaluation Kit (ESP32-S2 Feather S2) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
 |---|---|---|---|
 | Tile TX to MCU RX | Prewired in the kit | GP1 (pin 2, MCU RX) | PD2 |
-| Tile RX from MCU TX | Prewired in the kit | GP1 (pin 2, MCU RX) | PC12 |
+| Tile RX from MCU TX | Prewired in the kit | GP0 (pin 1, MCU TX) | PC12 |
 | GND | Kit ground | Board and peripheral-supply GND | Tile supply GND and board GND |
 | nanoFramework serial port | COM1, as in the kit sample | COM1 (UART0) | COM5 (UART5) |
 

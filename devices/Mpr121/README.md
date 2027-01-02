@@ -24,7 +24,7 @@ On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoF
 | SCL | GPIO22 | GP5 (pin 7) | PB8 |
 | nanoFramework I2C bus | 1 | 1 | 1 |
 
-Attach touch electrodes to ELE0-ELE11, not to MCU GPIOs. Set ADDR for the configured address and use I2C pull-ups to 3.3 V. For interrupt operation, connect IRQ to an available input GPIO with a 3.3 V pull-up and update the constructor; otherwise poll the device. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.
+Attach touch electrodes to ELE0-ELE11, not to MCU GPIOs. Set ADDR for the configured address and use I2C pull-ups to 3.3 V. The binding polls the device: call `ReadChannelStatuses()` manually or set a positive `periodRefresh` to enable timer polling and `ChannelStatusesChanged` notifications. IRQ can remain unconnected for these modes. Any GPIO interrupt handling must be implemented separately by the application; the constructor has no IRQ pin parameter. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.
 
 ## Usage
 

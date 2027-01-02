@@ -33,12 +33,12 @@ On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoF
 | Breakout connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
 |---|---|---|---|
 | VCC | 3.3 V | 3V3(OUT) | 3.3 V |
-| GND | GND | GND | GND |
+| GND (also measured-circuit ground) | GND | GND | GND |
 | SDA | GPIO21 | GP4 (pin 6) | PB9 |
 | SCL | GPIO22 | GP5 (pin 7) | PB8 |
 | nanoFramework I2C bus | 1 | 1 | 1 |
 
-Connect the measured supply through the module's shunt: supply positive to VIN+, VIN- to the load positive, and load return to supply ground. Observe the shunt current/power and bus-voltage limits; VIN+ is not the logic supply. Use 3.3 V pull-ups and match the address straps to the code. On Pico and STM32, omit ESP32-specific imports/configuration and use the firmware's I2C pins/bus.
+Connect the measured supply through the module's shunt: supply positive to VIN+, VIN- to the load positive, and load return to supply ground. Connect that supply ground to the sensor and MCU GND as well, including when the measured circuit uses a separate supply; this provides the bus-voltage reference. Observe the shunt current/power and bus-voltage limits; VIN+ is not the logic supply. Use 3.3 V pull-ups and match the address straps to the code. On Pico and STM32, omit ESP32-specific imports/configuration and use the firmware's I2C pins/bus.
 
 ## Usage
 

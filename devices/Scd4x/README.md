@@ -14,13 +14,13 @@ Learn how to wire and communicate with this device in the .NET nanoFramework [I2
 
 Example for an SCD4x module at 3.3 V:
 
-On ESP32, configure GPIO21 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1.
+On ESP32, configure GPIO23 as `I2C1_DATA` and GPIO22 as `I2C1_CLOCK` with `nanoFramework.Hardware.Esp32.Configuration.SetPinFunction` before creating the I2C device on bus 1. These pins match the usage snippet and sample.
 
 | Connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32 NUCLEO-F091RC |
 |---|---|---|---|
 | VDD | Rated 3.3 V supply | Rated 3.3 V supply | Rated 3.3 V supply |
 | GND | Supply and board GND | Supply and board GND | Supply and board GND |
-| SDA | GPIO21 | GP4 (pin 6) | PB9 |
+| SDA | GPIO23 | GP4 (pin 6) | PB9 |
 | SCL | GPIO22 | GP5 (pin 7) | PB8 |
 | nanoFramework I2C bus | 1 | 1 (I2C0) | 1 (I2C1) |
 

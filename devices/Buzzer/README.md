@@ -18,7 +18,7 @@ Example for a passive buzzer module with a **3.3 V-compatible control input**:
 
 | Module connection | ESP32 DevKit (classic ESP32) | Raspberry Pi Pico (RP2040) | STM32F429I-DISCOVERY |
 |---|---|---|---|
-| Signal/PWM | GPIO21 | GP16 (pin 21, PWM slice 0 A) | PB6 (TIM4 CH1) |
+| Signal/PWM | GPIO21 | GP16 (pin 21, PWM slice 0 A) | PB7 (TIM4 CH2) |
 | GND | Board and supply GND | Board and supply GND | Board and supply GND |
 | VCC | Module's rated supply | Module's rated supply | Module's rated supply |
 
